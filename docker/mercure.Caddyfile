@@ -1,0 +1,14 @@
+{
+	auto_https off
+}
+
+:80 {
+	mercure {
+		# Accepts the 0.x token format. Mercure 1.x tokens need an "issuer" block instead.
+		protocol_version_compatibility 8
+		publisher_jwt {$MERCURE_PUBLISHER_JWT_KEY} HS256
+		subscriber_jwt {$MERCURE_SUBSCRIBER_JWT_KEY} HS256
+	}
+
+	respond 404
+}

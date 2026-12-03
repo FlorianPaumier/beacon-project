@@ -1,0 +1,63 @@
+# Local development only.
+#   docker compose run --rm php84 sh -c 'composer update && vendor/bin/phpunit'
+#   docker compose run --rm php85 sh -c 'composer update && vendor/bin/phpunit'
+#   docker compose run --rm php86 sh -c 'composer update && vendor/bin/phpunit'
+#   docker compose up -d mercure
+# The repository is read-only inside the PHP services. Each keeps its own
+# composer.lock and vendor in a volume.
+
+services:
+  php84:
+    build:
+      context: ./docker
+      args:
+        PHP_VERSION: '8.4'
+    environment:
+      SYMFONY_REQUIRE: '7.4.*'
+    volumes:
+      - .:/src:ro
+      - app84:/app
+    entrypoint: ['beacon-entrypoint']
+
+  php85:
+    build:
+      context: ./docker
+      args:
+        PHP_VERSION: '8.5'
+    environment:
+      SYMFONY_REQUIRE: '8.*'
+    volumes:
+      - .:/src:ro
+      - app85:/app
+    entrypoint: ['beacon-entrypoint']
+
+  php86:
+    build:
+      context: ./docker
+      args:
+        PHP_VERSION: '8.6'
+    environment:
+      SYMFONY_REQUIRE: '8.*'
+    volumes:
+      - .:/src:ro
+      - app86:/app
+    entrypoint: ['beacon-entrypoint']
+
+  mercure:
+    image: dunglas/frankenphp:php8.5
+    command: ['frankenphp', 'run', '--config', '/etc/caddy/mercure.Caddyfile']
+    environment:
+      # Development keys, never use them outside this machine.
+      MERCURE_PUBLISHER_JWT_KEY: 'insecure-development-publisher-key-change-me'
+      MERCURE_SUBSCRIBER_JWT_KEY: 'insecure-development-subscriber-key-change-me'
+    volumes:
+      - ./docker/mercure.Caddyfile:/etc/caddy/mercure.Caddyfile:ro
+    healthcheck:
+      disable: true
+    ports:
+      - '127.0.0.1:3000:80'
+
+volumes:
+  app84:
+  app85:
+  app86:

@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main, v0.1]
+  pull_request:
+    branches: [main, v0.1]
+  # Called by release.yml when a v* tag is pushed.
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - php: '8.4'
+            symfony: '7.4.*'
+            coverage: pcov
+          - php: '8.5'
+            symfony: '8.*'
+            coverage: pcov
+          # pcov 1.0.12 does not compile on PHP 8.6.
+          - php: '8.6'
+            symfony: '8.*'
+            coverage: none
+      fail-fast: false
+    name: PHP ${{ matrix.php }} / Symfony ${{ matrix.symfony }}
+    env:
+      SYMFONY_REQUIRE: ${{ matrix.symfony }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+          coverage: ${{ matrix.coverage }}
+      - run: composer global config --no-plugins allow-plugins.symfony/flex true
+      - run: composer global require --no-interaction symfony/flex
+      - run: composer install --prefer-dist --no-interaction
+      - run: vendor/bin/paratest --coverage-text --coverage-clover=coverage.xml
+        if: matrix.coverage != 'none'
+      - run: vendor/bin/paratest
+        if: matrix.coverage == 'none'
+      - run: vendor/bin/phpstan analyse --level 6
+      - run: vendor/bin/mago lint --minimum-fail-level=note
+      - run: vendor/bin/mago analyze --minimum-fail-level=note
+      # PHP CS Fixer does not support PHP 8.6 yet.
+      - run: vendor/bin/php-cs-fixer fix --dry-run --diff --allow-risky=yes
+        if: matrix.php != '8.6'
+
+  # Gate job — all matrix jobs must pass for this single check to pass.
+  # Use this job name in branch protection rules.
+  ci-pass:
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify all matrix jobs passed
+        if: contains(needs.test.result, 'failure') || contains(needs.test.result, 'cancelled')
+        run: |
+          echo "One or more matrix jobs failed. CI cannot pass."
+          exit 1
+      - name: CI passed
+        run: echo "All CI checks passed"

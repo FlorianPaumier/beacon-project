@@ -1,0 +1,30 @@
+# Mago, strictest analyzer settings. https://mago.carthage.software
+php-version = "8.4"
+
+[source]
+paths = ["src", "tests"]
+includes = ["vendor"]
+
+[linter]
+integrations = ["symfony", "phpunit"]
+
+[analyzer]
+find-unused-expressions = true
+find-unused-definitions = true
+find-overly-wide-return-types = true
+find-overly-wide-throw-types = true
+analyze-dead-code = true
+check-throws = true
+check-dead-catch = true
+check-missing-override = true
+find-unused-parameters = true
+check-missing-type-hints = true
+check-closure-missing-type-hints = true
+check-arrow-function-missing-type-hints = true
+# Off: RULE.md forbids final classes, users must be able to extend everything. enforce-class-finality = false
+require-api-or-internal = true
+check-experimental = true
+strict-list-index-checks = true
+strict-array-index-existence = true
+no-boolean-literal-comparison = true
+trust-existence-checks = false
