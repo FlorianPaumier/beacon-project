@@ -28,10 +28,10 @@ If a Docker build fails with an `xattr ._...` error on macOS, run `dot_clean -m 
 
 ## Pull requests
 
-1. Branch from `main`.
+1. Branch from `v0.1`.
 2. Add tests for what you change.
 3. Run `make push`.
-4. Open a pull request against `main`. History is linear: it is squashed or rebased.
+4. Open a pull request against `v0.1`. History is linear: it is squashed or rebased.
 
 Follow [RULE.md](RULE.md) for architecture, naming and commit messages.
 

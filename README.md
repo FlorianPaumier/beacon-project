@@ -7,8 +7,7 @@
 [![Symfony](https://img.shields.io/badge/symfony-7.4%20%7C%208-000000.svg)](composer.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> **Rewrite in progress.** `main` holds the skeleton of a new Beacon Admin. It has no usable features yet.
-> The `1.x` releases are the previous implementation, with a different API. There is no upgrade path from them.
+> **Early development.** The repository holds the skeleton of Beacon Admin. It has no usable features yet.
 
 ## Where this is going
 
