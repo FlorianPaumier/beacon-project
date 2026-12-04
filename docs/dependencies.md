@@ -1,6 +1,6 @@
 # Dependency list (for review)
 
-Nothing is installed yet. Mark each row in the **OK?** column: `y`, `n` or `?`.
+`composer.json` holds only what the code uses today. Add a package from this list together with the feature that needs it. Mark each row in the **OK?** column: `y`, `n` or `?`.
 
 - **Tier:** `require` (every user gets it), `suggest` (optional, feature switches on when installed), `dev` (our tooling only).
 - **Latest:** newest stable release reported by Packagist or npm on 2026-12-03. Nothing was resolved together, so compatibility is unproven until `composer update` runs.

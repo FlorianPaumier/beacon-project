@@ -9,7 +9,6 @@
 .phpunit.result.cache export-ignore
 phpstan.neon.dist    export-ignore
 phpunit.xml.dist     export-ignore
-rector.php           export-ignore
 RULE.md              export-ignore
 CLAUDE.md            export-ignore
 CONTRIBUTING.md      export-ignore

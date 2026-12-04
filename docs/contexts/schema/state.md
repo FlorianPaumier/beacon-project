@@ -1,0 +1,58 @@
+# State
+
+Context: Schema · Phase: 1 · Status: planned
+
+## Filament concept
+A schema stores values by dot path, fills them from defaults or a record, transforms them with casts, validates, then returns the cleaned data. Sources: `forms/state-management.md`.
+
+## Laravel mechanics
+State lives in public Livewire properties. `fill()` hydrates, `getState()` validates and dehydrates, state casts convert between wire values and PHP values, and layout components can load and save a singular Eloquent relation. Closures use `Get` and `Set`.
+
+## Beacon design
+| Layer | Class | Role |
+|---|---|---|
+| Domain | `StatePath` | Address of one value |
+| Domain | `StateTree` | Immutable nested values |
+| Domain | `StatePolicy` | Flags per component: dehydrated, saved, validated, kept when hidden |
+| Domain | `StateReader`, `StateWriter` (interfaces) | What closures use to read and change state |
+| Application | `HydrateState` | Defaults or source data, then hooks |
+| Application | `DehydrateState` | Drops excluded paths, applies output transforms |
+| UI | `Builder\Component::statePath()`, `default()` | Declaration |
+
+State itself will live in a writable `LiveProp` array on the root LiveComponent. Value conversion for fields (dates, numbers, enums, booleans) will be done by Symfony data transformers in Form; Schema will not duplicate it. See [form compile](../form/form-compile.md).
+
+### Order of work
+Fill: take source values or defaults, hydrate children depth first, run `afterStateHydrated`, set missing paths to `null`.
+
+Read: Form will validate, then `DehydrateState` will remove non-dehydrated paths, run `dehydrateStateUsing`, and return a new array. If two components share a path, the path stays while one of them is dehydrated.
+
+### Rules
+- A layout without a state path will pass its parent's path through; `Group::make()->statePath('address')` will namespace its children.
+- A hidden component will be neither validated nor returned, unless `dehydratedWhenHidden()`.
+- A disabled component will not be saved. Its submitted value will be ignored.
+- `StateReader` will offer typed readers (`string()`, `integer()`, `boolean()`, `date()`, `enum()`, `filled()`, `blank()`) and will reject a value of the wrong shape.
+- `StateWriter::set()` will not run the target's update hook unless asked.
+
+## Usage
+```php
+use Devgeek\BeaconAdmin\Form\UI\Builder\TextInput;
+use Devgeek\BeaconAdmin\Schema\Domain\StateReader;
+use Devgeek\BeaconAdmin\Schema\UI\Builder\Group;
+
+Group::make()->statePath('address')->schema([
+    TextInput::make('city')
+        ->default('Paris')
+        ->formatStateUsing(fn (?string $state): string => trim((string) $state))
+        ->dehydrated(fn (StateReader $state): bool => $state->boolean('/data.ships')),
+]);
+```
+The sample is written from a page, which may use both contexts; Schema itself will not reference Form.
+
+## Differences and gaps
+- Custom casts (`stateCast()`) will become custom data transformers on Form fields. Non-form schemas will use `formatStateUsing()` only.
+- Constant (read-only) state for infolists will be a value source passed to the schema, not a writable property.
+- Singular relations on layout components will move to Form data mapping with an embedded form type, with Doctrine owning persistence.
+- Saving will not happen as a side effect of reading state. The use case that receives the data will persist it explicitly.
+- `$old` values will be passed to update hooks only; see [reactivity](reactivity.md).
+- An item limit will be checked before building item schemas, to bound work on hostile input.
+- State is client data. Anything not declared by the compiled form will be rejected or ignored; the exact behaviour for stale values of hidden fields is unverified.

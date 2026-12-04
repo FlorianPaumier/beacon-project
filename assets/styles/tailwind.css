@@ -1,0 +1,21 @@
+/* Tailwind 4 bridge: utilities such as bg-bk-surface follow the active theme.
+ * Names are prefixed so your own font utilities and "dark:" variant stay untouched. */
+@custom-variant bk-dark (&:where([data-bk-theme="dark"],[data-bk-theme="dark"] *,[data-bk-theme="monokai"],[data-bk-theme="monokai"] *));
+@theme inline {
+  --color-bk-bg: var(--bk-bg);
+  --color-bk-surface: var(--bk-surface);
+  --color-bk-raised: var(--bk-raised);
+  --color-bk-line: var(--bk-line);
+  --color-bk-control: var(--bk-control);
+  --color-bk-text: var(--bk-text);
+  --color-bk-muted: var(--bk-muted);
+  --color-bk-primary: var(--bk-primary);
+  --color-bk-success: var(--bk-success);
+  --color-bk-warning: var(--bk-warning);
+  --color-bk-danger: var(--bk-danger);
+  --color-bk-info: var(--bk-info);
+  --color-bk-on: var(--bk-on);
+  --color-bk-beam: var(--bk-beam);
+  --font-bk-sans: var(--bk-font-sans);
+  --font-bk-mono: var(--bk-font-mono);
+}

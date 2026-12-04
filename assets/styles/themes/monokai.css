@@ -1,0 +1,8 @@
+/* Beacon Admin theme: monokai. To make your own, copy this file and rename "monokai" in the selectors.
+ * Keep text at 4.5:1 contrast and --bk-control at 3:1 against --bk-surface. */
+[data-bk-theme="monokai"]{color-scheme:dark;
+--bk-bg:#1e1f1c;--bk-surface:#272822;--bk-raised:#32332c;--bk-line:#45463d;--bk-control:#8a8773;--bk-text:#f8f8f2;--bk-muted:#bcb9a6;
+--bk-primary:#66d9ef;--bk-success:#a6e22e;--bk-warning:#fd971f;--bk-danger:#ff80a6;--bk-info:#c0a0ff;--bk-on:#1e1f1c;--bk-beam:#e6db74}
+[data-bk-theme="monokai"][data-bk-accent="pine"]{--bk-primary:#a6e22e}
+[data-bk-theme="monokai"][data-bk-accent="plum"]{--bk-primary:#c0a0ff}
+[data-bk-theme="monokai"][data-bk-accent="ember"]{--bk-primary:#fd971f}

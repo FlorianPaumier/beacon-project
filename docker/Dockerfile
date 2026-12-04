@@ -2,7 +2,7 @@ ARG PHP_VERSION=8.5
 FROM dunglas/frankenphp:php${PHP_VERSION}
 
 # pcov (coverage) 1.0.12 does not compile on PHP 8.6.
-RUN install-php-extensions intl zip @composer \
+RUN install-php-extensions intl mbstring zip @composer \
     && { php -r 'exit(PHP_VERSION_ID < 80600 ? 0 : 1);' && install-php-extensions pcov || php -r 'exit(PHP_VERSION_ID >= 80600 ? 0 : 1);'; } \
     && apt-get update \
     && apt-get install -y --no-install-recommends git unzip \

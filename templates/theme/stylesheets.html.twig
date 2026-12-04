@@ -1,0 +1,5 @@
+{# Include in <head>. Set data-bk-theme="{{ beacon_theme.default }}" and class="bk" on <body>. #}
+<link rel="stylesheet" href="{{ asset('@devgeek/beacon-admin/styles/base.css') }}">
+{% for path in beacon_theme.stylesheets %}
+<link rel="stylesheet" href="{{ asset(path) }}">
+{% endfor %}
