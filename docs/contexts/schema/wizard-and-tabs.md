@@ -1,0 +1,60 @@
+# Wizard and tabs
+
+Context: Schema · Phase: 1 (tabs), 2 (wizard) · Status: planned
+
+## Filament concept
+Tabs split a schema into parallel panels; a wizard splits it into ordered steps. Both keep one state tree. Sources: `forms/wizard-tabs.md`.
+
+## Laravel mechanics
+Alpine components handle selection, keyboard use and overflow. The wizard asks Livewire to validate the current step before moving. Tab and step can be kept in the query string, and resource pages attach query changes to tabs.
+
+## Beacon design
+| Layer | Class | Role |
+|---|---|---|
+| Domain | `TabsDefinition`, `TabDefinition` | Labels, icons, badges, children |
+| Domain | `WizardDefinition`, `StepDefinition` | Ordered steps, start step, skippable flag |
+| Domain | `StepTransitionRule` | Which step may be reached from which |
+| Application | `AdvanceWizardStep` | Reloads the record, checks permission and the rule, validates the step, runs hooks |
+| Application | `Port\SchemaRecordResolver` (**proposed port**), `Authorizer` | Scoped reload through the host; permission |
+| Application | `SubtreeValidator` (**proposed port**) | Validates the state under one component; implemented by Form |
+| UI | `Builder\Tabs`, `Tab`, `Wizard`, `Step` | Fluent builders |
+| UI | `Twig\TabsComponent`, `WizardComponent` | Markup |
+| UI | `SchemaHost::nextStep()`, `previousStep()`, `goToStep()` | `LiveAction`s |
+| UI | Stimulus `bk-tabs` controller | Client-side selection, keyboard, query string |
+
+### Tabs
+Tabs will be switched in the browser; all panels stay in the DOM. Options: `activeTab()`, `persistTab()`, `persistTabInQueryString()`, `vertical()`, `contained()`. Keyboard: arrows, Home, End, with roving `tabindex` and right-to-left support.
+
+### Wizard
+Every step `LiveAction` will first reload the record through `SchemaRecordResolver` and ask `Authorizer` (`RecordAbility::Update`, or `Create` on the class). Moving forward will happen on the server: the current step's index and key are checked, its subtree is validated, and `beforeValidation` / `afterValidation` hooks run. A hook may stop the move by throwing `StepHalted`. Jumping ahead will be refused unless `skippable()`. The final submit will validate everything. The current step will be server state.
+
+## Usage
+```php
+Tabs::make('Account')->key('account')->tabs([
+    Tab::make('Profile')->key('profile')->schema([TextInput::make('name')->required()]),
+    Tab::make('Billing')->key('billing')->badge(3)->schema([TextInput::make('vat')]),
+])->persistTabInQueryString('tab');
+
+Wizard::make([
+    Step::make('Order')->key('order')->schema([TextInput::make('number')->required()]),
+    Step::make('Delivery')->key('delivery')->schema([Textarea::make('address')]),
+])->key('checkout')->startOnStep(1);
+```
+
+```twig
+<div class="bk-tabs" data-controller="bk-tabs">
+    <div role="tablist" class="bk-tabs-list">…</div>
+    <div role="tabpanel" class="bk-tabs-panel">…</div>
+</div>
+```
+
+## Differences and gaps
+- Tabs and steps will need explicit keys.
+- Validating one step with Symfony Form (validation groups or a sub-form) is unverified.
+- The step number received from the browser will not be trusted; the server's current step decides.
+- A step that was skipped or edited later will be revalidated at final submit.
+- Hidden tabs are not authorization: their fields remain compiled unless hidden server side.
+- Overflow "more tabs" menu, lazy badges, server-bound active tab and rendering only the active panel are deferred.
+- Tab query modifiers are not part of Schema. Resource would own them, and could never remove ownership or tenant scoping.
+- Start and end render hooks belong to Panel.
+- Custom navigation buttons will be configured with labels and icons; passing Action objects is not possible from Schema.

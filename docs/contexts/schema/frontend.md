@@ -1,0 +1,61 @@
+# Schema frontend
+
+Context: Schema · Phase: 1 · Status: planned
+
+## Filament concept
+The schema package ships browser behaviour for components, tabs, wizard and sticky actions, a CSS class contract, and events for error reveal and state reset. Sources: `forms/schemas-frontend.md`.
+
+## Laravel mechanics
+Alpine components are registered through Filament's asset manager and loaded lazily. Livewire events and commit hooks coordinate them. Styles use `fi-` classes.
+
+## Beacon design
+| Layer | Class | Role |
+|---|---|---|
+| UI | Twig components | One per schema component |
+| UI | Stimulus `bk-schema` controller | Reveals invalid fields, resets local state |
+| UI | Stimulus `bk-section`, `bk-tabs`, `bk-condition`, `bk-copy` | Behaviour per concept; wizard navigation is server side |
+| UI | `StimulusIdentifier` (enum) | One definition of identifiers for PHP and Twig |
+| UI | CSS file for the context | `bk-` hook classes styled with `@apply` |
+
+TypeScript sources and compiled files will follow the bundle's asset decision (proposed, see the [feasibility report](../../feasibility-report.md)). Whether the shared identifier list can also feed TypeScript is open.
+
+### Browser events
+| Event | Purpose |
+|---|---|
+| `bk:validation-failed` | Dispatched after a failed submit; `bk-schema` finds the first invalid wrapper |
+| `bk:reveal` | Sent up the ancestors so sections, tabs and steps open |
+| `bk:state-reset` | Returns local UI state to its initial values |
+
+After revealing, the first invalid control will be scrolled into view and focused. A native `invalid` event on a control in a closed container will trigger the same reveal.
+
+### Class hooks
+`bk-schema`, `bk-component`, `bk-grid`, `bk-flex`, `bk-fieldset`, `bk-section`, `bk-tabs`, `bk-wizard`, `bk-callout`, `bk-empty-state`, `bk-text`, `bk-icon`, `bk-image`, `bk-list`. Modifiers will follow one pattern, such as `bk-section--compact`.
+
+## Usage
+```twig
+<div class="bk-schema" data-controller="bk-schema">
+    <twig:Beacon:Schema :schema="schema" />
+</div>
+```
+
+```ts
+import { Controller } from '@hotwired/stimulus';
+
+export default class extends Controller<HTMLElement> {
+    reveal(target: Element): void {
+        for (let node = target.parentElement; node; node = node.parentElement) {
+            node.dispatchEvent(new CustomEvent('bk:reveal'));
+        }
+    }
+}
+```
+Samples are sketches.
+
+## Differences and gaps
+- No code or CSS will be copied from Filament without keeping its license notice.
+- Browser helpers for reading and writing server state from templates are dropped.
+- Dark mode, logical properties for right-to-left layouts and visible focus will be requirements for the CSS.
+- Local UI state (open tab, collapsed section) must survive LiveComponent DOM updates; the attribute needed to protect it is unverified.
+- Lazy loading of controllers and the sticky action bar are deferred; the latter belongs to Action.
+- Translations will use Symfony Translator catalogues. The locale list is not decided.
+- Browser behaviour will be tested with Panther.

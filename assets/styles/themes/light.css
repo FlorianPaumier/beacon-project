@@ -1,0 +1,9 @@
+/* Beacon Admin theme: light. To make your own, copy this file and rename "light" in the selectors.
+ * Keep text at 4.5:1 contrast and --bk-control at 3:1 against --bk-surface. */
+:where(:root),
+[data-bk-theme="light"]{color-scheme:light;
+--bk-bg:#f1f4f7;--bk-surface:#ffffff;--bk-raised:#e8edf2;--bk-line:#d3dbe3;--bk-control:#74808d;--bk-text:#14202c;--bk-muted:#4b5968;
+--bk-primary:#1f4fd8;--bk-success:#146240;--bk-warning:#7d4b00;--bk-danger:#ad1f32;--bk-info:#095d76;--bk-on:#ffffff;--bk-beam:#e9a100}
+[data-bk-theme="light"][data-bk-accent="pine"]{--bk-primary:#14664f}
+[data-bk-theme="light"][data-bk-accent="plum"]{--bk-primary:#7a2e8e}
+[data-bk-theme="light"][data-bk-accent="ember"]{--bk-primary:#a23b12}

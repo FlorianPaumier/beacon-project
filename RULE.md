@@ -23,7 +23,43 @@ A Symfony bundle (`devgeek/beacon-admin`) that brings Filament's admin panel arc
 
 ## Packaging
 
-One bundle, namespace `Devgeek\BeaconAdmin`. It may be split into packages later, so keep dependencies between areas one-way: support, then schemas, then forms and tables, then panels.
+One bundle, namespace `Devgeek\BeaconAdmin`. It may be split into packages later.
+
+## Architecture
+
+Code is organised as bounded contexts, each with Clean Architecture layers: `src/<Context>/{Domain,Application,Infrastructure,UI}`. Details in `docs/architecture/`.
+
+A context may use only itself and the contexts on its line:
+
+```
+Shared        -> (none)
+Schema        -> Shared
+Notification  -> Shared
+Action        -> Shared, Schema, Notification
+Form          -> Shared, Schema, Action
+Infolist      -> Shared, Schema, Action
+Table         -> Shared, Schema, Action, Form
+Widget        -> Shared, Schema, Action, Table
+Panel         -> Shared, Schema, Action, Notification, Form, Widget
+Resource      -> Shared, Schema, Action, Notification, Form, Infolist, Table, Widget, Panel
+Auth          -> Shared, Schema, Action, Notification, Form, Panel
+Transfer      -> Shared, Schema, Action, Form, Table, Notification
+Testing       -> all contexts
+```
+
+The bundle class and `DependencyInjection/` may use everything.
+
+| Layer | May use |
+|---|---|
+| Domain | PHP only |
+| Application | Domain |
+| Infrastructure | Application, Domain, Symfony, Doctrine, Twig, third-party libraries behind ports |
+| UI | Application, Domain, Symfony, Twig |
+
+- Talk to the outside through ports in `Application/Port`. UI never references Infrastructure.
+- A context's Infrastructure never uses another context's Infrastructure.
+- Domain classes are `final readonly`.
+- Deptrac will enforce layers and contexts from Phase 0; until then, review does.
 
 ## Components
 
@@ -35,8 +71,8 @@ TextInput::make('email')
     ->maxLength(255);
 ```
 
-- Components are plain objects created with `make()`, not services.
-- No `final` and no `readonly` component classes: users subclass them.
+- Components are fluent builders in `UI/Builder`, created with `make()`, not services.
+- Builders are neither `final` nor `readonly`: users subclass them. They compile to Domain definitions with `toDefinition()`.
 - Setters share the property name and return `$this`. Getters are `get` + name, booleans `is` + name.
 - Values may be literals or closures, resolved by `evaluate()`.
 - Closure parameters are resolved by type, then by name. An unresolvable parameter throws.
@@ -48,7 +84,7 @@ TextInput::make('email')
 - Authorization is checked on the server on every action.
 - Turbo handles navigation.
 - Mercure is optional. Without it, poll.
-- Proposed, to be proven by the spike: schemas compile to Symfony Form types.
+- Proposed, to be proven by the spike: schemas compile to Symfony Form types. There is one form system.
 
 ## Doctrine
 
@@ -56,10 +92,19 @@ TextInput::make('email')
 - Never load an unfiltered, unpaginated table.
 - Persist relations through form data mapping, with adders and removers.
 
+## Security
+
+- Upload endpoints sit behind the firewall, with CSRF protection and a voter check.
+- Never guess a display label from an arbitrary entity property.
+- Every `LiveAction` reloads its record through the scoped query and checks permission again.
+- Route names come from definitions, not from string building in templates.
+- Menu entries are filtered by permission wherever they are rendered.
+- Stimulus identifiers are defined once and shared by templates and controllers.
+
 ## Frontend
 
 - One Twig component per UI component.
-- No Tailwind classes in Twig: style hook classes prefixed `bk-` with `@apply`.
+- No Tailwind classes in Twig: use hook classes prefixed `bk-`, styled in plain CSS with `--bk-*` variables.
 - Stimulus controllers only, written in TypeScript and kept small. Logic stays on the server.
 - Proposed: the bundle ships compiled JavaScript, so host applications need no Node.
 - If any third-party CSS or code is copied, keep its license notice.

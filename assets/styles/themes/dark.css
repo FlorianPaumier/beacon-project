@@ -1,0 +1,8 @@
+/* Beacon Admin theme: dark. To make your own, copy this file and rename "dark" in the selectors.
+ * Keep text at 4.5:1 contrast and --bk-control at 3:1 against --bk-surface. */
+[data-bk-theme="dark"]{color-scheme:dark;
+--bk-bg:#0e1621;--bk-surface:#16202d;--bk-raised:#1f2b3a;--bk-line:#2d3b4c;--bk-control:#6d7f93;--bk-text:#e6edf4;--bk-muted:#a3b3c4;
+--bk-primary:#8fb3ff;--bk-success:#62d49c;--bk-warning:#f3bd58;--bk-danger:#ff959e;--bk-info:#70d0ea;--bk-on:#0b121c;--bk-beam:#ffc533}
+[data-bk-theme="dark"][data-bk-accent="pine"]{--bk-primary:#5fd6b0}
+[data-bk-theme="dark"][data-bk-accent="plum"]{--bk-primary:#e0a3f0}
+[data-bk-theme="dark"][data-bk-accent="ember"]{--bk-primary:#ffa67f}

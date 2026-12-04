@@ -1,0 +1,66 @@
+# Section
+
+Context: Schema · Phase: 1 · Status: planned
+
+## Filament concept
+A card with heading, description, icon, header and footer slots, an aside mode and optional collapsing. Sources: `forms/section-component.md`.
+
+## Laravel mechanics
+The card is rendered from PHP. Collapsing is local Alpine state, optionally persisted with `$persist`. Header and footer actions are Filament actions run through Livewire. A relation can be bound to the section.
+
+## Beacon design
+| Layer | Class | Role |
+|---|---|---|
+| Domain | `SectionDefinition` | Heading, description, icon, flags, child slots |
+| Shared Domain | `Label`, `Icon`, `Color` | Translatable text and visuals |
+| UI | `Builder\Section` | Fluent builder |
+| UI | `Twig\SectionComponent` | Markup with `bk-section` classes |
+| UI | Stimulus `bk-section` controller | Collapse, persistence, reveal on errors |
+
+### Options
+| Method | Effect |
+|---|---|
+| `description()`, `icon()` | Header content |
+| `aside()` | Heading column beside the content; collapsing is ignored |
+| `collapsible()`, `collapsed()` | Header toggle |
+| `persistCollapsed()` | Remember in browser storage; requires an explicit key |
+| `compact()`, `contained()`, `divided()`, `secondary()` | Visual variants |
+| `columns()` | Inner grid, one column by default |
+| `afterHeader()`, `footer()` | Named child slots |
+| `beforeLabel()`, `afterLabel()`, `aboveContent()`, `belowContent()` | Slots around the card |
+
+Slots will accept any component that implements the contract, so Action buttons can be placed there.
+
+### Accessibility
+The `section` element will be labelled by its heading. The toggle will carry a translated name, `aria-expanded` and `aria-controls`. Heading level will follow [keys and hierarchy](keys-and-hierarchy.md). A section containing an invalid field will open itself.
+
+## Usage
+```php
+Section::make('Rate limiting')
+    ->key('rate-limiting')
+    ->description('Prevent abuse by limiting requests per period.')
+    ->aside()
+    ->schema([TextInput::make('rate')->integer()]);
+
+Section::make('Advanced')->key('advanced')->collapsed()->persistCollapsed()->compact();
+```
+
+```twig
+<section class="bk-section" data-controller="bk-section"
+         data-bk-section-collapsed-value="{{ section.collapsed ? 'true' : 'false' }}"
+         aria-labelledby="{{ section.headingId }}">
+    <header class="bk-section-header">
+        <h{{ section.level }} id="{{ section.headingId }}" class="bk-section-heading">
+            {{ section.heading }}
+        </h{{ section.level }}>
+    </header>
+    <div class="bk-section-content">{% block content %}{% endblock %}</div>
+</section>
+```
+
+## Differences and gaps
+- `headerActions()` and `footerActions()` will not be Schema methods that know actions. Action components go into `afterHeader()` and `footer()`.
+- The key will not default to a slug of the heading.
+- A single array argument to `make()` as a heading-less section will be kept only if it stays type safe; undecided.
+- Binding a related object to a section moves to [form compile](../form/form-compile.md).
+- Collapse state must survive a LiveComponent re-render. How the DOM patching treats it is unverified.
