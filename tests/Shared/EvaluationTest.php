@@ -71,6 +71,10 @@ final class EvaluationTest extends TestCase
     /** @return iterable<string, array{\Closure}> */
     public static function unresolvable(): iterable
     {
+        yield 'mixed without source' => [static fn (mixed $missing): mixed => $missing];
+        // @mago-expect analysis:missing-parameter-type
+        // @mago-expect analysis:missing-return-type
+        yield 'untyped without source' => [static fn ($missing) => $missing];
         yield 'no source' => [static fn (int $missing): int => $missing];
         yield 'union without a name' => [static fn (int|string $missing = 1): int|string => $missing];
     }

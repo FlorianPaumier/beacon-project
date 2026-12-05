@@ -60,12 +60,24 @@ class Modal extends ComponentBuilder
     /**
      * The Twig template shown in the modal, chosen by the developer. It must check permissions itself.
      *
-     * @param array<string, bool|float|int|string|null> $context scalar values given to the template
+     * @param array<string, mixed> $context scalar or null values given to the template
+     *
+     * @throws \InvalidArgumentException when a context value is not a scalar or null
      */
     public function template(?string $template, array $context = []): static
     {
+        // @mago-expect analysis:mixed-assignment
+        foreach ($context as $name => $value) {
+            if (null !== $value && !\is_scalar($value)) {
+                throw new \InvalidArgumentException(\sprintf('Modal "%s": template context "%s" must be a scalar or null, got %s.', $this->name, $name, get_debug_type($value)));
+            }
+        }
+
+        // @mago-expect analysis:redundant-docblock-type
+        /** @var array<string, bool|float|int|string|null> $scalars */
+        $scalars = $context;
         $this->template = $template;
-        $this->templateContext = $context;
+        $this->templateContext = $scalars;
 
         return $this;
     }

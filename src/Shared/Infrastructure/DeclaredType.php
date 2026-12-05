@@ -7,6 +7,18 @@ namespace Devgeek\BeaconAdmin\Shared\Infrastructure;
 /** @internal tells whether a parameter's declared type takes a value, without coercion */
 class DeclaredType
 {
+    /** A nullable, non-mixed single type may resolve to null when nothing supplies it. */
+    public function fallsBackToNull(?\ReflectionType $type): bool
+    {
+        return $type instanceof \ReflectionNamedType && 'mixed' !== $type->getName() && $type->allowsNull();
+    }
+
+    /** Union and intersection types. */
+    public function isComposite(?\ReflectionType $type): bool
+    {
+        return null !== $type && !$type instanceof \ReflectionNamedType;
+    }
+
     public function accepts(?\ReflectionType $type, mixed $value): bool
     {
         if (null === $type) {

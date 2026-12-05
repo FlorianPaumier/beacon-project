@@ -147,6 +147,10 @@ class BeaconAdminBundle extends AbstractBundle
         $references = [];
 
         foreach ($config['closure_services'] ?? [] as $id) {
+            if (!class_exists($id) && !interface_exists($id)) {
+                throw new \InvalidArgumentException(\sprintf('Invalid "beacon_admin.closure_services" entry "%s": it must be an existing class or interface name.', $id));
+            }
+
             $references[$id] = new Reference($id);
         }
 

@@ -39,7 +39,7 @@ final readonly class ButtonRenderer implements DefinitionRenderer
             'label' => $scope->label('label', $definition->label) ?? '',
             'color' => $scope->enum('color', Color::class, $definition->color),
             'size' => $scope->enum('size', Size::class, $definition->size),
-            'url' => $scope->nullableString('url', $definition->url),
+            'url' => $scope->url('url', $definition->url),
             'outlined' => $scope->bool('outlined', $definition->outlined),
             'disabled' => $scope->bool('disabled', $definition->disabled),
         ]);
