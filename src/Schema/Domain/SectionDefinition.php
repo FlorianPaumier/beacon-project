@@ -8,18 +8,23 @@ use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
 use Devgeek\BeaconAdmin\Shared\Domain\Label;
 
 /** @api */
-final readonly class SectionDefinition implements ComponentDefinition
+final readonly class SectionDefinition implements ComponentDefinition, Placeable
 {
     // @mago-expect lint:excessive-parameter-list
+    // @mago-expect analysis:unhandled-thrown-type
     public function __construct(
         private ComponentKey $key,
         public Label|\Closure|null $heading = null,
         public Label|\Closure|null $description = null,
         public bool|\Closure $collapsible = false,
         public bool|\Closure $collapsed = false,
-        public int $columns = 1,
+        public ResponsiveValue $columns = new ResponsiveValue([Breakpoint::Default->value => 1]),
+        public bool $aside = false,
+        public bool $persistCollapsed = false,
+        public SectionStyle $style = new SectionStyle(),
         private ChildSlots $slots = new ChildSlots(),
         private Visibility $visibility = new Visibility(),
+        private GridPlacement $placement = new GridPlacement(),
     ) {
     }
 
@@ -45,5 +50,11 @@ final readonly class SectionDefinition implements ComponentDefinition
     public function slots(): ChildSlots
     {
         return $this->slots;
+    }
+
+    #[\Override]
+    public function placement(): GridPlacement
+    {
+        return $this->placement;
     }
 }

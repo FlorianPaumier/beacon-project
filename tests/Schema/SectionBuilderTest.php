@@ -23,7 +23,7 @@ final class SectionBuilderTest extends TestCase
         static::assertFalse($section->isCollapsed());
         static::assertFalse($section->isHidden());
         static::assertTrue($section->isVisible());
-        static::assertSame(1, $section->getColumns());
+        static::assertSame(['default' => 1], $section->getColumns()->values);
     }
 
     /** @throws \Throwable */
@@ -48,7 +48,7 @@ final class SectionBuilderTest extends TestCase
         static::assertSame($closure, $definition->collapsed);
         static::assertSame($closure, $definition->visibility()->hidden);
         static::assertTrue($definition->visibility()->visible);
-        static::assertSame(2, $definition->columns);
+        static::assertSame(['default' => 1, 'lg' => 2], $definition->columns->values);
         static::assertNull($definition->statePath());
     }
 

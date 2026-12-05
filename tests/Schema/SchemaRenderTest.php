@@ -45,16 +45,16 @@ final class SchemaRenderTest extends DefinitionTestCase
         $html = $this->render($schema);
 
         static::assertStringContainsString('class="bk-schema"', $html);
-        static::assertMatchesRegularExpression('#<h2>Billing</h2>#', $html);
-        static::assertMatchesRegularExpression('#<h3>Card</h3>#', $html);
-        static::assertMatchesRegularExpression('#<h2>Deep</h2>#', $html);
+        static::assertMatchesRegularExpression('#<h2[^>]*>Billing</h2>#', $html);
+        static::assertMatchesRegularExpression('#<h3[^>]*>Card</h3>#', $html);
+        static::assertMatchesRegularExpression('#<h2[^>]*>Deep</h2>#', $html);
         static::assertStringContainsString('id="bk-billing"', $html);
         static::assertStringContainsString('id="bk-billing.card"', $html);
         static::assertStringContainsString('id="bk-billing.card.save"', $html);
         static::assertStringContainsString('id="bk-layout"', $html);
         static::assertStringContainsString('id="bk-layout.g"', $html);
         static::assertStringContainsString('id="bk-layout.g.deep"', $html);
-        static::assertStringContainsString('--bk-columns: 2', $html);
+        static::assertStringContainsString('--bk-columns: 1; --bk-columns-lg: 2', $html);
         static::assertStringContainsString('bk-btn', $html);
         static::assertStringContainsString('>Save</button>', $html);
     }
@@ -71,12 +71,12 @@ final class SchemaRenderTest extends DefinitionTestCase
 
         $html = $this->render(Schema::make()->components([$tree])->toDefinition());
 
-        static::assertStringContainsString('<h2>L2</h2>', $html);
-        static::assertStringContainsString('<h6>L6</h6>', $html);
-        static::assertStringContainsString('<p>L7</p>', $html);
+        static::assertMatchesRegularExpression('#<h2[^>]*>L2</h2>#', $html);
+        static::assertMatchesRegularExpression('#<h6[^>]*>L6</h6>#', $html);
+        static::assertMatchesRegularExpression('#<p[^>]*>L7</p>#', $html);
 
         $custom = $this->render(Schema::make()->headingLevel(4)->components([Section::make('X')->key('x')])->toDefinition());
-        static::assertStringContainsString('<h4>X</h4>', $custom);
+        static::assertMatchesRegularExpression('#<h4[^>]*>X</h4>#', $custom);
     }
 
     /** @throws \Throwable */
@@ -86,7 +86,7 @@ final class SchemaRenderTest extends DefinitionTestCase
             Section::make()->key('a')->schema([Section::make('Inner')->key('b')]),
         ])->toDefinition());
 
-        static::assertStringContainsString('<h2>Inner</h2>', $html);
+        static::assertMatchesRegularExpression('#<h2[^>]*>Inner</h2>#', $html);
     }
 
     /** @throws \Throwable */
@@ -147,7 +147,7 @@ final class SchemaRenderTest extends DefinitionTestCase
 
         $html = $this->render($schema, EvaluationContext::empty()->withNamed('userName', 'Ada'));
 
-        static::assertStringContainsString('<h2>Hello Ada</h2>', $html);
+        static::assertMatchesRegularExpression('#<h2[^>]*>Hello Ada</h2>#', $html);
     }
 
     /** @throws \Throwable */

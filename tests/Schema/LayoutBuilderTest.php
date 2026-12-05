@@ -63,7 +63,7 @@ final class LayoutBuilderTest extends TestCase
         $grid = Grid::make(3)->key('layout')->visible(false)->schema([Group::make()->key('inner')])->toDefinition();
 
         static::assertInstanceOf(GridDefinition::class, $grid);
-        static::assertSame(3, $grid->columns);
+        static::assertSame(['default' => 1, 'lg' => 3], $grid->columns->values);
         static::assertFalse($grid->visibility()->visible);
 
         static::assertSame(['inner'], Keys::of($grid->slots()->default));

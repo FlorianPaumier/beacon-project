@@ -14,6 +14,11 @@ All notable changes to Beacon Admin are documented in this file.
 - `ValueEvaluator`: closure values with parameters injected by type, then name; services only through `beacon_admin.closure_services`
 - Schema tree without rendering: component keys and paths, state paths, `Schema`, `Section`, `Grid` and `Group` builders and definitions, `KeyCollisionGuard` and `ComponentLocator`
 - Renderers for `Schema`, `Section`, `Grid` and `Group`: nested heading levels, `hidden`/`visible` evaluation and ids from absolute keys
+- Responsive layout: `Breakpoint`, `ResponsiveValue` and `GridPlacement`; `Grid` and `Section` columns by breakpoint, and `columnSpan()`, `columnSpanFull()`, `columnStart()`, `columnOrder()` and `grow()` on every layout
+- `Fieldset`, `Flex` and `FusedGroup` builders, definitions and renderers
+- Collapsible sections: toggle button with `aria-expanded` and `aria-controls`, `collapsed()`, `persistCollapsed()`, `aside()` and the `compact()`, `contained()`, `divided()` and `secondary()` variants
+- `bk-section` and `bk-schema` Stimulus controllers: collapse, persistence, and reveal of invalid fields after a failed submit
+- Schema state: `StateTree`, `StatePolicy`, `StateReader` and `StateWriter` (typed readers), `StateStore`, `HydrateState`, `DehydrateState` and `CollectStateDeclarations`
 - `ComponentBuilder` base with the `CanSetLabel` and `CanSetColor` traits
 - `Button`, `Badge` and `Modal` builders with `ButtonDefinition`, `BadgeDefinition` and `ModalDefinition`, and the `CanSetSize` trait
 - `bk_render()` Twig function: renders a definition through the UI kit, evaluating closures with a caller-supplied context; other contexts add renderers by implementing `DefinitionRenderer`

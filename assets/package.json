@@ -8,6 +8,16 @@
                 "fetch": "lazy",
                 "enabled": true
             },
+            "schema": {
+                "main": "dist/controllers/schema_controller.js",
+                "fetch": "lazy",
+                "enabled": true
+            },
+            "section": {
+                "main": "dist/controllers/section_controller.js",
+                "fetch": "lazy",
+                "enabled": true
+            },
             "tabs": {
                 "main": "dist/controllers/tabs_controller.js",
                 "fetch": "lazy",

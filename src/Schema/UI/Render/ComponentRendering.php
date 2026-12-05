@@ -7,9 +7,11 @@ namespace Devgeek\BeaconAdmin\Schema\UI\Render;
 use Devgeek\BeaconAdmin\Schema\Domain\ComponentDefinition;
 use Devgeek\BeaconAdmin\Schema\Domain\ComponentPath;
 use Devgeek\BeaconAdmin\Schema\Domain\HeadingLevel;
+use Devgeek\BeaconAdmin\Schema\Domain\Placeable;
 use Devgeek\BeaconAdmin\Shared\Domain\EvaluationContext;
 use Devgeek\BeaconAdmin\Shared\UI\Render\DefinitionValues;
 use Devgeek\BeaconAdmin\Shared\UI\Twig\DefinitionExtension;
+use Twig\Environment;
 
 /**
  * What the layout renderers share: visibility, absolute keys and the recursion through bk_render().
@@ -23,6 +25,7 @@ final readonly class ComponentRendering
         private DefinitionValues $values,
         private DefinitionExtension $registry,
         private RenderTrail $trail,
+        private Environment $twig,
     ) {
     }
 
@@ -52,25 +55,51 @@ final readonly class ComponentRendering
     }
 
     /**
-     * Renders children, in the given order, through the same registry as bk_render().
+     * Renders children, in the given order, through the same registry as bk_render(). A child with a
+     * placement is wrapped in a grid cell; in a flex row, each child is wrapped in a flex item.
      *
      * @param list<object> $children
      *
      * @throws \Throwable
      */
-    public function children(array $children, ComponentPath $parent, HeadingLevel $level, EvaluationContext $context): string
+    public function children(array $children, ComponentPath $parent, HeadingLevel $level, EvaluationContext $context, bool $flex = false): string
     {
         $previous = $this->trail->enter($parent, $level);
         $html = '';
 
         try {
             foreach ($children as $child) {
-                $html .= $this->registry->render($child, $context);
+                $html .= $this->wrap($child, $this->registry->render($child, $context), $flex);
             }
         } finally {
             $this->trail->leave($previous);
         }
 
         return $html;
+    }
+
+    /**
+     * @throws \Twig\Error\LoaderError
+     * @throws \Twig\Error\RuntimeError
+     * @throws \Twig\Error\SyntaxError
+     */
+    // @mago-expect lint:no-boolean-flag-parameter
+    private function wrap(object $child, string $html, bool $flex): string
+    {
+        $placement = $child instanceof Placeable ? $child->placement() : null;
+
+        if ('' === $html) {
+            return '';
+        }
+
+        if ($flex) {
+            return $this->twig->render('@BeaconAdmin/render/flex-item.html.twig', ['body' => $html, 'grow' => $placement->grow ?? true]);
+        }
+
+        if (null === $placement || !$placement->isPlaced()) {
+            return $html;
+        }
+
+        return $this->twig->render('@BeaconAdmin/render/cell.html.twig', ['body' => $html, 'full' => $placement->full, 'style' => PlacementStyle::cell($placement)]);
     }
 }

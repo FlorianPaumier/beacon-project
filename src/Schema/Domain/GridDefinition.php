@@ -7,13 +7,15 @@ namespace Devgeek\BeaconAdmin\Schema\Domain;
 use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
 
 /** @api */
-final readonly class GridDefinition implements ComponentDefinition
+final readonly class GridDefinition implements ComponentDefinition, Placeable
 {
+    // @mago-expect analysis:unhandled-thrown-type
     public function __construct(
         private ComponentKey $key,
-        public int $columns = 1,
+        public ResponsiveValue $columns = new ResponsiveValue([Breakpoint::Default->value => 1]),
         private ChildSlots $slots = new ChildSlots(),
         private Visibility $visibility = new Visibility(),
+        private GridPlacement $placement = new GridPlacement(),
     ) {
     }
 
@@ -39,5 +41,11 @@ final readonly class GridDefinition implements ComponentDefinition
     public function slots(): ChildSlots
     {
         return $this->slots;
+    }
+
+    #[\Override]
+    public function placement(): GridPlacement
+    {
+        return $this->placement;
     }
 }

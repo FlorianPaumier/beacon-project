@@ -1,0 +1,5 @@
+<fieldset class="bk-component bk-fused" id="{{ id }}"{% if help %} aria-describedby="{{ id }}-help"{% endif %}>
+    {% if label %}<legend>{{ label }}</legend>{% endif %}
+    <div class="bk-fused-controls bk-cols" style="{{ style }}">{{ body|raw }}</div>
+    {% if help %}<p class="bk-muted" id="{{ id }}-help">{{ help }}</p>{% endif %}
+</fieldset>
