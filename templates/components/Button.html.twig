@@ -6,7 +6,7 @@
     ~ (loading ? ' bk-loading') %}
 {% set body %}{% block content %}{% endblock %}{% endset %}
 {% if href is not null %}
-<a {{ attributes.defaults({class: classes}) }}{% if disabled %} aria-disabled="true"{% else %} href="{{ href }}"{% endif %}>{{ body }}</a>
+<a {{ attributes.defaults({class: classes}) }}{% if disabled or loading %} aria-disabled="true"{% else %} href="{{ href }}"{% endif %}{% if loading %} aria-busy="true"{% endif %}>{{ body }}</a>
 {% else %}
 <button {{ attributes.defaults({class: classes}) }} type="{{ type }}"{% if disabled or loading %} disabled{% endif %}{% if loading %} aria-busy="true"{% endif %}>{{ body }}</button>
 {% endif %}

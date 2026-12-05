@@ -89,6 +89,33 @@ final class ComponentRenderTest extends KernelTestCase
 
         static::assertStringNotContainsString('href=', $html);
         static::assertStringContainsString('aria-disabled="true"', $html);
+
+        $css = (string) file_get_contents(__DIR__.'/../../assets/styles/base.css');
+        static::assertStringContainsString('.bk-btn[aria-disabled="true"]', $css);
+    }
+
+    /** @throws \Throwable */
+    public function testLoadingLinkButtonIsBusyAndHasNoTarget(): void
+    {
+        $html = $this->twig('<twig:BeaconAdmin:Button href="/slow" :loading="true">x</twig:BeaconAdmin:Button>');
+
+        static::assertStringNotContainsString('href=', $html);
+        static::assertStringContainsString('aria-disabled="true"', $html);
+        static::assertStringContainsString('aria-busy="true"', $html);
+    }
+
+    /** @throws \Throwable */
+    public function testPopoverWithoutIdIsRefused(): void
+    {
+        try {
+            $this->twig('<twig:BeaconAdmin:Popover label="Open">x</twig:BeaconAdmin:Popover>');
+        } catch (\Throwable $exception) {
+            static::assertStringContainsString('needs an "id"', $exception->getMessage());
+
+            return;
+        }
+
+        static::fail('The popover was accepted.');
     }
 
     /** @throws \Throwable */
