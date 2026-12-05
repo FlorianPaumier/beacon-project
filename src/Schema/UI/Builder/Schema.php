@@ -6,6 +6,7 @@ namespace Devgeek\BeaconAdmin\Schema\UI\Builder;
 
 use Devgeek\BeaconAdmin\Schema\Domain\ChildSlot;
 use Devgeek\BeaconAdmin\Schema\Domain\HeadingLevel;
+use Devgeek\BeaconAdmin\Schema\Domain\Operation;
 use Devgeek\BeaconAdmin\Schema\Domain\SchemaDefinition;
 use Devgeek\BeaconAdmin\Schema\Domain\StatePath;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\HasChildComponents;
@@ -25,6 +26,8 @@ class Schema extends ComponentBuilder
     private int $headingLevel = 2;
 
     private ?string $statePath = null;
+
+    private ?Operation $operation = null;
 
     public static function make(): static
     {
@@ -56,6 +59,19 @@ class Schema extends ComponentBuilder
         return $this;
     }
 
+    /** What the schema is used for: closures receive it. */
+    public function operation(?Operation $operation): static
+    {
+        $this->operation = $operation;
+
+        return $this;
+    }
+
+    public function getOperation(): ?Operation
+    {
+        return $this->operation;
+    }
+
     public function getHeadingLevel(): int
     {
         return $this->headingLevel;
@@ -73,6 +89,7 @@ class Schema extends ComponentBuilder
             components: self::compileComponents($this->getChildComponentsIn(ChildSlot::Default)),
             headingLevel: HeadingLevel::of($this->headingLevel),
             statePath: null === $this->statePath ? null : StatePath::parse($this->statePath),
+            operation: $this->operation,
         );
     }
 }

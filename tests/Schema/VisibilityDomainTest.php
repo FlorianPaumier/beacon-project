@@ -28,7 +28,7 @@ final class VisibilityDomainTest extends TestCase
     public function testACustomOperationNameIsRestricted(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessageIsOrContains('lowercase name');
+        $this->expectExceptionMessageIsOrContains('use lowercase letters');
 
         Operation::of('Edit Record');
     }

@@ -35,7 +35,7 @@ final readonly class CollectStateDeclarations
                 continue;
             }
 
-            $declarations[] = new StateDeclaration($placed->statePath, $placed->path, $placed->definition);
+            $declarations[] = new StateDeclaration($placed->statePath, $placed->path, $placed->definition, $placed->ancestors);
         }
 
         return $declarations;

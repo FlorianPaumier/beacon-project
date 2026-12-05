@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Devgeek\BeaconAdmin\Tests\Schema;
+
+use Devgeek\BeaconAdmin\Schema\Application\ComponentLocator;
+use Devgeek\BeaconAdmin\Schema\Application\KeyCollisionGuard;
+use Devgeek\BeaconAdmin\Schema\Domain\ComponentDefinition;
+use Devgeek\BeaconAdmin\Schema\Domain\DuplicateComponentKey;
+use Devgeek\BeaconAdmin\Schema\Domain\PlacedComponent;
+use Devgeek\BeaconAdmin\Schema\Domain\SchemaDefinition;
+use Devgeek\BeaconAdmin\Schema\UI\Builder\Group;
+use Devgeek\BeaconAdmin\Schema\UI\Builder\Schema;
+use Devgeek\BeaconAdmin\Schema\UI\Builder\Section;
+use Devgeek\BeaconAdmin\Tests\Support\StateInput;
+use PHPUnit\Framework\TestCase;
+
+final class KeyInheritanceTest extends TestCase
+{
+    /** @throws \Throwable */
+    private function tree(): SchemaDefinition
+    {
+        return Schema::make()->components([
+            Section::make('Billing')->key('billing')->schema([
+                Group::make()->key('wrapper')->nonInheritableKey()->schema([
+                    StateInput::make('city'),
+                    Group::make()->key('inner')->schema([StateInput::make('zip')]),
+                ]),
+            ]),
+        ])->toDefinition();
+    }
+
+    /** @throws \Throwable */
+    public function testAKeyThatIsNotInheritedLeavesTheDescendantsKeys(): void
+    {
+        $locator = new ComponentLocator($this->tree());
+
+        static::assertNotNull($locator->find('billing.wrapper'));
+        static::assertNotNull($locator->find('billing.city'));
+        static::assertNotNull($locator->find('billing.inner.zip'));
+        static::assertNull($locator->find('billing.wrapper.city'));
+    }
+
+    /** @throws \Throwable */
+    public function testByDefaultAKeyIsInherited(): void
+    {
+        $definition = Schema::make()->components([
+            Group::make()->key('wrapper')->schema([StateInput::make('city')]),
+        ])->toDefinition();
+
+        static::assertNotNull((new ComponentLocator($definition))->find('wrapper.city'));
+    }
+
+    /** @throws \Throwable */
+    public function testAnInheritedCollisionIsStillRefused(): void
+    {
+        $definition = Schema::make()->components([
+            StateInput::make('city'),
+            Group::make()->key('wrapper')->nonInheritableKey()->schema([StateInput::make('city')]),
+        ])->toDefinition();
+
+        $this->expectException(DuplicateComponentKey::class);
+        (new KeyCollisionGuard())->assertUnique($definition);
+    }
+
+    /** @throws \Throwable */
+    public function testFindsByPredicate(): void
+    {
+        $locator = new ComponentLocator($this->tree());
+        $inputs = $locator->findWhere(static fn (PlacedComponent $placed): bool => $placed->definition instanceof \Devgeek\BeaconAdmin\Tests\Support\StateField);
+
+        static::assertSame(['billing.city', 'billing.inner.zip'], array_map(static fn (PlacedComponent $placed): string => $placed->path->value, $inputs));
+        $ancestors = [];
+
+        foreach ($inputs as $placed) {
+            $ancestors[$placed->path->value] = implode('>', array_map(static fn (ComponentDefinition $ancestor): string => $ancestor->key()->value, $placed->ancestors));
+        }
+
+        static::assertSame(['billing.city' => 'billing>wrapper', 'billing.inner.zip' => 'billing>wrapper>inner'], $ancestors);
+        static::assertSame([], $locator->findWhere(static fn (): bool => false));
+    }
+}
