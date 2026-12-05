@@ -1,0 +1,147 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Devgeek\BeaconAdmin\Schema\UI\Builder;
+
+use Devgeek\BeaconAdmin\Schema\Domain\CalloutDefinition;
+use Devgeek\BeaconAdmin\Schema\Domain\CalloutStatus;
+use Devgeek\BeaconAdmin\Schema\Domain\ChildSlot;
+use Devgeek\BeaconAdmin\Schema\Domain\ComponentDefinition;
+use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\CanBeHidden;
+use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\HasChildComponents;
+use Devgeek\BeaconAdmin\Shared\Domain\Color;
+use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
+use Devgeek\BeaconAdmin\Shared\Domain\Label;
+use Devgeek\BeaconAdmin\Shared\UI\Builder\ComponentBuilder;
+
+/**
+ * A status block with a heading and a description. Its icon name is kept; showing it needs icon support.
+ *
+ * @phpstan-consistent-constructor
+ *
+ * @api
+ */
+class Callout extends ComponentBuilder implements DefinesComponent
+{
+    use CanBeHidden;
+    use HasChildComponents;
+
+    private Label|\Closure|null $heading = null;
+
+    private Label|\Closure|null $description = null;
+
+    private CalloutStatus|\Closure $status = CalloutStatus::Info;
+
+    private Color|\Closure|null $color = null;
+
+    private ?string $icon = null;
+
+    public static function make(Label|string|\Closure|null $heading = null): static
+    {
+        $builder = new static();
+        $builder->setUp();
+
+        return $builder->heading($heading);
+    }
+
+    /** A plain string is literal: translation is explicit, through Label::trans(). */
+    public function heading(Label|string|\Closure|null $heading): static
+    {
+        $this->heading = \is_string($heading) ? Label::literal($heading) : $heading;
+
+        return $this;
+    }
+
+    public function description(Label|string|\Closure|null $description): static
+    {
+        $this->description = \is_string($description) ? Label::literal($description) : $description;
+
+        return $this;
+    }
+
+    public function status(CalloutStatus|\Closure $status): static
+    {
+        $this->status = $status;
+
+        return $this;
+    }
+
+    /**
+     * Replaces the color of the status. A string must name a Color case.
+     *
+     * @throws \ValueError
+     */
+    public function color(Color|string|\Closure|null $color): static
+    {
+        $this->color = \is_string($color) ? Color::from($color) : $color;
+
+        return $this;
+    }
+
+    public function icon(?string $icon): static
+    {
+        $this->icon = $icon;
+
+        return $this;
+    }
+
+    /** @param list<DefinesComponent> $components */
+    public function controls(array $components): static
+    {
+        return $this->setChildComponents(ChildSlot::Header, $components);
+    }
+
+    /** @param list<DefinesComponent> $components */
+    public function footer(array $components): static
+    {
+        return $this->setChildComponents(ChildSlot::Footer, $components);
+    }
+
+    public function getHeading(): Label|\Closure|null
+    {
+        return $this->heading;
+    }
+
+    public function getDescription(): Label|\Closure|null
+    {
+        return $this->description;
+    }
+
+    public function getStatus(): CalloutStatus|\Closure
+    {
+        return $this->status;
+    }
+
+    public function getColor(): Color|\Closure|null
+    {
+        return $this->color;
+    }
+
+    public function getIcon(): ?string
+    {
+        return $this->icon;
+    }
+
+    #[\Override]
+    public function getKeyPrefix(): string
+    {
+        return 'callout';
+    }
+
+    /** @throws \InvalidArgumentException */
+    #[\Override]
+    public function toDefinition(?ComponentKey $fallbackKey = null): ComponentDefinition
+    {
+        return new CalloutDefinition(
+            key: $this->getKey() ?? $fallbackKey ?? new ComponentKey($this->getKeyPrefix()),
+            heading: $this->heading,
+            description: $this->description,
+            status: $this->status,
+            color: $this->color,
+            icon: $this->icon,
+            slots: $this->compileChildSlots(),
+            visibility: $this->toVisibility(),
+        );
+    }
+}

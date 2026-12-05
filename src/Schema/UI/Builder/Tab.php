@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Devgeek\BeaconAdmin\Schema\UI\Builder;
+
+use Devgeek\BeaconAdmin\Schema\Domain\ChildSlot;
+use Devgeek\BeaconAdmin\Schema\Domain\ComponentDefinition;
+use Devgeek\BeaconAdmin\Schema\Domain\TabDefinition;
+use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\CanBeHidden;
+use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\HasChildComponents;
+use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
+use Devgeek\BeaconAdmin\Shared\Domain\Label;
+use Devgeek\BeaconAdmin\Shared\UI\Builder\ComponentBuilder;
+
+/**
+ * One panel of Tabs. Give it a key(): the label never feeds the key, and a stable key keeps the panel findable.
+ *
+ * @phpstan-consistent-constructor
+ *
+ * @api
+ */
+class Tab extends ComponentBuilder implements DefinesComponent
+{
+    use CanBeHidden;
+    use HasChildComponents;
+
+    private Label|\Closure|null $label = null;
+
+    private ?string $icon = null;
+
+    private string|\Closure|null $badge = null;
+
+    public static function make(Label|string|\Closure|null $label = null): static
+    {
+        $builder = new static();
+        $builder->setUp();
+
+        return $builder->label($label);
+    }
+
+    public function label(Label|string|\Closure|null $label): static
+    {
+        $this->label = \is_string($label) ? Label::literal($label) : $label;
+
+        return $this;
+    }
+
+    public function icon(?string $icon): static
+    {
+        $this->icon = $icon;
+
+        return $this;
+    }
+
+    /** A short text next to the label, such as a count. A closure must return a string or null. */
+    public function badge(int|string|\Closure|null $badge): static
+    {
+        $this->badge = \is_int($badge) ? (string) $badge : $badge;
+
+        return $this;
+    }
+
+    /** @param list<DefinesComponent> $components */
+    public function schema(array $components): static
+    {
+        return $this->setChildComponents(ChildSlot::Default, $components);
+    }
+
+    public function getLabel(): Label|\Closure|null
+    {
+        return $this->label;
+    }
+
+    public function getIcon(): ?string
+    {
+        return $this->icon;
+    }
+
+    public function getBadge(): string|\Closure|null
+    {
+        return $this->badge;
+    }
+
+    #[\Override]
+    public function getKeyPrefix(): string
+    {
+        return 'tab';
+    }
+
+    /** @throws \InvalidArgumentException */
+    #[\Override]
+    public function toDefinition(?ComponentKey $fallbackKey = null): ComponentDefinition
+    {
+        return new TabDefinition(
+            key: $this->getKey() ?? $fallbackKey ?? new ComponentKey($this->getKeyPrefix()),
+            label: $this->label,
+            icon: $this->icon,
+            badge: $this->badge,
+            slots: $this->compileChildSlots(),
+            visibility: $this->toVisibility(),
+        );
+    }
+}

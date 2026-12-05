@@ -1,6 +1,6 @@
 # Callouts and static content
 
-Context: Schema · Phase: 1 · Status: planned
+Context: Schema · Phase: 1 · Status: partly built
 
 ## Filament concept
 Static blocks usable anywhere in a schema: status callout, empty state, text, icon, image and list. Sources: `forms/callout-and-empty-state.md`, `forms/prime-components.md`.
@@ -62,3 +62,4 @@ Icon names assume `symfony/ux-icons`; the translation domain is a proposal.
 - Footer and control buttons are Action components placed in the slots; Schema will not offer `actions()` shortcuts.
 - Badges and buttons are design-system components of Shared.
 - Tooltip behaviour will come from a Shared controller (not designed here).
+- Built in 0.3: `Callout` (`CalloutStatus`, color override, `controls()` in the header slot and `footer()`), `EmptyState` (heading required; `compact()`, `contained()`, `footer()`), `Text` (color, `TextWeight`, `TextSize`, `badge()`), `Icon`, `Image` and `UnorderedList`, each with a definition, a renderer and a `bk-` template reusing the 0.2 Twig components. Text is always escaped: there is no `HtmlSanitizer` yet, so no rich markup. `Image` takes a URL through `ValueScope::url()` and refuses `mailto:` and `tel:`; its alt text must be non-empty and its size a plain length (`4rem`, `50%`), checked in the definition. `UnorderedList` takes text items, plus components through `schema()` (one item each, listed after the text). Icon names are stored but not drawn (no icon support yet; `Icon` renders an empty frame with `aria-hidden`, or `role="img"` and `aria-label` when labelled). Not built: the screen-reader status prefix (no translation catalogue), `role="status"` and `role="alert"`, `Text::copyable()` and `tooltip()`, the `bk-copy` controller, and `Callout` and `EmptyState` icons.

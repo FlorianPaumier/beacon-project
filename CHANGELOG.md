@@ -19,6 +19,9 @@ All notable changes to Beacon Admin are documented in this file.
 - `ValueEvaluator`: closure values with parameters injected by type, then name; services only through `beacon_admin.closure_services`
 - Schema tree without rendering: component keys and paths, state paths, `Schema`, `Section`, `Grid` and `Group` builders and definitions, `KeyCollisionGuard` and `ComponentLocator`
 - Renderers for `Schema`, `Section`, `Grid` and `Group`: nested heading levels, `hidden`/`visible` evaluation and ids from absolute keys
+- `Tabs` and `Tab` builders and renderer: server-rendered panels, active tab chosen by the definition, keyboard and switching through the `tabs` Stimulus controller
+- `Callout`, `EmptyState`, `Text`, `Icon`, `Image` and `UnorderedList` builders, definitions and renderers; text is escaped, image URLs go through the URL allowlist (icons are not drawn yet)
+- Custom schema components: `Builder\Component`, `TemplateRenderer` and the `View` builder for one-off templates
 - `ComponentBuilder` base with the `CanSetLabel` and `CanSetColor` traits
 - `Button`, `Badge` and `Modal` builders with `ButtonDefinition`, `BadgeDefinition` and `ModalDefinition`, and the `CanSetSize` trait
 - `bk_render()` Twig function: renders a definition through the UI kit, evaluating closures with a caller-supplied context; other contexts add renderers by implementing `DefinitionRenderer`

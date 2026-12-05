@@ -146,3 +146,17 @@ dialog.bk-modal::backdrop,dialog.bk-slideover::backdrop{background:rgb(0 0 0/.45
 .bk-ta tr.bk-selected td{background:color-mix(in srgb,var(--bk-primary) 10%,var(--bk-surface))}
 .bk-ta tr:hover:not(.bk-selected) td{background:var(--bk-raised)}
 .bk-ta :is(th,td):first-child:has(input){width:1%;padding-inline-end:0}
+.bk-text-colored{color:var(--c)}
+.bk-text-medium{font-weight:500}.bk-text-bold{font-weight:700}.bk-text-normal{font-weight:400}
+.bk-text-sm{font-size:12px}.bk-text-md{font-size:14px}.bk-text-lg{font-size:18px}
+.bk-image{max-width:100%;height:auto;object-fit:contain}
+.bk-list{margin:0;padding-inline-start:20px;list-style:disc}
+.bk-icon{display:inline-block;width:1em;height:1em;vertical-align:-.125em}
+.bk-callout-controls,.bk-callout-footer,.bk-empty-footer{display:flex;flex-wrap:wrap;gap:8px}
+.bk-empty-compact{padding:16px 12px}
+.bk-empty-plain{border:0}
+.bk-tabs-vertical{flex-direction:row;align-items:flex-start}
+.bk-tabs-vertical>.bk-tabs{flex-direction:column;overflow-x:visible}
+.bk-tabs-panels{flex:1;min-width:0}
+.bk-tabs-contained .bk-tabs-panel{padding:16px;border:1px solid var(--bk-line);border-radius:var(--bk-r-lg);background:var(--bk-surface)}
+.bk-tabs-panel[hidden]{display:none}
