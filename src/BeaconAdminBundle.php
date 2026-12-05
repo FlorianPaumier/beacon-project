@@ -232,6 +232,7 @@ class BeaconAdminBundle extends AbstractBundle
         $components->load(__NAMESPACE__.'\\Shared\\UI\\', __DIR__.'/Shared/UI/**/*{.php}')
             ->exclude([__DIR__.'/Shared/UI/**/{._*,Has*}', __DIR__.'/Shared/UI/Builder']);
         $components->load(__NAMESPACE__.'\\Schema\\UI\\Render\\', __DIR__.'/Schema/UI/Render/*.php');
+        $components->load(__NAMESPACE__.'\\Schema\\UI\\Twig\\', __DIR__.'/Schema/UI/Twig/*.php');
         $configurator->services()->get(Toasts::class)->arg('$max', $config['toasts']['max']);
     }
 

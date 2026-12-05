@@ -6,6 +6,7 @@ namespace Devgeek\BeaconAdmin\Schema\UI\Render;
 
 use Devgeek\BeaconAdmin\Schema\Domain\ComponentPath;
 use Devgeek\BeaconAdmin\Schema\Domain\HeadingLevel;
+use Devgeek\BeaconAdmin\Schema\Domain\ResponsiveValue;
 
 /**
  * Where the renderers are in the tree: the absolute key above the component being rendered
@@ -19,6 +20,9 @@ final class RenderTrail
     private ComponentPath $parent;
 
     private HeadingLevel $level;
+
+    /** The columns of the grid the current children are placed in, for child schemas to inherit. */
+    private ?ResponsiveValue $columns = null;
 
     public function __construct()
     {
@@ -36,12 +40,18 @@ final class RenderTrail
         return $this->level;
     }
 
+    public function columns(): ?ResponsiveValue
+    {
+        return $this->columns;
+    }
+
     /** Moves to another position and returns the one to give back to leave(). */
-    public function enter(ComponentPath $parent, HeadingLevel $level): self
+    public function enter(ComponentPath $parent, HeadingLevel $level, ?ResponsiveValue $columns = null): self
     {
         $previous = clone $this;
         $this->parent = $parent;
         $this->level = $level;
+        $this->columns = $columns;
 
         return $previous;
     }
@@ -50,5 +60,6 @@ final class RenderTrail
     {
         $this->parent = $previous->parent;
         $this->level = $previous->level;
+        $this->columns = $previous->columns;
     }
 }

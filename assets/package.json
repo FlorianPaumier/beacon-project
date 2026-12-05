@@ -3,6 +3,11 @@
     "license": "MIT",
     "symfony": {
         "controllers": {
+            "copy": {
+                "main": "dist/controllers/copy_controller.js",
+                "fetch": "lazy",
+                "enabled": true
+            },
             "disabled-guard": {
                 "main": "dist/controllers/disabled-guard_controller.js",
                 "fetch": "lazy",

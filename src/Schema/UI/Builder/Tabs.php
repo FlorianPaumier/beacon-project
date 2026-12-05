@@ -33,6 +33,10 @@ class Tabs extends ComponentBuilder implements DefinesComponent
 
     private bool $contained = true;
 
+    private bool $persistTab = false;
+
+    private ?string $queryParam = null;
+
     /** @param Label|string|\Closure|null $label names the tab list for screen readers */
     public static function make(Label|string|\Closure|null $label = null): static
     {
@@ -80,6 +84,42 @@ class Tabs extends ComponentBuilder implements DefinesComponent
         return $this;
     }
 
+    /**
+     * Remembers the selected tab in the browser, per page and per tabs. Needs an explicit key() on the tabs:
+     * the label may change, the key must not. A remembered tab that no longer exists is ignored.
+     */
+    public function persistTab(bool $condition = true): static
+    {
+        $this->persistTab = $condition;
+
+        return $this;
+    }
+
+    /**
+     * Keeps the selected tab key in a query parameter, so a link opens that tab. The name starts with a
+     * letter, then letters, digits, "-" or "_" (32 at most). A key that names no tab is ignored.
+     *
+     * @throws \InvalidArgumentException on an invalid parameter name
+     */
+    public function persistTabInQueryString(string $param = 'tab'): static
+    {
+        // The same check as the definition, so the mistake shows where the builder is configured.
+        new TabsDefinition(new ComponentKey('check'), queryParam: $param);
+        $this->queryParam = $param;
+
+        return $this;
+    }
+
+    public function isPersistTab(): bool
+    {
+        return $this->persistTab;
+    }
+
+    public function getQueryParam(): ?string
+    {
+        return $this->queryParam;
+    }
+
     public function getLabel(): Label|\Closure|null
     {
         return $this->label;
@@ -110,6 +150,10 @@ class Tabs extends ComponentBuilder implements DefinesComponent
     #[\Override]
     public function toDefinition(?ComponentKey $fallbackKey = null): ComponentDefinition
     {
+        if ($this->persistTab && null === $this->getKey()) {
+            throw new \InvalidArgumentException('Tabs that remember the selected tab need an explicit key(): the label may change, the key must not.');
+        }
+
         return new TabsDefinition(
             key: $this->getKey() ?? $fallbackKey ?? new ComponentKey($this->getKeyPrefix()),
             label: $this->label,
@@ -119,6 +163,8 @@ class Tabs extends ComponentBuilder implements DefinesComponent
             contained: $this->contained,
             slots: $this->compileChildSlots(),
             visibility: $this->toVisibility(),
+            persistTab: $this->persistTab,
+            queryParam: $this->queryParam,
         );
     }
 }

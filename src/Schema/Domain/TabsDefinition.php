@@ -9,12 +9,16 @@ use Devgeek\BeaconAdmin\Shared\Domain\Label;
 
 /**
  * Parallel panels. The default slot holds TabDefinition nodes, so the tree walker finds their children.
- * The active tab is named by key, or by its 1-based position among the visible tabs.
+ * The active tab is named by key, or by its 1-based position among the visible tabs. The browser may
+ * remember the selected tab (`persistTab`, which needs a stable key) and show it in the query string.
  *
  * @api
  */
 final readonly class TabsDefinition implements ComponentDefinition
 {
+    /**
+     * @throws \InvalidArgumentException when the query parameter name is not a plain name
+     */
     // @mago-expect lint:excessive-parameter-list
     public function __construct(
         private ComponentKey $key,
@@ -25,7 +29,12 @@ final readonly class TabsDefinition implements ComponentDefinition
         public bool $contained = true,
         private ChildSlots $slots = new ChildSlots(),
         private Visibility $visibility = new Visibility(),
+        public bool $persistTab = false,
+        public ?string $queryParam = null,
     ) {
+        if (null !== $queryParam && 1 !== preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,31}\z/', $queryParam)) {
+            throw new \InvalidArgumentException(\sprintf('Invalid query parameter "%s": start with a letter, then use letters, digits, "-" or "_", at most 32 characters.', $queryParam));
+        }
     }
 
     #[\Override]

@@ -11,4 +11,10 @@ return [
     'pagination.page' => 'Page {number}',
     'spinner.label' => 'Chargement',
     'progress.label' => 'Progression',
+    'callout.info' => 'Information :',
+    'callout.success' => 'Succès :',
+    'callout.warning' => 'Attention :',
+    'callout.danger' => 'Erreur :',
+    'copy.action' => 'Copier',
+    'copy.done' => 'Copié',
 ];

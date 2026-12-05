@@ -38,9 +38,14 @@ final readonly class GroupRenderer implements DefinitionRenderer
             return '';
         }
 
+        $columns = $definition->columns ?? $this->rendering->columns();
+        $multiple = null !== $columns && PlacementStyle::isMultiple($columns);
+
         return $this->twig->render('@BeaconAdmin/render/group.html.twig', [
             'id' => $path->htmlId(),
-            'body' => $this->rendering->children([...$definition->slots()->header, ...$definition->slots()->default, ...$definition->slots()->footer], $path, $this->rendering->level(), $context),
+            'style' => $multiple ? PlacementStyle::responsive('columns', $columns) : null,
+            'container' => null !== $columns && $multiple && [] !== $columns->container,
+            'body' => $this->rendering->children([...$definition->slots()->header, ...$definition->slots()->default, ...$definition->slots()->footer], $path, $this->rendering->level(), $context, columns: $columns),
         ]);
     }
 }

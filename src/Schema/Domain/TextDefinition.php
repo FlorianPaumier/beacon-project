@@ -19,6 +19,8 @@ final readonly class TextDefinition implements ComponentDefinition
         public TextWeight|\Closure|null $weight = null,
         public TextSize|\Closure|null $size = null,
         public bool $badge = false,
+        public bool|\Closure $copyable = false,
+        public Label|\Closure|null $tooltip = null,
         private Visibility $visibility = new Visibility(),
     ) {
     }

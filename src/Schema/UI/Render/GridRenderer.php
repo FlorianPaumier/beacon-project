@@ -41,7 +41,8 @@ final readonly class GridRenderer implements DefinitionRenderer
         return $this->twig->render('@BeaconAdmin/render/grid.html.twig', [
             'id' => $path->htmlId(),
             'style' => PlacementStyle::responsive('columns', $definition->columns),
-            'body' => $this->rendering->children([...$definition->slots()->header, ...$definition->slots()->default, ...$definition->slots()->footer], $path, $this->rendering->level(), $context),
+            'container' => [] !== $definition->columns->container,
+            'body' => $this->rendering->children([...$definition->slots()->header, ...$definition->slots()->default, ...$definition->slots()->footer], $path, $this->rendering->level(), $context, columns: $definition->columns),
         ]);
     }
 }

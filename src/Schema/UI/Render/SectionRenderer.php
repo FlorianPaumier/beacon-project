@@ -65,8 +65,13 @@ final readonly class SectionRenderer implements DefinitionRenderer
             'storageKey' => $collapsible && $definition->persistCollapsed ? 'beacon:section:'.$id : null,
             'modifiers' => $this->modifiers($definition),
             'columns_style' => $multiple ? PlacementStyle::responsive('columns', $definition->columns) : null,
+            'icon' => $hasHeading ? $definition->icon : null,
+            'before_label' => $this->rendering->children($slots->in(SectionDefinition::BEFORE_LABEL), $path, $below, $context),
+            'after_label' => $this->rendering->children($slots->in(SectionDefinition::AFTER_LABEL), $path, $below, $context),
+            'above_content' => $this->rendering->children($slots->in(SectionDefinition::ABOVE_CONTENT), $path, $below, $context),
+            'below_content' => $this->rendering->children($slots->in(SectionDefinition::BELOW_CONTENT), $path, $below, $context),
             'header' => $this->rendering->children($slots->header, $path, $below, $context),
-            'body' => $this->rendering->children($slots->default, $path, $below, $context),
+            'body' => $this->rendering->children($slots->default, $path, $below, $context, columns: $multiple ? $definition->columns : null),
             'footer' => $this->rendering->children($slots->footer, $path, $below, $context),
         ]);
     }

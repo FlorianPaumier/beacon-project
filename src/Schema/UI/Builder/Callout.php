@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Devgeek\BeaconAdmin\Schema\UI\Builder;
 
 use Devgeek\BeaconAdmin\Schema\Domain\CalloutDefinition;
+use Devgeek\BeaconAdmin\Schema\Domain\CalloutRole;
 use Devgeek\BeaconAdmin\Schema\Domain\CalloutStatus;
 use Devgeek\BeaconAdmin\Schema\Domain\ChildSlot;
 use Devgeek\BeaconAdmin\Schema\Domain\ComponentDefinition;
@@ -36,6 +37,8 @@ class Callout extends ComponentBuilder implements DefinesComponent
     private Color|\Closure|null $color = null;
 
     private ?string $icon = null;
+
+    private ?CalloutRole $role = null;
 
     public static function make(Label|string|\Closure|null $heading = null): static
     {
@@ -84,6 +87,24 @@ class Callout extends ComponentBuilder implements DefinesComponent
         $this->icon = $icon;
 
         return $this;
+    }
+
+    /**
+     * Announces the callout to screen readers when it appears after the page loaded, such as after a
+     * Live update: `status` (polite) or `alert` (at once). Leave it unset for a callout present at load.
+     *
+     * @throws \ValueError on a name that is neither "status" nor "alert"
+     */
+    public function role(CalloutRole|string|null $role): static
+    {
+        $this->role = \is_string($role) ? CalloutRole::from($role) : $role;
+
+        return $this;
+    }
+
+    public function getRole(): ?CalloutRole
+    {
+        return $this->role;
     }
 
     /** @param list<DefinesComponent> $components */
@@ -140,6 +161,7 @@ class Callout extends ComponentBuilder implements DefinesComponent
             status: $this->status,
             color: $this->color,
             icon: $this->icon,
+            role: $this->role,
             slots: $this->compileChildSlots(),
             visibility: $this->toVisibility(),
         );

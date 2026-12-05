@@ -15,7 +15,7 @@ use Devgeek\BeaconAdmin\Shared\Domain\Label;
 use Devgeek\BeaconAdmin\Shared\UI\Builder\ComponentBuilder;
 
 /**
- * Plain text, always escaped. Rich markup is not supported yet: there is no HTML sanitizer.
+ * Plain text, always escaped. Rich markup goes through Html and its sanitizer.
  *
  * @phpstan-consistent-constructor
  *
@@ -34,6 +34,10 @@ class Text extends ComponentBuilder implements DefinesComponent
     private TextSize|\Closure|null $size = null;
 
     private bool $badge = false;
+
+    private bool|\Closure $copyable = false;
+
+    private Label|\Closure|null $tooltip = null;
 
     public static function make(Label|string|\Closure|null $content = null): static
     {
@@ -80,6 +84,35 @@ class Text extends ComponentBuilder implements DefinesComponent
         return $this;
     }
 
+    /**
+     * Adds a button that copies the text to the clipboard, and tells screen readers it was copied.
+     * The button needs JavaScript: without it, it does nothing.
+     */
+    public function copyable(bool|\Closure $condition = true): static
+    {
+        $this->copyable = $condition;
+
+        return $this;
+    }
+
+    /** A short hint shown on hover and on focus, and read as the description of the text. Plain text only. */
+    public function tooltip(Label|string|\Closure|null $tooltip): static
+    {
+        $this->tooltip = \is_string($tooltip) ? Label::literal($tooltip) : $tooltip;
+
+        return $this;
+    }
+
+    public function isCopyable(): bool|\Closure
+    {
+        return $this->copyable;
+    }
+
+    public function getTooltip(): Label|\Closure|null
+    {
+        return $this->tooltip;
+    }
+
     public function getContent(): Label|\Closure|null
     {
         return $this->content;
@@ -122,6 +155,8 @@ class Text extends ComponentBuilder implements DefinesComponent
             weight: $this->weight,
             size: $this->size,
             badge: $this->badge,
+            copyable: $this->copyable,
+            tooltip: $this->tooltip,
             visibility: $this->toVisibility(),
         );
     }

@@ -62,12 +62,18 @@ final readonly class TextRenderer implements DefinitionRenderer
             $classes[] = 'bk-text-'.$size->value;
         }
 
+        $content = $scope->label('content', $definition->content);
+        $tooltip = $scope->label('tooltip', $definition->tooltip);
+
         return $this->twig->render('@BeaconAdmin/render/text.html.twig', [
             'id' => $path->htmlId(),
             'classes' => implode(' ', $classes),
-            'content' => $scope->label('content', $definition->content),
+            'inner_classes' => implode(' ', array_slice($classes, offset: 1)),
+            'content' => $content,
             'badge' => $definition->badge,
             'color' => $color ?? Color::Primary,
+            'copyable' => $scope->bool('copyable', $definition->copyable) && '' !== $content,
+            'tooltip' => '' === $tooltip ? null : $tooltip,
         ]);
     }
 }

@@ -13,6 +13,7 @@ use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\CanBeHidden;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\HasChildComponents;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\HasPlacement;
 use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
+use Devgeek\BeaconAdmin\Shared\Domain\Icon;
 use Devgeek\BeaconAdmin\Shared\Domain\Label;
 use Devgeek\BeaconAdmin\Shared\UI\Builder\ComponentBuilder;
 
@@ -40,6 +41,8 @@ class Section extends ComponentBuilder implements DefinesComponent
     private bool|\Closure $collapsed = false;
 
     private ResponsiveValue $columns;
+
+    private ?Icon $icon = null;
 
     private bool $aside = false;
 
@@ -73,6 +76,18 @@ class Section extends ComponentBuilder implements DefinesComponent
     public function description(Label|string|\Closure|null $description): static
     {
         $this->description = \is_string($description) ? Label::literal($description) : $description;
+
+        return $this;
+    }
+
+    /**
+     * An icon before the heading: an icon name such as `heroicons:cog-6-tooth`, or an Icon.
+     *
+     * @throws \InvalidArgumentException on an invalid icon name
+     */
+    public function icon(Icon|string|null $icon): static
+    {
+        $this->icon = null === $icon ? null : Icon::from($icon);
 
         return $this;
     }
@@ -167,6 +182,59 @@ class Section extends ComponentBuilder implements DefinesComponent
         return $this->setChildComponents(ChildSlot::Footer, $components);
     }
 
+    /**
+     * Components right before the heading, in its row. Action buttons fit here.
+     *
+     * @param list<DefinesComponent> $components
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function beforeLabel(array $components): static
+    {
+        return $this->setChildComponents(SectionDefinition::BEFORE_LABEL, $components);
+    }
+
+    /**
+     * Components right after the heading, in its row.
+     *
+     * @param list<DefinesComponent> $components
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function afterLabel(array $components): static
+    {
+        return $this->setChildComponents(SectionDefinition::AFTER_LABEL, $components);
+    }
+
+    /**
+     * Components at the top of the content, above the columns.
+     *
+     * @param list<DefinesComponent> $components
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function aboveContent(array $components): static
+    {
+        return $this->setChildComponents(SectionDefinition::ABOVE_CONTENT, $components);
+    }
+
+    /**
+     * Components at the bottom of the content, below the columns and above the footer.
+     *
+     * @param list<DefinesComponent> $components
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function belowContent(array $components): static
+    {
+        return $this->setChildComponents(SectionDefinition::BELOW_CONTENT, $components);
+    }
+
+    public function getIcon(): ?Icon
+    {
+        return $this->icon;
+    }
+
     public function getHeading(): Label|\Closure|null
     {
         return $this->heading;
@@ -229,6 +297,7 @@ class Section extends ComponentBuilder implements DefinesComponent
             slots: $this->compileChildSlots(),
             visibility: $this->toVisibility(),
             placement: $this->getPlacement(),
+            icon: $this->icon,
         );
     }
 }

@@ -16,7 +16,8 @@ use Devgeek\BeaconAdmin\Shared\UI\Builder\ComponentBuilder;
 
 /**
  * A grid of components. A number is the column count from `lg` up (one column below);
- * an array sets each breakpoint: `['default' => 1, 'md' => 2, 'xl' => 4]`.
+ * an array sets each breakpoint: `['default' => 1, 'md' => 2, 'xl' => 4]`. To follow the width of the grid
+ * itself instead of the viewport, use container breakpoints: `['default' => 1, '@md' => 2, '@xl' => 4]`.
  *
  * @phpstan-consistent-constructor
  *
@@ -50,7 +51,7 @@ class Grid extends ComponentBuilder implements DefinesComponent
      */
     public function columns(int|array $columns): static
     {
-        $this->columns = ResponsiveValue::columns($columns);
+        $this->columns = ResponsiveValue::columns($columns, containers: true);
 
         return $this;
     }

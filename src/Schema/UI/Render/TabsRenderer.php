@@ -63,12 +63,16 @@ final readonly class TabsRenderer implements DefinitionRenderer
             }
 
             $scope = $this->values->scope($tabSubject, $context);
+            $columns = $tab->columns ?? $this->rendering->columns();
+            $multiple = null !== $columns && PlacementStyle::isMultiple($columns);
             $tabs[] = [
                 'key' => $tab->key()->value,
                 'id' => $tabPath->htmlId(),
                 'label' => $scope->label('label', $tab->label),
                 'badge' => $scope->nullableString('badge', $tab->badge),
-                'body' => $this->rendering->fragment($this->rendering->children($tab->slots()->default, $tabPath, $level, $context)),
+                'body' => $this->rendering->fragment($this->rendering->children($tab->slots()->default, $tabPath, $level, $context, columns: $columns)),
+                'style' => $multiple ? PlacementStyle::responsive('columns', $columns) : null,
+                'container' => null !== $columns && $multiple && [] !== $columns->container,
                 'active' => false,
             ];
         }
@@ -79,8 +83,19 @@ final readonly class TabsRenderer implements DefinitionRenderer
 
         $tabs[$this->activeIndex($definition, array_column($tabs, column_key: 'key'))]['active'] = true;
 
+        $values = [];
+
+        if ($definition->persistTab) {
+            $values['storageKey'] = 'beacon:tabs:'.$path->htmlId();
+        }
+
+        if (null !== $definition->queryParam) {
+            $values['queryParam'] = $definition->queryParam;
+        }
+
         return $this->twig->render('@BeaconAdmin/render/tabs.html.twig', [
             'id' => $path->htmlId(),
+            'values' => $values,
             'label' => $this->values->scope($subject, $context)->label('label', $definition->label),
             'vertical' => $definition->vertical,
             'contained' => $definition->contained,

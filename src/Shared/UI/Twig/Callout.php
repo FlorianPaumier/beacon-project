@@ -13,4 +13,7 @@ class Callout
     use HasColor;
 
     public ?string $title = null;
+
+    /** Read by screen readers before the title, such as "Warning:". It is not drawn. */
+    public ?string $srPrefix = null;
 }
