@@ -48,16 +48,34 @@ final readonly class SectionRenderer implements DefinitionRenderer
         // Only a section that shows a heading moves its children down.
         $below = $hasHeading ? $level->deeper() : $level;
         $slots = $definition->slots();
+        // The heading is the toggle: no heading, nothing to click. An aside section never collapses.
+        $collapsible = $hasHeading && !$definition->aside && $scope->bool('collapsible', $definition->collapsible);
+        $id = $path->htmlId();
+        $multiple = [] !== array_filter($definition->columns->values, static fn (int $columns): bool => $columns > 1);
 
         return $this->twig->render('@BeaconAdmin/render/section.html.twig', [
-            'id' => $path->htmlId(),
+            'id' => $id,
+            'headingId' => $id.'-heading',
+            'contentId' => $id.'-content',
             'heading' => $hasHeading ? $heading : null,
             'headingTag' => $level->tag(),
             'description' => $scope->label('description', $definition->description),
-            'columns' => $definition->columns,
+            'collapsible' => $collapsible,
+            'collapsed' => $collapsible && $scope->bool('collapsed', $definition->collapsed),
+            'storageKey' => $collapsible && $definition->persistCollapsed ? 'beacon:section:'.$id : null,
+            'modifiers' => $this->modifiers($definition),
+            'columns_style' => $multiple ? PlacementStyle::responsive('columns', $definition->columns) : null,
             'header' => $this->rendering->children($slots->header, $path, $below, $context),
             'body' => $this->rendering->children($slots->default, $path, $below, $context),
             'footer' => $this->rendering->children($slots->footer, $path, $below, $context),
         ]);
+    }
+
+    /** Class modifiers from a closed list, each with a leading space. */
+    private function modifiers(SectionDefinition $definition): string
+    {
+        $modifiers = $definition->aside ? ['aside', ...$definition->style->modifiers()] : $definition->style->modifiers();
+
+        return implode('', array_map(static fn (string $modifier): string => ' bk-section--'.$modifier, $modifiers));
     }
 }

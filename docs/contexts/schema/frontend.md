@@ -1,6 +1,6 @@
 # Schema frontend
 
-Context: Schema · Phase: 1 · Status: planned
+Context: Schema · Phase: 1 · Status: partly built
 
 ## Filament concept
 The schema package ships browser behaviour for components, tabs, wizard and sticky actions, a CSS class contract, and events for error reveal and state reset. Sources: `forms/schemas-frontend.md`.
@@ -59,3 +59,4 @@ Samples are sketches.
 - Lazy loading of controllers and the sticky action bar are deferred; the latter belongs to Action.
 - Translations will use Symfony Translator catalogues. The locale list is not decided.
 - Browser behaviour will be tested with Panther.
+- Built in 0.3: the `bk-section` Stimulus controller (collapse, `localStorage` persistence, reveal on `bk:reveal`, reset on `bk:state-reset`) and the `bk-schema` controller (on `bk:validation-failed` or a native `invalid` event it sends `bk:reveal` up the ancestors, then scrolls to and focuses the first invalid control), written in TypeScript, declared in `assets/package.json` and compiled into `assets/dist/`. The schema root carries `bk-schema`; layout hooks (`bk-cols`, `bk-cell`, `bk-flex`, `bk-fieldset`, `bk-fused`, `bk-section--*`) are plain CSS in `base.css`. Not built: `bk-condition`, `bk-copy`, the `StimulusIdentifier` enum, the `bk-tabs` hook for tabs, keeping local state across LiveComponent patches, and Panther tests.

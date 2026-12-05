@@ -18,8 +18,6 @@ background:var(--bk-bg);color:var(--bk-text);font:14px/1.5 var(--bk-font-sans);-
 .bk-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .bk-stack{display:flex;flex-direction:column;gap:16px;min-width:0}
 .bk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:24px;align-items:start}
-.bk-cols{--bk-columns:1;grid-template-columns:repeat(var(--bk-columns,1),minmax(0,1fr))}
-@media (max-width:640px){.bk-cols{grid-template-columns:minmax(0,1fr)}}
 .bk-group{display:contents}
 .bk-schema{display:flex;flex-direction:column;gap:24px;min-width:0}
 .bk-section-header,.bk-section-footer{display:flex;flex-direction:column;gap:16px}
@@ -160,3 +158,58 @@ dialog.bk-modal::backdrop,dialog.bk-slideover::backdrop{background:rgb(0 0 0/.45
 .bk-tabs-panels{flex:1;min-width:0}
 .bk-tabs-contained .bk-tabs-panel{padding:16px;border:1px solid var(--bk-line);border-radius:var(--bk-r-lg);background:var(--bk-surface)}
 .bk-tabs-panel[hidden]{display:none}
+
+/* Layout: responsive columns, placement and flex rows. Values come from --bk-* custom properties set inline. */
+.bk-cols{--bk-columns:initial;--bk-columns-sm:initial;--bk-columns-md:initial;--bk-columns-lg:initial;--bk-columns-xl:initial;--bk-columns-2xl:initial;--_c0:var(--bk-columns,1);--_c1:var(--bk-columns-sm,var(--_c0));--_c2:var(--bk-columns-md,var(--_c1));--_c3:var(--bk-columns-lg,var(--_c2));--_c4:var(--bk-columns-xl,var(--_c3));--_c5:var(--bk-columns-2xl,var(--_c4));grid-template-columns:repeat(var(--_c0),minmax(0,1fr))}
+@media (min-width:640px){.bk-cols{grid-template-columns:repeat(var(--_c1),minmax(0,1fr))}}
+@media (min-width:768px){.bk-cols{grid-template-columns:repeat(var(--_c2),minmax(0,1fr))}}
+@media (min-width:1024px){.bk-cols{grid-template-columns:repeat(var(--_c3),minmax(0,1fr))}}
+@media (min-width:1280px){.bk-cols{grid-template-columns:repeat(var(--_c4),minmax(0,1fr))}}
+@media (min-width:1536px){.bk-cols{grid-template-columns:repeat(var(--_c5),minmax(0,1fr))}}
+.bk-cell{min-width:0;--bk-span:initial;--bk-span-sm:initial;--bk-span-md:initial;--bk-span-lg:initial;--bk-span-xl:initial;--bk-span-2xl:initial;--bk-start:initial;--bk-start-sm:initial;--bk-start-md:initial;--bk-start-lg:initial;--bk-start-xl:initial;--bk-start-2xl:initial;--bk-order:initial;--bk-order-sm:initial;--bk-order-md:initial;--bk-order-lg:initial;--bk-order-xl:initial;--bk-order-2xl:initial;--_s0:var(--bk-span,1);--_s1:var(--bk-span-sm,var(--_s0));--_s2:var(--bk-span-md,var(--_s1));--_s3:var(--bk-span-lg,var(--_s2));--_s4:var(--bk-span-xl,var(--_s3));--_s5:var(--bk-span-2xl,var(--_s4));--_t0:var(--bk-start,auto);--_t1:var(--bk-start-sm,var(--_t0));--_t2:var(--bk-start-md,var(--_t1));--_t3:var(--bk-start-lg,var(--_t2));--_t4:var(--bk-start-xl,var(--_t3));--_t5:var(--bk-start-2xl,var(--_t4));--_o0:var(--bk-order,0);--_o1:var(--bk-order-sm,var(--_o0));--_o2:var(--bk-order-md,var(--_o1));--_o3:var(--bk-order-lg,var(--_o2));--_o4:var(--bk-order-xl,var(--_o3));--_o5:var(--bk-order-2xl,var(--_o4));grid-column:var(--_t0)/span var(--_s0);order:var(--_o0)}
+@media (min-width:640px){.bk-cell{grid-column:var(--_t1)/span var(--_s1);order:var(--_o1)}}
+@media (min-width:768px){.bk-cell{grid-column:var(--_t2)/span var(--_s2);order:var(--_o2)}}
+@media (min-width:1024px){.bk-cell{grid-column:var(--_t3)/span var(--_s3);order:var(--_o3)}}
+@media (min-width:1280px){.bk-cell{grid-column:var(--_t4)/span var(--_s4);order:var(--_o4)}}
+@media (min-width:1536px){.bk-cell{grid-column:var(--_t5)/span var(--_s5);order:var(--_o5)}}
+.bk-cell.bk-cell--full{grid-column:1/-1}
+.bk-flex{display:flex;flex-direction:column;gap:24px;min-width:0}
+.bk-flex-item{flex:1 1 0;min-width:0}
+.bk-flex-item--fixed{flex:0 1 auto}
+.bk-flex--from-default{flex-direction:row;flex-wrap:wrap}
+@media (min-width:640px){.bk-flex--from-sm{flex-direction:row;align-items:stretch}}
+@media (min-width:768px){.bk-flex--from-md{flex-direction:row;align-items:stretch}}
+@media (min-width:1024px){.bk-flex--from-lg{flex-direction:row;align-items:stretch}}
+@media (min-width:1280px){.bk-flex--from-xl{flex-direction:row;align-items:stretch}}
+@media (min-width:1536px){.bk-flex--from-2xl{flex-direction:row;align-items:stretch}}
+.bk-fieldset{margin:0;padding:var(--bk-pad);min-width:0;border:1px solid var(--bk-line);border-radius:var(--bk-r-lg)}
+.bk-fieldset--plain{border:0;padding:0}
+.bk-fieldset>.bk-grid{gap:16px}
+.bk-fieldset legend{padding:0 8px;font-weight:600}
+.bk-fieldset--plain legend{padding:0 0 8px}
+.bk-required{color:var(--bk-danger);margin-inline-start:4px}
+.bk-fused{margin:0;padding:0;border:0;min-width:0;display:flex;flex-direction:column;gap:6px}
+.bk-fused legend{padding:0;font-weight:600;margin-bottom:6px}
+.bk-fused-controls{display:grid;gap:0;align-items:stretch}
+.bk-fused-controls>*{min-width:0}
+.bk-fused-controls>*:not(:first-child){margin-inline-start:-1px}
+.bk-fused-controls>*:not(:first-child):not(:last-child){border-radius:0}
+.bk-fused-controls>*:first-child:not(:last-child){border-start-end-radius:0;border-end-end-radius:0}
+.bk-fused-controls>*:last-child:not(:first-child){border-start-start-radius:0;border-end-start-radius:0}
+.bk-fused-controls>*:focus-within{position:relative;z-index:1}
+
+/* Section: intro, collapsible content, aside and variants. */
+.bk-section-intro{display:flex;flex-direction:column;gap:4px}
+.bk-section-heading{display:flex;align-items:center;margin:0}
+.bk-section-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.bk-section-toggle::after{content:"";flex:none;width:8px;height:8px;border-inline-end:2px solid currentColor;border-block-end:2px solid currentColor;transform:rotate(45deg);transition:transform .15s}
+.bk-section-toggle[aria-expanded="false"]::after{transform:rotate(-45deg)}
+.bk-section-content{display:flex;flex-direction:column;gap:16px;min-width:0}
+.bk-section-content[hidden]{display:none}
+.bk-section--aside{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:1024px){.bk-section--aside{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px}}
+.bk-section--compact{padding:calc(var(--bk-pad)/2);gap:8px}
+.bk-section--contained{background:transparent;box-shadow:none}
+.bk-section--divided .bk-section-content{border-block-start:1px solid var(--bk-line);padding-block-start:16px}
+.bk-section--secondary{background:var(--bk-raised)}
+@media (prefers-reduced-motion:reduce){.bk-section-toggle::after{transition:none}}

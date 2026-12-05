@@ -1,6 +1,6 @@
 # State
 
-Context: Schema · Phase: 1 · Status: planned
+Context: Schema · Phase: 1 · Status: partly built
 
 ## Filament concept
 A schema stores values by dot path, fills them from defaults or a record, transforms them with casts, validates, then returns the cleaned data. Sources: `forms/state-management.md`.
@@ -56,3 +56,4 @@ The sample is written from a page, which may use both contexts; Schema itself wi
 - `$old` values will be passed to update hooks only; see [reactivity](reactivity.md).
 - An item limit will be checked before building item schemas, to bound work on hostile input.
 - State is client data. Anything not declared by the compiled form will be rejected or ignored; the exact behaviour for stale values of hidden fields is unverified.
+- Built in 0.3: `StateTree` (immutable nested values by absolute `StatePath`), `StatePolicy` (dehydrated, disabled, validated, kept when hidden), `StateReader` with typed readers (`string()`, `integer()`, `boolean()`, `date()`, `enum()`, `filled()`, `blank()`, which throw `InvalidStateValue` on a wrong shape) and `StateWriter`, both implemented by `Application\StateStore` with relative paths. A definition that owns a value implements `HoldsState` (default, policy, `afterStateHydrated`, `dehydrateStateUsing`). `CollectStateDeclarations` lists the values of a schema, `HydrateState` fills them (source, else default, else `null`; undeclared source keys are dropped; hooks run children first) and `DehydrateState` drops non-dehydrated, disabled and hidden paths, keeps a shared path while one component is kept, and applies the transforms. Not built: `Builder\Component::statePath()` and `default()` (they belong to the Form field builders), the `LiveProp` holder on the root component and evaluating hook closures through `ValueEvaluator`.

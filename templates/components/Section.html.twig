@@ -1,5 +1,24 @@
-<section {{ attributes.defaults({class: 'bk-section'}) }}>
-    {% if title %}<{{ headingTag }}>{{ title }}</{{ headingTag }}>{% endif %}
-    {% if description %}<p class="bk-muted">{{ description }}</p>{% endif %}
+{% set toggles = collapsible and title and contentId %}
+{% set controller = '@devgeek/beacon-admin/section' %}
+{% set values = {collapsed: collapsed} %}
+{% if storageKey %}{% set values = values|merge({storageKey: storageKey}) %}{% endif %}
+<section {{ attributes.defaults({class: 'bk-section'}) }}{% if title and headingId %} aria-labelledby="{{ headingId }}"{% endif %}{% if toggles %} {{ stimulus_controller(controller, values) }}{% endif %}>
+    {% if title or description or intro %}
+        <header class="bk-section-intro">
+            {% if title %}
+                <{{ headingTag }}{% if headingId %} id="{{ headingId }}"{% endif %}{% if toggles %} class="bk-section-heading"{% endif %}>
+                    {%- if toggles -%}
+                        <button type="button" class="bk-section-toggle" aria-expanded="{{ collapsed ? 'false' : 'true' }}" aria-controls="{{ contentId }}" {{ stimulus_target(controller, 'toggle') }} {{ stimulus_action(controller, 'toggle') }}>{{ title }}</button>
+                    {%- else -%}
+                        {{ title }}
+                    {%- endif -%}
+                </{{ headingTag }}>
+            {% endif %}
+            {% if description %}<p class="bk-muted">{{ description }}</p>{% endif %}
+            {% block header %}{% endblock %}
+        </header>
+    {% endif %}
+    {% if contentId %}<div class="bk-section-content" id="{{ contentId }}"{% if toggles %} {{ stimulus_target(controller, 'content') }}{% if collapsed %} hidden{% endif %}{% endif %}>{% endif %}
     {% block content %}{% endblock %}
+    {% if contentId %}</div>{% endif %}
 </section>

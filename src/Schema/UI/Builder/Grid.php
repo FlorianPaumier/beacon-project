@@ -7,13 +7,16 @@ namespace Devgeek\BeaconAdmin\Schema\UI\Builder;
 use Devgeek\BeaconAdmin\Schema\Domain\ChildSlot;
 use Devgeek\BeaconAdmin\Schema\Domain\ComponentDefinition;
 use Devgeek\BeaconAdmin\Schema\Domain\GridDefinition;
+use Devgeek\BeaconAdmin\Schema\Domain\ResponsiveValue;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\CanBeHidden;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\HasChildComponents;
+use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\HasPlacement;
 use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
 use Devgeek\BeaconAdmin\Shared\UI\Builder\ComponentBuilder;
 
 /**
- * A plain grid of components.
+ * A grid of components. A number is the column count from `lg` up (one column below);
+ * an array sets each breakpoint: `['default' => 1, 'md' => 2, 'xl' => 4]`.
  *
  * @phpstan-consistent-constructor
  *
@@ -23,11 +26,16 @@ class Grid extends ComponentBuilder implements DefinesComponent
 {
     use CanBeHidden;
     use HasChildComponents;
+    use HasPlacement;
 
-    private int $columns = 1;
+    private ResponsiveValue $columns;
 
-    /** @throws \InvalidArgumentException */
-    public static function make(int $columns = 1): static
+    /**
+     * @param int|array<array-key, int> $columns
+     *
+     * @throws \InvalidArgumentException
+     */
+    public static function make(int|array $columns = 1): static
     {
         $builder = new static();
         $builder->setUp();
@@ -35,14 +43,14 @@ class Grid extends ComponentBuilder implements DefinesComponent
         return $builder->columns($columns);
     }
 
-    /** @throws \InvalidArgumentException */
-    public function columns(int $columns): static
+    /**
+     * @param int|array<array-key, int> $columns
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function columns(int|array $columns): static
     {
-        if ($columns < 1) {
-            throw new \InvalidArgumentException('A grid needs at least one column.');
-        }
-
-        $this->columns = $columns;
+        $this->columns = ResponsiveValue::columns($columns);
 
         return $this;
     }
@@ -53,7 +61,7 @@ class Grid extends ComponentBuilder implements DefinesComponent
         return $this->setChildComponents(ChildSlot::Default, $components);
     }
 
-    public function getColumns(): int
+    public function getColumns(): ResponsiveValue
     {
         return $this->columns;
     }
@@ -73,6 +81,7 @@ class Grid extends ComponentBuilder implements DefinesComponent
             columns: $this->columns,
             slots: $this->compileChildSlots(),
             visibility: $this->toVisibility(),
+            placement: $this->getPlacement(),
         );
     }
 }
