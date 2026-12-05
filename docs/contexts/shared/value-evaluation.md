@@ -23,11 +23,11 @@ Only `\Closure` instances will be evaluated. Strings and arrays that look callab
 
 | Step | Source | Condition |
 |---|---|---|
-| 1 | Typed objects in the context | Parameter has a class type that matches an entry |
+| 1 | Typed objects in the context | Parameter has a class type that matches an entry; when several match and none is exact, the parameter is ambiguous: a named value (step 2) may still resolve it, else `UnresolvableParameter` |
 | 2 | Named values in the context | Parameter name matches; the value may be `null`; a declared type must accept it |
 | 3 | `ServiceArgumentResolver` | Parameter has a class type the locator offers |
 | 4 | Parameter default | A default exists |
-| 5 | `null` | The type is nullable |
+| 5 | `null` | The type is nullable and not `mixed` (`?Foo`, `?int`); `mixed` and untyped parameters never fall back to `null` |
 | 6 | Throw `UnresolvableParameter` | Everything else |
 
 Scalar types never match at step 1. Union and intersection types will throw unless a name matches; this can be relaxed later.

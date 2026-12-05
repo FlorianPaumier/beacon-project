@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Devgeek\BeaconAdmin\Shared\UI\Twig;
 
+use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
 use Devgeek\BeaconAdmin\Shared\Domain\EvaluationContext;
 use Devgeek\BeaconAdmin\Shared\UI\Render\DefinitionRenderer;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
@@ -32,6 +33,12 @@ class DefinitionExtension extends AbstractExtension
         return [new TwigFunction('bk_render', $this->render(...), ['is_safe' => ['html']])];
     }
 
+    private function keyOf(object $definition): ?ComponentKey
+    {
+        // @mago-expect analysis:ambiguous-object-property-access
+        return property_exists($definition, 'key') && $definition->key instanceof ComponentKey ? $definition->key : null;
+    }
+
     /**
      * @throws \InvalidArgumentException when no renderer supports the definition
      * @throws \Throwable
@@ -40,7 +47,7 @@ class DefinitionExtension extends AbstractExtension
     {
         foreach ($this->renderers as $renderer) {
             if ($renderer->supports($definition)) {
-                return $renderer->render($definition, $context ?? EvaluationContext::empty());
+                return $renderer->render($definition, $context ?? EvaluationContext::empty($this->keyOf($definition)));
             }
         }
 

@@ -86,6 +86,32 @@ final readonly class ValueScope
     }
 
     /**
+     * A URL that is safe in an href: relative (`/`, `#`, `?` or a path without scheme), or http, https, mailto or tel.
+     * Protocol-relative URLs (`//host`) are refused: write the scheme.
+     *
+     * @throws InvalidDefinitionValue
+     * @throws UnresolvableParameter
+     * @throws \ReflectionException
+     * @throws \Throwable
+     */
+    public function url(string $property, string|\Closure|null $value): ?string
+    {
+        $url = $this->nullableString($property, $value);
+
+        if (null === $url) {
+            return null;
+        }
+
+        $url = trim($url);
+
+        if (!UrlPolicy::allows($url)) {
+            throw InvalidDefinitionValue::returned($this->subject, $property, 'a relative URL or one starting with http, https, mailto or tel', $url);
+        }
+
+        return $url;
+    }
+
+    /**
      * An enum case, or the value of one as a string.
      *
      * @template T of \BackedEnum

@@ -99,4 +99,21 @@ final class BuilderDefinitionTest extends TestCase
 
         Button::make('a')->size('huge');
     }
+
+    /** @throws \InvalidArgumentException */
+    public function testModalTemplateContextRefusesNonScalars(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('"user" must be a scalar or null, got stdClass');
+
+        Modal::make('m')->template('x.html.twig', ['ok' => 1, 'user' => new \stdClass()]);
+    }
+
+    /** @throws \InvalidArgumentException */
+    public function testModalTemplateContextRefusesArrays(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        Modal::make('m')->template('x.html.twig', ['list' => [1]]);
+    }
 }

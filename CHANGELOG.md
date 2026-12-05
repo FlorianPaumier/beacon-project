@@ -4,6 +4,12 @@ All notable changes to Beacon Admin are documented in this file.
 
 ## [Unreleased] — 0.3.0
 
+### Security
+- Button URLs accept only relative URLs and `http`, `https`, `mailto` and `tel`; `javascript:`, `data:` and protocol-relative URLs throw `InvalidDefinitionValue`
+
+### Changed
+- Closure parameters that match several typed objects, or are `mixed`/untyped with no source, throw `UnresolvableParameter` instead of resolving to `null`; `beacon_admin.closure_services` entries must be existing classes or interfaces
+
 ### Added
 - `ValueEvaluator`: closure values with parameters injected by type, then name; services only through `beacon_admin.closure_services`
 - Schema tree without rendering: component keys and paths, state paths, `Schema`, `Section`, `Grid` and `Group` builders and definitions, `KeyCollisionGuard` and `ComponentLocator`

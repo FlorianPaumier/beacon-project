@@ -57,11 +57,17 @@ class ArgumentResolverChain implements ValueEvaluator
             }
         }
 
-        // Union and intersection types resolve by name only.
-        if (null !== $type && !$type instanceof \ReflectionNamedType) {
-            throw UnresolvableParameter::of($parameter, $context->key);
-        }
+        $this->refuseUnsupported($parameter, $type, $class, $context);
 
+        return $this->fallback($parameter, $type, $class, $context);
+    }
+
+    /**
+     * @throws UnresolvableParameter
+     * @throws \ReflectionException
+     */
+    private function fallback(\ReflectionParameter $parameter, ?\ReflectionType $type, ?string $class, EvaluationContext $context): mixed
+    {
         if (null !== $class && null !== $service = $this->services->resolve($class)) {
             return $service;
         }
@@ -70,10 +76,26 @@ class ArgumentResolverChain implements ValueEvaluator
             return $parameter->getDefaultValue();
         }
 
-        if (null !== $type && $type->allowsNull()) {
+        // A mixed or untyped parameter with no source is a mistake, not a null.
+        if ($this->types->fallsBackToNull($type)) {
             return null;
         }
 
         throw UnresolvableParameter::of($parameter, $context->key);
+    }
+
+    /**
+     * @throws UnresolvableParameter
+     */
+    private function refuseUnsupported(\ReflectionParameter $parameter, ?\ReflectionType $type, ?string $class, EvaluationContext $context): void
+    {
+        if (null !== $class && $context->isAmbiguous($class)) {
+            throw UnresolvableParameter::ambiguous($parameter, $context->key);
+        }
+
+        // Union and intersection types resolve by name only.
+        if ($this->types->isComposite($type)) {
+            throw UnresolvableParameter::of($parameter, $context->key);
+        }
     }
 }
