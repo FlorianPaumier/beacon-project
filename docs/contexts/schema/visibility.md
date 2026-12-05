@@ -1,6 +1,6 @@
 # Visibility and disabling
 
-Context: Schema · Phase: 1 · Status: planned
+Context: Schema · Phase: 1 · Status: partly built
 
 ## Filament concept
 Components and schemas can be hidden or disabled by condition, by operation, or by a browser-side expression. This also controls what is validated and submitted. Sources: `forms/visibility-and-conditions.md`.
@@ -53,3 +53,4 @@ TextInput::make('other')->visibleInBrowserWhen('type', equals: 'other');
 - Hiding and disabling are not authorization. Sensitive changes will need an `Authorizer` check in the use case.
 - Submitted data for disabled or hidden fields must be proven ignored by tests, including after a visibility change within one session (unverified).
 - A hidden field's old value stays in LiveComponent state. Clear it in an update hook if it matters.
+- Built in 0.3: `Visibility` stores `hidden` and `visible` as `bool|Closure`, set by `hidden()` and `visible()` on the layout builders. Nothing evaluates them yet. `Disablement`, `ClientCondition`, operation filters, `ResolveVisibility` and inheritance from parents are not built.

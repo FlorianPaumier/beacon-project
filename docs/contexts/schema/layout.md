@@ -1,6 +1,6 @@
 # Layout
 
-Context: Schema · Phase: 1 · Status: planned
+Context: Schema · Phase: 1 · Status: partly built
 
 ## Filament concept
 Responsive grids, flex rows, fieldsets, invisible groups and fused control groups arrange components. Sources: `forms/layout-components.md`, `forms/fused-group.md`, `forms/schemas-overview.md`.
@@ -60,3 +60,4 @@ FusedGroup::make([
 - Embedding another LiveComponent will be a `View` template that renders it with serializable props. The child will reload and authorize its own records.
 - Container queries and their fallback syntax are planned but unverified with the chosen Tailwind setup.
 - Rendering outside a grid cell (`liberatedFromContainerGrid()`) is deferred.
+- Built in 0.3: `Grid` and `Group` with `GridDefinition` and `GroupDefinition`. `Grid` takes a plain column count. Breakpoints, placement, `Fieldset`, `Flex`, `FusedGroup`, `Html`, `View` and `EmbeddedSchema` are not built.

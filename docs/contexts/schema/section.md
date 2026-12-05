@@ -1,6 +1,6 @@
 # Section
 
-Context: Schema · Phase: 1 · Status: planned
+Context: Schema · Phase: 1 · Status: partly built
 
 ## Filament concept
 A card with heading, description, icon, header and footer slots, an aside mode and optional collapsing. Sources: `forms/section-component.md`.
@@ -64,3 +64,4 @@ Section::make('Advanced')->key('advanced')->collapsed()->persistCollapsed()->com
 - A single array argument to `make()` as a heading-less section will be kept only if it stays type safe; undecided.
 - Binding a related object to a section moves to [form compile](../form/form-compile.md).
 - Collapse state must survive a LiveComponent re-render. How the DOM patching treats it is unverified.
+- Built in 0.3: `Builder\Section` and `SectionDefinition` with heading, description, `collapsible()`, `collapsed()`, `columns()` and the `schema()`, `afterHeader()` and `footer()` slots, without rendering. The heading is a `Label` or closure and never feeds the key. Not built: icon, `aside()`, `persistCollapsed()`, variants, the outer slots and the Stimulus controller.

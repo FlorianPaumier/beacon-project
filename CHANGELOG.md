@@ -6,6 +6,7 @@ All notable changes to Beacon Admin are documented in this file.
 
 ### Added
 - `ValueEvaluator`: closure values with parameters injected by type, then name; services only through `beacon_admin.closure_services`
+- Schema tree without rendering: component keys and paths, state paths, `Schema`, `Section`, `Grid` and `Group` builders and definitions, `KeyCollisionGuard` and `ComponentLocator`
 - `ComponentBuilder` base with the `CanSetLabel` and `CanSetColor` traits
 - `Button`, `Badge` and `Modal` builders with `ButtonDefinition`, `BadgeDefinition` and `ModalDefinition`, and the `CanSetSize` trait
 - `bk_render()` Twig function: renders a definition through the UI kit, evaluating closures with a caller-supplied context; other contexts add renderers by implementing `DefinitionRenderer`

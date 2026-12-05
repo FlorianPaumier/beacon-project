@@ -1,6 +1,6 @@
 # Schema tree
 
-Context: Schema · Phase: 1 · Status: spike
+Context: Schema · Phase: 1 · Status: partly built
 
 ## Filament concept
 A schema holds a tree of components that is rendered, filled, validated and read back as one unit. Forms, infolists, filters and modals are all schemas. Sources: `forms/schemas-overview.md`, `forms/schemas-livewire-integration.md`.
@@ -67,4 +67,5 @@ The Twig component name is a proposal.
 - Re-rendering one schema or one component alone is dropped: the root LiveComponent will re-render as a whole.
 - Disabling a whole schema will mean no value from it is accepted. Returning an empty state array is not copied.
 - Translatable-content drivers are dropped for now.
+- Built in 0.3: `ComponentDefinition` (key, state path, visibility, child slots), `SchemaDefinition` (components, heading level, state path), `Builder\Schema` and `ComponentLocator`. Builders share `Shared\UI\Builder\ComponentBuilder` and a `DefinesComponent` interface instead of an abstract `Builder\Component`. `Operation`, `BuildSchema`, `SchemaHost` and rendering are not built. `Schema::toDefinition()` does not check keys: run `KeyCollisionGuard` on the result.
 - Spike: rebuilding the tree and locating a component by key inside a repeater row must be proven (see [ADR 0001](../../architecture/decisions/0001-livecomponent.md)).
