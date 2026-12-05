@@ -1,6 +1,6 @@
 # Schema and form assertions
 
-Context: Testing · Phase: 5 (basics: 1) · Status: partly built
+Context: Testing · Phase: 5 (basics: 1) · Status: built (0.3) for the basics; the rest is planned
 
 ## Filament concept
 Fill a form, then assert state, errors, which components exist and how they behave, including wizards and repeaters. Sources: `core/testing-schemas.md`.
@@ -59,3 +59,14 @@ $this->beaconPage(CreatePost::class)
 - Key-based assertions require stable keys; position-derived keys make tests fragile.
 - Nested repeaters are deferred, and so are their helpers.
 - Built in 0.3: the phase-1 basics, as the traits `Testing\UI\AssertsSchemas` and `Testing\UI\RendersDefinitions` for a `KernelTestCase`. They take a `SchemaDefinition` and, for visibility and text, an optional `EvaluationContext`: `assertComponentExists($schema, $key, ?$check)`, `assertComponentDoesNotExist`, `assertKeysAreUnique`, `assertComponentVisible`, `assertComponentHidden` (a missing key fails both), `assertHeadingShown`, `assertHeadingNotShown`, `assertTextShown`, `assertTextNotShown`, and `renderDefinition()`/`assertRenderFails()`. Visibility and text come from the real render, so closures and hidden ancestors behave as in a page. No `PageTester`, state, errors, fields or wizard helpers yet.
+
+### Not built
+The phase 1 basics are complete. The rest is phase 5 with the Testing context, because it needs `PageTester` (phase 4) and Form (phase 2).
+
+| Item | Phase | Reason |
+|---|---|---|
+| `fillForm`, `assertStateSet`, `assertComponentStateSet` | 5 | Need a page's live state and Form's `rawState` |
+| `assertHasFormErrors`, `assertHasNoFormErrors` | 5 | Need Form's mapping from state paths to constraint errors |
+| `assertFieldEnabled`, `assertFieldDisabled`, `assertFieldReadOnly` | 5 | Need Form fields; Schema's disabled rule is already decided by `ResolveVisibility` |
+| Wizard helpers | 5 | The wizard is a Form feature after phase 2 |
+| `SchemaInspector`, `SequentialItemKeys` | 5 | Need a page schema and repeaters |

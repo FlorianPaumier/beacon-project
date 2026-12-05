@@ -39,6 +39,9 @@ final readonly class ButtonRenderer implements DefinitionRenderer
 
         $icon = $this->icons->resolve($scope, 'icon', $definition->icon);
         $label = $scope->label('label', $definition->label) ?? '';
+        $tooltip = $scope->label('tooltip', $definition->tooltip);
+        $badge = $scope->badge('badge', $definition->badge);
+        $badgeTooltip = $scope->label('badgeTooltip', $definition->badgeTooltip);
 
         return $this->twig->render('@BeaconAdmin/render/button.html.twig', [
             'label' => $label,
@@ -50,6 +53,11 @@ final readonly class ButtonRenderer implements DefinitionRenderer
             'url' => $scope->url('url', $definition->url),
             'outlined' => $scope->bool('outlined', $definition->outlined),
             'disabled' => $scope->bool('disabled', $definition->disabled),
+            'id' => 'bk-button-'.preg_replace(pattern: '/[^A-Za-z0-9_-]/', replacement: '-', subject: $definition->key->value ?? $definition->name),
+            'tooltip' => '' === $tooltip ? null : $tooltip,
+            'badge' => $badge,
+            'badgeColor' => null === $definition->badgeColor ? null : $scope->enum('badgeColor', Color::class, $definition->badgeColor),
+            'badgeTooltip' => '' === $badgeTooltip ? null : $badgeTooltip,
         ]);
     }
 }

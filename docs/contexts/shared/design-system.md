@@ -42,7 +42,7 @@ A builder compiles to a Domain definition. `{{ bk_render(definition, context) }}
 - `Twig/DefinitionExtension` finds the first `UI/Render/DefinitionRenderer` whose `supports()` accepts the definition. A renderer needs no registration: any class implementing the interface is tagged `beacon_admin.definition_renderer` by autoconfiguration, so Schema, Action and other contexts add theirs without touching Shared.
 - `ButtonRenderer`, `BadgeRenderer` and `ModalRenderer` evaluate every closure through `ValueEvaluator` with `DefinitionValues::scope()`, which also checks the result. A wrong type throws `InvalidDefinitionValue` naming the component (`Button "save": "label" must be a Label, a string or null, got int.`). A closure may return a `Label` (translated) or a string (literal).
 - Output stays escaped: labels are plain text in a Twig template, and the function result is marked safe only because it is the output of those templates.
-- Built in 0.3 and earlier: `Button`, `ButtonGroup`, `IconButton`, `Link`, `Badge`, `Icon`, `Modal`, `Section`, `Tabs`, `TabsItem`, and the phase 2 to 4 components for layout, forms, data and feedback that 0.2 shipped (`Input`, `Textarea`, `Checkbox`, `Toggle`, `Callout`, `EmptyState`, `Pagination`, `Avatar`, `Popover`, `Menu` and others).- Modal renders the closed modal with its opening button (`label()`), its heading and its template. The LiveComponent keeps no writable prop. Not supported by the 0.2 component yet: description, width, alert, closing options, trigger and footer blocks, opening from the builder.
+- Built in 0.3 and earlier: `Button`, `ButtonGroup`, `IconButton`, `Link`, `Badge`, `Icon`, `Modal`, `Section`, `Tabs`, `TabsItem`, and the phase 2 to 4 components for layout, forms, data and feedback that 0.2 shipped (`Input`, `Textarea`, `Checkbox`, `Toggle`, `Callout`, `EmptyState`, `Pagination`, `Avatar`, `Popover`, `Menu` and others).- Modal renders the closed modal with its opening button (`label()`), its heading and its template. The LiveComponent keeps no writable prop. Built in 0.3: `description()` (linked with `aria-describedby`), `width()` (a `Width` case, applied as `data-bk-width`; a forged value is dropped), `alert()` (`role="alertdialog"`), `closeButton()`, `closeByClickingAway()` and `closeByEscaping()`. With no close button a hidden server-close element stays, so Escape and a click outside still close it unless turned off. The dialog is `aria-modal` and opened with `showModal()` by the `modal` controller.
 
 ### Shared rules
 - Icon-only controls require an accessible label.
@@ -73,5 +73,17 @@ A builder compiles to a Domain definition. `{{ bk_render(definition, context) }}
 - Grid and column span attributes belong to Schema.
 - Money, number and date values will arrive already formatted by the `ValueFormatter` port.
 - Global static modal defaults become bundle configuration, if needed at all.
+- Button `tooltip()`, `badge()`, `badgeColor()` and `badgeTooltip()` are built in 0.3. The tooltip uses the `Tooltip` component, linked with `aria-describedby` (a disabled button gets a focusable wrapper); a badge is a `Badge` inside the button, a number or text, escaped, omitted when blank, and its tooltip is a `title`. Badge has no tooltip of its own, as the catalogue says.
 - Keyboard shortcuts on buttons and "labelled from breakpoint" are deferred.
 - Templates are replaced through Symfony's bundle override directory. Template structure is not a stable API before 1.0.
+
+### Not built
+| Item | Phase | Reason |
+|---|---|---|
+| Modal `trigger`, `content` and `footer` blocks, opening from the builder | 2 | A live re-render drops blocks passed by the parent, so content comes from a template; Action's modal actions bring the footer and the trigger |
+| Button `type` (submit) on the builder, `ButtonGroup` builder | 2 | Form submit buttons are the first consumer; the Twig components already have `type` |
+| Badge `size`, `deleteButton` block | 3 | First consumers are Table badge columns and Form's tags input (phase 2 for the input, which sets its own markup) |
+| Link `color`, `size`, `weight`, `icon` | 2 | `Link` has only `href`; Action links and Table links are the first to need them |
+| Section `aside`, `compact`, `contained`, `afterHeader` and `footer` blocks | 2 | Schema's `Section` builder covers the phase 1 layout; these arrive with forms and cards in pages |
+| Tabs `vertical` | 4 | Needed first by the Panel and Resource pages |
+| Keyboard shortcuts on buttons, labelled from breakpoint | deferred | No owner asks for them |

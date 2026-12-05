@@ -12,6 +12,10 @@ All notable changes to Beacon Admin are documented in this file.
 - Closure parameters that match several typed objects, or are `mixed`/untyped with no source, throw `UnresolvableParameter` instead of resolving to `null`; `beacon_admin.closure_services` entries must be existing classes or interfaces
 
 ### Added
+- `Button` builder: `tooltip()` and `badge()`, `badgeColor()`, `badgeTooltip()` (through `CanSetTooltip` and `CanSetBadge`); the tooltip is linked with `aria-describedby`, and a disabled button with a tooltip stays focusable
+- `Modal` builder: `description()`, `width()`, `alert()` (`alertdialog`), `closeButton()`, `closeByClickingAway()` and `closeByEscaping()`; the dialog is `aria-modal`
+- Right-to-left layout (logical CSS properties only) and a global `prefers-reduced-motion` rule in `base.css`
+- Tests for the unpublished Flex recipe; the Docker entrypoint copies `recipe/`
 - Schema layout: `Html` (always sanitized through the `HtmlSanitizer` port), `EmbeddedSchema`, container breakpoints for `Grid` columns (`['default' => 1, '@md' => 2]`), columns inherited by `Group`, `Tab` and `EmbeddedSchema`, and `alignment()` / `width()` options on placed components
 - Schema `Section`: `icon()` and the `beforeLabel()`, `afterLabel()`, `aboveContent()` and `belowContent()` slots
 - Schema `Tabs`: `persistTab()` and `persistTabInQueryString()` (the parameter name is validated; only tabs the server rendered can be selected)

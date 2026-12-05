@@ -26,6 +26,10 @@ final readonly class ButtonDefinition
         public Icon|IconAlias|\Closure|null $icon = null,
         public IconPosition|\Closure $iconPosition = IconPosition::Before,
         public bool|\Closure $hiddenLabel = false,
+        public Label|\Closure|null $tooltip = null,
+        public Label|int|\Closure|null $badge = null,
+        public Color|\Closure|null $badgeColor = null,
+        public Label|\Closure|null $badgeTooltip = null,
     ) {
     }
 }

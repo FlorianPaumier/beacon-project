@@ -1,6 +1,6 @@
 # Value evaluation
 
-Context: Shared · Phase: 1 · Status: built
+Context: Shared · Phase: 1 · Status: built (0.3)
 
 ## Filament concept
 Most settings accept a literal or a closure. The closure declares what it needs as parameters and the framework injects them. Sources: `core/utility-injection.md`, `core/component-base-and-evaluation.md`.

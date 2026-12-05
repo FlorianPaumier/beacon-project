@@ -1,6 +1,6 @@
 # Browser behaviour and accessibility
 
-Context: Shared · Phase: 1 · Status: partly built (0.3)
+Context: Shared · Phase: 1 · Status: built (0.3)
 
 ## Filament concept
 A layer of client components handles dropdowns, modals, tooltips, sorting and state sync, loading heavy widgets on demand, with WCAG 2.2 AA as the target. Sources: `frontend/alpine-and-livewire.md`, `frontend/js-catalog.md`, `frontend/accessibility.md`.
@@ -65,4 +65,21 @@ Built: `modal`, `section` and `disabled-guard` (shared), plus `tabs` and `schema
 - There is no client-side `$get` or `$set`. Client-only reactivity shortcuts are Schema's decision.
 - Tooltip, key binding and async loader plugins are replaced by Stimulus; no global `window` objects are planned.
 - Identifiers generated for bundle controllers by StimulusBundle are unverified. Fix them once in `StimulusId`.
-- Accessibility is a design target only. It will need automated checks in Panther runs and a manual audit; neither exists.
+- Accessibility is a design target. The markup rules below are asserted by unit tests; automated checks in browser runs and a manual audit do not exist (see Not built).
+
+## Built in 0.3
+- Controllers `modal`, `section`, `disabled-guard` (shared), `tabs`, `schema`, `condition` and `copy` (their contexts), compiled into `assets/dist/controllers/`; `StimulusId` constants are checked against `assets/package.json` and the templates.
+- Modal markup: `<dialog>` with `aria-modal="true"`, an accessible name from its heading, and a named close button. Collapsibles: `aria-expanded` and `aria-controls`. Disabled links and buttons: `aria-disabled` and the guard. Toasts: a polite live region. Field errors: `role="alert"`.
+- Button tooltips are linked with `aria-describedby`; a disabled button with a tooltip is wrapped in a focusable element so the tooltip stays reachable by keyboard.
+- Styles: a `bk-sr-only` utility, a global `prefers-reduced-motion` rule (animations and transitions cut to near zero), and logical CSS properties only (`margin-inline-start`, `border-inline-end`, `text-align: start`), so the layout mirrors under `dir="rtl"`. A test rejects physical `left` and `right` properties in `base.css`.
+
+### Not built
+| Item | Phase | Reason |
+|---|---|---|
+| `dropdown`, `tooltip` (positioned), `sortable` controllers; menu keyboard rules | 2 | Listed as phase 2 above, with the first menu and reordering features. `copy` was built early for Schema text |
+| `theme` controller and storing the choice under `beacon:theme` | 4 | Needs the Panel shell and an inline script before first paint, which needs a CSP nonce or hash |
+| Skip link, live-region announcements for reordering and navigation | 4 | The skip link belongs to the Panel layout; reordering arrives with `sortable` |
+| `data-model` field state binding, `data-live-ignore` wrappers, `bk:` event convention, lazy heavy controllers | 2 | They arrive with the first field that needs them (Form) |
+| `aria-invalid` and `aria-describedby` on the real control, opening collapsed ancestors on error | 2 | Field rendering belongs to Form |
+| Automated accessibility checks (Panther) and a manual audit | 4 | Needs the application shell to drive real pages; the tool is not chosen |
+| `one-time-code`, `shortcut` controllers | deferred | No consumer |
