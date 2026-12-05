@@ -65,6 +65,6 @@ Controller and component names are placeholders until naming is fixed by Shared.
 
 - No `fi-` classes, no Alpine code and no published view overrides: hosts override Twig templates or target `bk-ta-` classes.
 - No Tailwind classes will appear in Twig.
-- Compiled JavaScript shipped in `assets/dist/` is proposed and part of the Phase 0 spike.
+- Compiled JavaScript is shipped in `assets/dist/`.
 - Keeping checkbox state across a LiveComponent re-render is unverified.
 - Large pages re-render on the server; payload and latency need measuring.

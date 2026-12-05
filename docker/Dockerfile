@@ -1,6 +1,9 @@
 ARG PHP_VERSION=8.5
 FROM dunglas/frankenphp:php${PHP_VERSION}
 
+# Compiles assets/src while developing the bundle. Nothing runs JavaScript on a server.
+COPY --from=oven/bun:1 /usr/local/bin/bun /usr/local/bin/bun
+
 # pcov (coverage) 1.0.12 does not compile on PHP 8.6.
 RUN install-php-extensions intl mbstring zip @composer \
     && { php -r 'exit(PHP_VERSION_ID < 80600 ? 0 : 1);' && install-php-extensions pcov || php -r 'exit(PHP_VERSION_ID >= 80600 ? 0 : 1);'; } \

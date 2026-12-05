@@ -1,6 +1,6 @@
 # 0001: LiveComponent as state engine
 
-Status: proposed, pending the Phase 0 spike.
+Status: accepted. The Phase 0 spikes were skipped: the maintainer judged them doable, so nothing here is prototyped.
 
 ## Context
 

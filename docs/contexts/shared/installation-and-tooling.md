@@ -56,7 +56,7 @@ Existing 1.x releases on Packagist would rank above `0.1.0`; resolve this before
 Makers will use MakerBundle's generator and templates, not static stubs copied over host files. A maker must never overwrite an existing file silently. Generator replacement hooks are deferred.
 
 ### Repository tooling
-One bundle, split later. `make check` runs the quality gate: tests (ParaTest), PHPStan, Mago and PHP CS Fixer (not on PHP 8.6). Rector, Twig CS Fixer, Panther browser tests and Deptrac (Phase 0, [roadmap](../../roadmap.md)) are planned, not part of it. CI will cover PHP 8.4, 8.5 and 8.6. Monorepo splitting, translation tooling, a demo playground and an issue template repository are deferred.
+One bundle, split later. `make check` runs the quality gate: tests (ParaTest), PHPStan, Mago, PHP CS Fixer (not on PHP 8.6) and Deptrac. Rector, Twig CS Fixer and Panther browser tests are planned, not part of it. CI will cover PHP 8.4, 8.5 and 8.6. Monorepo splitting, translation tooling, a demo playground and an issue template repository are deferred.
 
 ## Usage
 

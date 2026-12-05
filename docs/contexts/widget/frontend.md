@@ -57,4 +57,4 @@ The `render_chart` function comes from `ux-chartjs`; its use here is unverified.
 - Time scales need a date adapter not listed in [dependencies](../../dependencies.md).
 - Global browser variables for plugins are replaced by `ux-chartjs` events in the host application.
 - Interaction between chart canvas, Turbo cache and LiveComponent morphing must be tested.
-- Compiled assets depend on the TypeScript decision of Phase 0.
+- Compiled JavaScript is shipped in `assets/dist/`.

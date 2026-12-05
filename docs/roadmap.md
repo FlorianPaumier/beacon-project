@@ -15,6 +15,8 @@ Version 0.2 ships a presentational UI kit ahead of them ([design](superpowers/sp
 | 4. Application shell | Panel, then Resource, then Widget | Panel, Resource, Widget | Functional create, list, edit, delete test; every action checked per record. Tag `v0.5.0` |
 | 5. Extensions | Auth, Transfer, database and broadcast notifications, test helpers, plugins | Auth, Transfer, Notification, Testing | Each passes `make check` |
 
+The maintainer judged the spikes doable and skipped them (2026-12-05); only the TypeScript build was done.
+
 The five spikes are listed in the [feasibility report](feasibility-report.md): repeater in a live form, dependent select, modal action in a repeater row, file upload, compiled TypeScript controller.
 
 ## Who does what

@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [v0.1, v0.2]
+    branches: [v0.1, v0.2, v0.3]
   pull_request:
-    branches: [v0.1, v0.2]
+    branches: [v0.1, v0.2, v0.3]
   # Called by release.yml when a v* tag is pushed.
   workflow_call:
   workflow_dispatch:
@@ -50,15 +50,46 @@ jobs:
       - run: vendor/bin/php-cs-fixer fix --dry-run --diff --allow-risky=yes
         if: matrix.php != '8.6'
 
+  architecture:
+    runs-on: ubuntu-latest
+    name: Architecture
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+      - run: composer install --prefer-dist --no-interaction
+      - run: composer deptrac
+
+  assets:
+    runs-on: ubuntu-latest
+    name: TypeScript build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+      - uses: oven-sh/setup-bun@v2
+      - run: composer install --prefer-dist --no-interaction
+      - run: sh tools/build-assets.sh
+      - name: Fail if assets/dist does not match assets/src
+        run: |
+          git status --porcelain assets/dist
+          test -z "$(git status --porcelain assets/dist)"
+
   # Gate job — all matrix jobs must pass for this single check to pass.
   # Use this job name in branch protection rules.
   ci-pass:
-    needs: test
+    needs: [test, architecture, assets]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Verify all matrix jobs passed
-        if: contains(needs.test.result, 'failure') || contains(needs.test.result, 'cancelled')
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: |
           echo "One or more matrix jobs failed. CI cannot pass."
           exit 1

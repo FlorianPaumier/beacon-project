@@ -1,0 +1,20 @@
+deptrac:
+  paths: [./src]
+  # macOS metadata files on external volumes are not PHP.
+  exclude_files: ['#/\._#']
+  layers:
+    - { name: Domain, collectors: [{ type: directory, value: 'src/[^/]+/Domain/.*' }] }
+    - { name: Application, collectors: [{ type: directory, value: 'src/[^/]+/Application/.*' }] }
+    - { name: Infrastructure, collectors: [{ type: directory, value: 'src/[^/]+/Infrastructure/.*' }] }
+    - { name: UI, collectors: [{ type: directory, value: 'src/[^/]+/UI/.*' }] }
+    - { name: Wiring, collectors: [{ type: classNameRegex, value: '#^Devgeek\\BeaconAdmin\\(BeaconAdminBundle|DependencyInjection)#' }] }
+    - { name: Symfony, collectors: [{ type: classNameRegex, value: '#^Symfony\\#' }] }
+    - { name: Doctrine, collectors: [{ type: classNameRegex, value: '#^Doctrine\\#' }] }
+    - { name: Twig, collectors: [{ type: classNameRegex, value: '#^Twig\\#' }] }
+    - { name: Vendor, collectors: [{ type: classNameRegex, value: '#^(League|OpenSpout)\\#' }] }
+  ruleset:
+    Domain: ~
+    Application: [Domain]
+    Infrastructure: [Application, Domain, Symfony, Doctrine, Twig, Vendor]
+    UI: [Application, Domain, Symfony, Twig]
+    Wiring: [Domain, Application, Infrastructure, UI, Symfony, Doctrine, Twig, Vendor]

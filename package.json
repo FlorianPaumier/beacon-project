@@ -1,0 +1,10 @@
+{
+    "private": true,
+    "type": "module",
+    "devDependencies": {
+        "@hotwired/stimulus": "^3.2.2",
+        "@swc/cli": "^0.8.0",
+        "@swc/core": "^1.13.0",
+        "typescript": "~7.0.2"
+    }
+}

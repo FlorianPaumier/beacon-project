@@ -59,7 +59,7 @@ The bundle class and `DependencyInjection/` may use everything.
 - Talk to the outside through ports in `Application/Port`. UI never references Infrastructure.
 - A context's Infrastructure never uses another context's Infrastructure.
 - Domain classes are `final readonly`.
-- Deptrac will enforce layers and contexts from Phase 0; until then, review does.
+- Deptrac enforces layers and contexts (`make deptrac`).
 
 ## Components
 
@@ -106,7 +106,8 @@ TextInput::make('email')
 - One Twig component per UI component.
 - No Tailwind classes in Twig: use hook classes prefixed `bk-`, styled in plain CSS with `--bk-*` variables.
 - Stimulus controllers only, written in TypeScript and kept small. Logic stays on the server.
-- Proposed: the bundle ships compiled JavaScript, so host applications need no Node.
+- Sources live in `assets/src/`; the compiled `assets/dist/` is committed (`make assets`: `typescript:build` of `sensiolabs/typescript-bundle`, SWC on Bun), so host applications need no Node.
+- No server-side JavaScript. Bun only compiles, while developing this bundle.
 - If any third-party CSS or code is copied, keep its license notice.
 
 ## Dependencies

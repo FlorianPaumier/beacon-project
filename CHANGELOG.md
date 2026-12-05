@@ -2,6 +2,12 @@
 
 All notable changes to Beacon Admin are documented in this file.
 
+## [Unreleased] — 0.3.0
+
+### Added
+- Deptrac checks for layers and contexts (`make deptrac`, part of `make check` and CI)
+- Stimulus controllers written in TypeScript and shipped compiled in `assets/dist/` (`make assets`)
+
 ## [Unreleased] — 0.2.0
 
 ### Added

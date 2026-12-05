@@ -184,7 +184,7 @@ make check
 | Command | Does |
 |---|---|
 | `make test` | ParaTest on PHP 8.4, 8.5 and 8.6 |
-| `make check` | Tests, PHPStan, Mago and code style |
+| `make check` | Tests, PHPStan, Mago, code style and Deptrac |
 | `make push` | Pushes only a clean tree that passes `check` |
 | `make mercure` | Starts a Mercure hub on `127.0.0.1:3000` |
 | `make help` | Lists every command |

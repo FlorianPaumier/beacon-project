@@ -64,7 +64,7 @@ Thumbs.db
 # Node / Frontend (asset-mapper, Stimulus, etc.)
 #──────────────────────────────────────────────────────────────
 /node_modules/
-/package-lock.json
+/.assets.tar
 /yarn.lock
 /.yarn/
 /npm-debug.log

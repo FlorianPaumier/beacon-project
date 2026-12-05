@@ -4,12 +4,12 @@
     "symfony": {
         "controllers": {
             "modal": {
-                "main": "controllers/modal_controller.js",
+                "main": "dist/controllers/modal_controller.js",
                 "fetch": "lazy",
                 "enabled": true
             },
             "tabs": {
-                "main": "controllers/tabs_controller.js",
+                "main": "dist/controllers/tabs_controller.js",
                 "fetch": "lazy",
                 "enabled": true
             }
