@@ -10,6 +10,7 @@ use Devgeek\BeaconAdmin\Schema\Domain\HeadingLevel;
 use Devgeek\BeaconAdmin\Shared\Domain\EvaluationContext;
 use Devgeek\BeaconAdmin\Shared\UI\Render\DefinitionValues;
 use Devgeek\BeaconAdmin\Shared\UI\Twig\DefinitionExtension;
+use Twig\Markup;
 
 /**
  * What the layout renderers share: visibility, absolute keys and the recursion through bk_render().
@@ -49,6 +50,12 @@ final readonly class ComponentRendering
     public function level(): HeadingLevel
     {
         return $this->trail->level();
+    }
+
+    /** Rendered children as safe markup for a template, or null when there are none. */
+    public function fragment(string $html): ?Markup
+    {
+        return '' === $html ? null : new Markup($html, 'UTF-8');
     }
 
     /**

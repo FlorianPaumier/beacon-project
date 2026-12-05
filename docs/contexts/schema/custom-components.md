@@ -1,6 +1,6 @@
 # Custom components
 
-Context: Schema · Phase: 1 · Status: planned
+Context: Schema · Phase: 1 · Status: partly built
 
 ## Filament concept
 Users extend schemas with a template, an embedded interactive component, or their own component class with configuration methods and child slots. Sources: `forms/custom-components.md`.
@@ -67,3 +67,4 @@ class Chart extends Component
 - Custom browser code will be a Stimulus controller in TypeScript. How host applications and plugins ship controllers is not designed yet.
 - Custom input fields belong to [Form custom fields](../form/custom-fields.md).
 - Twig output stays auto-escaped; `raw` on user data is not allowed.
+- Built in 0.3: `Builder\Component` (abstract; `childComponents($components, ChildSlot)`, and `resolveKey()` for the key to give the definition), `TemplateRenderer` (abstract renderer: visibility, id, slots; the host supplies `supports()`, `template()` and `values()`), and `Builder\View` with `ViewDefinition` and `ViewRenderer` for one-off templates. The template receives `component` (the definition), `id`, `values` and `slots` (`{{ slots.default }}`, safe markup by slot name, no `|raw`). `toDefinition()` takes the optional `?ComponentKey $fallbackKey`, as `DefinesComponent` requires, which the usage sample above omits. Slots are the three of `ChildSlot` (default, header, footer): free slot names are not built. `beacon_slot()`, `Twig\SchemaComponent`, state access in templates and `make:beacon:schema-component` are not built; a renderer extending `TemplateRenderer` replaces `SchemaComponent`.

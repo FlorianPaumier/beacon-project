@@ -1,0 +1,5 @@
+<twig:BeaconAdmin:Callout :id="id" class="bk-component" :color="color" :title="heading">
+    {% if description %}<p>{{ description }}</p>{% endif %}
+    {% if controls %}<div class="bk-callout-controls">{{ controls }}</div>{% endif %}
+    {% if footer %}<div class="bk-callout-footer">{{ footer }}</div>{% endif %}
+</twig:BeaconAdmin:Callout>

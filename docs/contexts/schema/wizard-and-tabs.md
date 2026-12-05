@@ -1,6 +1,6 @@
 # Wizard and tabs
 
-Context: Schema · Phase: 1 (tabs), 2 (wizard) · Status: planned
+Context: Schema · Phase: 1 (tabs), 2 (wizard) · Status: partly built (tabs)
 
 ## Filament concept
 Tabs split a schema into parallel panels; a wizard splits it into ordered steps. Both keep one state tree. Sources: `forms/wizard-tabs.md`.
@@ -58,3 +58,4 @@ Wizard::make([
 - Tab query modifiers are not part of Schema. Resource would own them, and could never remove ownership or tenant scoping.
 - Start and end render hooks belong to Panel.
 - Custom navigation buttons will be configured with labels and icons; passing Action objects is not possible from Schema.
+- Built in 0.3: `Tabs` and `Tab` with `TabsDefinition` and `TabDefinition`; `TabsRenderer` (server-rendered, `render/tabs.html.twig`). The panels sit in the default slot, so keys, lookup and visibility work as for any container, and every visible panel is in the page. A hidden tab is neither rendered nor evaluated. The active tab is a server value: `activeTab()` takes a key or a 1-based position among visible tabs, and an unknown one falls back to the first. The `tabs` Stimulus controller gained `select` (shows the panel named by `aria-controls`) and up/down arrows for `vertical()`. Tab ids are `bk-<path>-tab`, panel ids `bk-<path>`. Keys are positional (`tab-0`) unless set with `key()`; they are not enforced. There is no `LiveProp`, so the browser cannot name a template. Not built: wizard, `persistTab()`, `persistTabInQueryString()`, right-to-left arrows, and tab icons (the name is kept, not drawn).

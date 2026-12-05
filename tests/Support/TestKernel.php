@@ -60,6 +60,7 @@ class TestKernel extends Kernel
 
         $container->services()->set(NoteRenderer::class)->autoconfigure();
         $container->services()->set(ButtonLeafRenderer::class)->autowire()->autoconfigure();
+        $container->services()->set(ChartRenderer::class)->autowire()->autoconfigure();
 
         $container->services()->set('logger', \Psr\Log\NullLogger::class);
     }
