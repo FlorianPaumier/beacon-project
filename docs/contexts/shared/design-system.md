@@ -36,6 +36,14 @@ Components will be used as `<twig:Beacon:Name>`. How a bundle registers that pre
 | `EmptyState`, `Breadcrumbs`, `Pagination`, `Avatar` | plain data props | 3 and 4 |
 | `OneTimeCodeInput` | `length` | deferred (Auth, MFA) |
 
+### Rendering definitions
+A builder compiles to a Domain definition. `{{ bk_render(definition, context) }}` renders it through the Twig component above; the context is an `EvaluationContext` and defaults to an empty one.
+
+- `Twig/DefinitionExtension` finds the first `UI/Render/DefinitionRenderer` whose `supports()` accepts the definition. A renderer needs no registration: any class implementing the interface is tagged `beacon_admin.definition_renderer` by autoconfiguration, so Schema, Action and other contexts add theirs without touching Shared.
+- `ButtonRenderer`, `BadgeRenderer` and `ModalRenderer` evaluate every closure through `ValueEvaluator` with `DefinitionValues::scope()`, which also checks the result. A wrong type throws `InvalidDefinitionValue` naming the component (`Button "save": "label" must be a Label, a string or null, got int.`). A closure may return a `Label` (translated) or a string (literal).
+- Output stays escaped: labels are plain text in a Twig template, and the function result is marked safe only because it is the output of those templates.
+- Modal renders the closed modal with its opening button (`label()`), its heading and its template. The LiveComponent keeps no writable prop. Not supported by the 0.2 component yet: description, width, alert, closing options, trigger and footer blocks, opening from the builder.
+
 ### Shared rules
 - Icon-only controls require an accessible label.
 - Disabled with a tooltip stays focusable, uses `aria-disabled`, and drops `href` and action attributes.

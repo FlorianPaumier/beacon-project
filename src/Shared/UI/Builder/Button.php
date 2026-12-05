@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Devgeek\BeaconAdmin\Shared\UI\Builder;
+
+use Devgeek\BeaconAdmin\Shared\Domain\ButtonDefinition;
+use Devgeek\BeaconAdmin\Shared\Domain\Color;
+use Devgeek\BeaconAdmin\Shared\Domain\Size;
+use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetColor;
+use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetLabel;
+use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetSize;
+
+/**
+ * Without icons, hiddenLabel() has no effect on a button yet.
+ *
+ * @api
+ *
+ * @phpstan-consistent-constructor
+ */
+class Button extends ComponentBuilder
+{
+    use CanSetColor;
+    use CanSetLabel;
+    use CanSetSize;
+
+    private string|\Closure|null $url = null;
+
+    private bool|\Closure $outlined = false;
+
+    private bool|\Closure $disabled = false;
+
+    protected function __construct(
+        private readonly string $name,
+    ) {
+        parent::__construct();
+    }
+
+    public static function make(string $name): static
+    {
+        $builder = new static($name);
+        $builder->setUp();
+
+        return $builder;
+    }
+
+    /** Makes the button a link. */
+    public function url(string|\Closure|null $url): static
+    {
+        $this->url = $url;
+
+        return $this;
+    }
+
+    public function outlined(bool|\Closure $condition = true): static
+    {
+        $this->outlined = $condition;
+
+        return $this;
+    }
+
+    public function disabled(bool|\Closure $condition = true): static
+    {
+        $this->disabled = $condition;
+
+        return $this;
+    }
+
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    public function getUrl(): string|\Closure|null
+    {
+        return $this->url;
+    }
+
+    public function isOutlined(): bool|\Closure
+    {
+        return $this->outlined;
+    }
+
+    public function isDisabled(): bool|\Closure
+    {
+        return $this->disabled;
+    }
+
+    public function toDefinition(): ButtonDefinition
+    {
+        return new ButtonDefinition(
+            name: $this->name,
+            key: $this->getKey(),
+            label: $this->getLabel(),
+            color: $this->getColor() ?? Color::Primary,
+            size: $this->getSize() ?? Size::Medium,
+            url: $this->url,
+            outlined: $this->outlined,
+            disabled: $this->disabled,
+        );
+    }
+}

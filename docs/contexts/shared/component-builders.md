@@ -18,6 +18,9 @@ Beacon will split Filament's one object into three: a mutable builder, an immuta
 | Domain | `Alignment`, `VerticalAlignment`, `Size`, `TextSize`, `IconSize`, `IconPosition`, `FontFamily`, `FontWeight`, `Width`, `SlideOverPosition` | Presentation enums |
 | UI | `Builder/ComponentBuilder` | Abstract base: protected constructor, `setUp()`, `key()`, `when()`, `evaluate`-ready setters |
 | UI | `Builder/Concerns/*` | Setter traits listed below |
+| Domain | `ButtonDefinition`, `BadgeDefinition`, `ModalDefinition` | Immutable results of `toDefinition()`; a value that may be a closure is typed `X\|\Closure` |
+| UI | `Builder/Button`, `Builder/Badge`, `Builder/Modal` | `Button::make('save')->label('Save')->color('danger')->size('sm')->url('/x')->outlined()->disabled()`; `Modal` adds `heading()`, `slideOver()` and `template()` |
+| UI | `Render/*`, `Twig/DefinitionExtension` | Render a definition, see [design system](design-system.md#rendering-definitions) |
 
 `make()` is declared by each concrete builder, because signatures differ (a name, a label or nothing). It calls `setUp()` before returning. A subclassable builder that uses `new static()` carries `@phpstan-consistent-constructor`.
 
@@ -32,6 +35,7 @@ Beacon will split Filament's one object into three: a mutable builder, an immuta
 |---|---|
 | `CanSetLabel` | `label()`, `hiddenLabel()` |
 | `CanSetColor` | `color()`, see [colors](colors.md) |
+| `CanSetSize` | `size()` |
 | `CanSetIcon` | `icon()`, `iconPosition()`, `iconSize()`, `iconColor()` |
 | `CanSetTooltip` | `tooltip()` |
 | `CanSetBadge` | `badge()`, `badgeColor()`, `badgeTooltip()` |
@@ -80,4 +84,4 @@ $definition = StatusPill::make('status')->label('Status')->toDefinition();
 - **Trait lifecycle hooks** (`callHook`) are dropped. Contexts will use explicit methods or events.
 - **Views on the base object** are dropped. Builders will not render, and no public method will be exposed to a template automatically. Replacing a template is done on the Twig component, see [design system](design-system.md).
 - `extraAttributes()` values will be escaped by Twig, unlike parts of Filament. Attribute names are still developer-trusted: never build them from user input.
-- Filament names builder traits and enum contracts alike. Beacon keeps `Has*` for the contracts and names the builder traits `CanSet*`. Only `CanSetLabel` and `CanSetColor` exist; each other trait arrives with its first component.
+- Filament names builder traits and enum contracts alike. Beacon keeps `Has*` for the contracts and names the builder traits `CanSet*`. Only `CanSetLabel`, `CanSetColor` and `CanSetSize` exist; each other trait arrives with its first component. There is no `CanSetIcon` yet, so buttons and badges have no icon, and `hiddenLabel()` has no visible effect on them.

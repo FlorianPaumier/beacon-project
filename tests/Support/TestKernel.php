@@ -39,6 +39,7 @@ class TestKernel extends Kernel
         return sys_get_temp_dir().'/beacon-admin-kit-'.(int) getmypid();
     }
 
+    /** @throws \Symfony\Component\DependencyInjection\Exception\InvalidArgumentException */
     protected function configureContainer(ContainerConfigurator $container): void
     {
         $container->extension('framework', [
@@ -56,6 +57,8 @@ class TestKernel extends Kernel
 
         $container->extension('beacon_admin', ['closure_services' => [\Symfony\Contracts\Translation\TranslatorInterface::class]]);
         $container->services()->alias('test.evaluator', \Devgeek\BeaconAdmin\Shared\Application\Port\ValueEvaluator::class)->public();
+
+        $container->services()->set(NoteRenderer::class)->autoconfigure();
 
         $container->services()->set('logger', \Psr\Log\NullLogger::class);
     }

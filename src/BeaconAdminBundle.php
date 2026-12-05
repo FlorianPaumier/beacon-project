@@ -11,6 +11,7 @@ use Devgeek\BeaconAdmin\Shared\Application\Port\ValueEvaluator;
 use Devgeek\BeaconAdmin\Shared\Infrastructure\ArgumentResolverChain;
 use Devgeek\BeaconAdmin\Shared\Infrastructure\LocatorServiceArgumentResolver;
 use Devgeek\BeaconAdmin\Shared\UI\Live\Toasts;
+use Devgeek\BeaconAdmin\Shared\UI\Render\DefinitionRenderer;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Resource\FileExistenceResource;
 use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
@@ -156,6 +157,9 @@ class BeaconAdminBundle extends AbstractBundle
             ->set(ArgumentResolverChain::class)
             ->args([new ReferenceConfigurator(ServiceArgumentResolver::class)])
             ->alias(ValueEvaluator::class, ArgumentResolverChain::class);
+
+        // Renderers of any context join bk_render() by implementing the interface.
+        $container->registerForAutoconfiguration(DefinitionRenderer::class)->addTag('beacon_admin.definition_renderer');
 
         $components = $configurator->services()->defaults()->autowire()->autoconfigure();
         $components->load(__NAMESPACE__.'\\Shared\\UI\\', __DIR__.'/Shared/UI/**/*{.php}')
