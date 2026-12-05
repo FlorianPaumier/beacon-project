@@ -11,8 +11,8 @@ use Devgeek\BeaconAdmin\Schema\Domain\Placeable;
 use Devgeek\BeaconAdmin\Shared\Domain\EvaluationContext;
 use Devgeek\BeaconAdmin\Shared\UI\Render\DefinitionValues;
 use Devgeek\BeaconAdmin\Shared\UI\Twig\DefinitionExtension;
-use Twig\Markup;
 use Twig\Environment;
+use Twig\Markup;
 
 /**
  * What the layout renderers share: visibility, absolute keys and the recursion through bk_render().
