@@ -1,5 +1,7 @@
 # Transfer context
 
+![Illustration for the transfer context](../../images/contexts/transfer.webp)
+
 Namespace: `Devgeek\BeaconAdmin\Transfer\<Layer>`. Nothing here is built. The whole context is deferred.
 
 ## Responsibility

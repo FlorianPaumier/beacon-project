@@ -1,0 +1,21 @@
+{
+    "name": "@devgeek/beacon-admin",
+    "license": "MIT",
+    "symfony": {
+        "controllers": {
+            "modal": {
+                "main": "controllers/modal_controller.js",
+                "fetch": "lazy",
+                "enabled": true
+            },
+            "tabs": {
+                "main": "controllers/tabs_controller.js",
+                "fetch": "lazy",
+                "enabled": true
+            }
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0.0"
+    }
+}

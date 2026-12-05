@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [v0.1]
+    branches: [v0.1, v0.2]
   pull_request:
-    branches: [v0.1]
+    branches: [v0.1, v0.2]
   # Called by release.yml when a v* tag is pushed.
   workflow_call:
   workflow_dispatch:

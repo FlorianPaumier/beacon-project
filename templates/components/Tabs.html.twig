@@ -1,0 +1,11 @@
+<div {{ attributes.defaults({class: 'bk-stack'}) }}>
+    <div class="bk-tabs" role="tablist" {{ stimulus_controller('@devgeek/beacon-admin/tabs') }} {{ stimulus_action('@devgeek/beacon-admin/tabs', 'move', 'keydown') }}>
+        {% for tab in tabs %}
+            <button class="bk-tab" type="button" role="tab" aria-selected="{{ tab.key == active ? 'true' : 'false' }}" tabindex="{{ tab.key == active ? 0 : -1 }}" {{ live_action('select', {key: tab.key}) }}>{{ tab.label }}</button>
+        {% endfor %}
+    </div>
+    {% set current = this.current %}
+    {% if current %}
+        <div role="tabpanel">{% include current.template with current.context|default({}) only %}</div>
+    {% endif %}
+</div>

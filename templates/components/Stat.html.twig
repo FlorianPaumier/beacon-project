@@ -1,0 +1,5 @@
+<div {{ attributes.defaults({class: 'bk-section'}) }}>
+    <span class="bk-muted">{{ label }}</span>
+    <span class="bk-stat">{{ value }}</span>
+    {% if description %}<span class="bk-muted">{{ description }}</span>{% endif %}
+</div>

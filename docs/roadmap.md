@@ -1,16 +1,18 @@
 # Roadmap
 
-Nothing below is built. Phases gate on exit criteria, not dates.
+The phases below are not built. Phases gate on exit criteria, not dates.
+
+Version 0.2 ships a presentational UI kit ahead of them ([design](superpowers/specs/2026-12-04-ui-kit-design.md)). Version 0.3 is phase 0.
 
 ## Phases
 
 | Phase | Deliverable | Contexts | Exit criteria |
 |---|---|---|---|
-| 0. Spike and foundation | Deptrac with Make and CI wiring, TypeScript build, five spikes | all (wiring) | Spikes pass; a planted layer violation fails Deptrac; ADR 0001 and 0002 confirmed or revised |
+| 0. Spike and foundation | Deptrac with Make and CI wiring, TypeScript build, five spikes | all (wiring) | Spikes pass; a planted layer violation fails Deptrac; ADR 0001 and 0002 confirmed or revised. Tag `v0.3.0` |
 | 1. Shared and Schema | Evaluation, keys, labels, layout components, button, badge, modal | Shared, Schema, Testing basics | Every component tested; Deptrac green |
 | 2. Actions and forms | Modal actions, flash notifications, about eight fields, one repeater level, upload | Action, Notification, Form | Upload behind the firewall with CSRF and a voter; dependent select works; a forbidden user is refused |
-| 3. Tables and infolists | Columns, filters, search, sort, pagination, bulk actions, entries | Table, Infolist | Every query bounded; option labels explicit. Tag `v0.1.0` |
-| 4. Application shell | Panel, then Resource, then Widget | Panel, Resource, Widget | Functional create, list, edit, delete test; every action checked per record. Tag `v0.2.0` |
+| 3. Tables and infolists | Columns, filters, search, sort, pagination, bulk actions, entries | Table, Infolist | Every query bounded; option labels explicit. Tag `v0.4.0` |
+| 4. Application shell | Panel, then Resource, then Widget | Panel, Resource, Widget | Functional create, list, edit, delete test; every action checked per record. Tag `v0.5.0` |
 | 5. Extensions | Auth, Transfer, database and broadcast notifications, test helpers, plugins | Auth, Transfer, Notification, Testing | Each passes `make check` |
 
 The five spikes are listed in the [feasibility report](feasibility-report.md): repeater in a live form, dependent select, modal action in a repeater row, file upload, compiled TypeScript controller.

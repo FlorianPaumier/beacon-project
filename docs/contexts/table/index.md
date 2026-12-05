@@ -1,5 +1,7 @@
 # Table context
 
+![Illustration for the table context](../../images/contexts/table.webp)
+
 ## Responsibility
 
 Table will own columns, filters, search, sort, pagination, record selection and the table screen state. It will not own modals or bulk execution (Action), form compilation (Form) or record scoping rules of a resource (Resource).

@@ -1,0 +1,4 @@
+<div {{ attributes.defaults({class: 'bk-callout bk-color-' ~ color.value}) }}>
+    {% if title %}<h3>{{ title }}</h3>{% endif %}
+    <div>{% block content %}{% endblock %}</div>
+</div>

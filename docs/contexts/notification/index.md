@@ -1,5 +1,7 @@
 # Notification context
 
+![Illustration for the notification context](../../images/contexts/notification.webp)
+
 Namespace: `Devgeek\BeaconAdmin\Notification\<Layer>`. Nothing here is built.
 
 ## Responsibility

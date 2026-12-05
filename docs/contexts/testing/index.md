@@ -1,5 +1,7 @@
 # Testing
 
+![Illustration for the testing context](../../images/contexts/testing.webp)
+
 Public test helpers that host applications will use to test their own pages built with Beacon. The bundle's internal tests are a separate matter.
 
 ## Allowed dependencies

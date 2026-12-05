@@ -1,5 +1,7 @@
 # Action context
 
+![Illustration for the action context](../../images/contexts/action.webp)
+
 Namespace: `Devgeek\BeaconAdmin\Action\<Layer>`. Nothing here is built.
 
 ## Responsibility

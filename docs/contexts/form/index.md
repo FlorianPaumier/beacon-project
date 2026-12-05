@@ -1,5 +1,7 @@
 # Form context
 
+![Illustration for the form context](../../images/contexts/form.webp)
+
 Form will own input fields, validation rules, the compile step to Symfony Form, uploads and the repeater. Namespace: `Devgeek\BeaconAdmin\Form\...`.
 
 ## Allowed dependencies

@@ -1,0 +1,12 @@
+{% set classes = 'bk-btn bk-color-' ~ color.value
+    ~ (size.value == 'sm' ? ' bk-size-sm')
+    ~ (outlined ? ' bk-outlined')
+    ~ (neutral ? ' bk-neutral')
+    ~ (iconOnly ? ' bk-icon-btn')
+    ~ (loading ? ' bk-loading') %}
+{% set body %}{% block content %}{% endblock %}{% endset %}
+{% if href is not null %}
+<a {{ attributes.defaults({class: classes}) }}{% if disabled %} aria-disabled="true"{% else %} href="{{ href }}"{% endif %}>{{ body }}</a>
+{% else %}
+<button {{ attributes.defaults({class: classes}) }} type="{{ type }}"{% if disabled or loading %} disabled{% endif %}{% if loading %} aria-busy="true"{% endif %}>{{ body }}</button>
+{% endif %}

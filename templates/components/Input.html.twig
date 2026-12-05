@@ -1,0 +1,3 @@
+{% if prefix %}<span class="bk-affix"><span>{{ prefix }}</span>{% endif %}
+<input {{ attributes.defaults({class: invalid ? 'bk-input bk-invalid' : 'bk-input'}) }} type="{{ type }}"{% if invalid %} aria-invalid="true"{% endif %}>
+{% if prefix %}</span>{% endif %}

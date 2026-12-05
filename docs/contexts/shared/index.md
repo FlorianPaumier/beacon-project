@@ -1,5 +1,7 @@
 # Shared
 
+![Illustration for the shared context](../../images/contexts/shared.webp)
+
 The base context. It will own what every other context needs: component keys, labels, colors, icons, value evaluation, authorization, security rules, design-system Twig components, browser behaviour and assets.
 
 ## Allowed dependencies

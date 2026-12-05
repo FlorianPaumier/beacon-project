@@ -1,0 +1,8 @@
+<div {{ attributes.defaults({class: 'bk-stack'}) }} aria-live="polite">
+    {% for toast in messages %}
+        <div class="bk-toast" id="bk-toast-{{ toast.id }}">
+            <span class="bk-row"><span class="bk-lamp bk-color-{{ toast.color }}" aria-hidden="true"></span>{{ toast.message }}</span>
+            <button class="bk-btn bk-neutral bk-size-sm" type="button" aria-label="Dismiss" {{ live_action('dismiss', {id: toast.id}) }}>×</button>
+        </div>
+    {% endfor %}
+</div>

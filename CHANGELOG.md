@@ -2,9 +2,18 @@
 
 All notable changes to Beacon Admin are documented in this file.
 
-## [Unreleased] — 0.1.0
+## [Unreleased] — 0.2.0
 
 ### Added
+- Twig components for layout, actions, forms, data and feedback
+- Live components: Modal (and slide-over), Tabs and Toasts, with `modal` and `tabs` Stimulus controllers
+- `beacon_admin.toasts.max` setting, 3 by default
+- Requires `symfony/stimulus-bundle`, `symfony/ux-twig-component` and `symfony/ux-live-component` 3
+
+## 0.1.0
+
+### Added
+- Default images (logos, favicon, avatar, empty states, error pages, login backgrounds), replaceable through `assets/beacon/images/` or the `beacon_admin.images` setting
 - Theming: base stylesheet, light, dark and Monokai themes, optional Tailwind bridge, `beacon_admin.theme` setting and `@BeaconAdmin/theme/stylesheets.html.twig`
 - Security policy, feature request template and a contributor guide on growing the project
 - Bundle skeleton for PHP 8.4+ and Symfony 7.4 or 8

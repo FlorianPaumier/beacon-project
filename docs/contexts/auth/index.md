@@ -1,5 +1,7 @@
 # Auth context
 
+![Illustration for the auth context](../../images/contexts/auth.webp)
+
 ## Responsibility
 
 Auth will own login and logout screens, panel access, registration, password reset, email verification, the profile page, multi-factor authentication and tenancy.

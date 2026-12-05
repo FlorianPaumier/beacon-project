@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Devgeek\BeaconAdmin;
 
+use Devgeek\BeaconAdmin\Panel\UI\Twig\ImageExtension;
 use Devgeek\BeaconAdmin\Panel\UI\Twig\ThemeExtension;
+use Devgeek\BeaconAdmin\Shared\UI\Live\Toasts;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -18,12 +20,52 @@ class BeaconAdminBundle extends AbstractBundle
         'monokai' => '@devgeek/beacon-admin/styles/themes/monokai.css',
     ];
 
+    /** Image key to file name under "images/". */
+    private const array IMAGES = [
+        'logo' => 'logo.png',
+        'logo_dark' => 'logo-dark.png',
+        'favicon' => 'favicon.png',
+        'avatar' => 'avatar.webp',
+        'placeholder' => 'placeholder.webp',
+        'empty_default' => 'empty/default.webp',
+        'empty_search' => 'empty/search.webp',
+        'empty_notifications' => 'empty/notifications.webp',
+        'empty_chart' => 'empty/chart.webp',
+        'error_403' => 'error/403.webp',
+        'error_404' => 'error/404.webp',
+        'error_500' => 'error/500.webp',
+        'login_light' => 'login-light.webp',
+        'login_dark' => 'login-dark.webp',
+        'maintenance' => 'maintenance.webp',
+    ];
+
+    /** @throws \InvalidArgumentException */
     #[\Override]
     public function configure(DefinitionConfigurator $definition): void
     {
-        $definition
-            ->rootNode()
+        $root = $definition->rootNode()->children();
+
+        $images = $root->arrayNode('images')
+            ->info('Image key to asset path or URL. Unset keys use assets/beacon/images/ in the application when the file is there, else the bundled image.')
+            ->addDefaultsIfNotSet()
+            ->children();
+
+        foreach (array_keys(self::IMAGES) as $key) {
+            $images->scalarNode($key)->cannotBeEmpty()->end();
+        }
+
+        $root->arrayNode('toasts')
+            ->addDefaultsIfNotSet()
             ->children()
+                ->integerNode('max')
+                    ->info('Number of toasts visible at once. The oldest one is dropped first.')
+                    ->defaultValue(3)
+                    ->min(1)
+                ->end()
+            ->end()
+        ->end();
+
+        $root
                 ->arrayNode('theme')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -49,17 +91,21 @@ class BeaconAdminBundle extends AbstractBundle
         $container->prependExtensionConfig('framework', [
             'asset_mapper' => ['paths' => [\dirname(__DIR__).'/assets' => '@devgeek/beacon-admin']],
         ]);
+        $container->prependExtensionConfig('twig_component', [
+            'defaults' => [__NAMESPACE__.'\\Shared\\UI\\' => '@BeaconAdmin/components/'],
+        ]);
     }
 
     /**
      * @param array<array-key, mixed> $config
      *
      * @throws \InvalidArgumentException
+     * @throws \Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException
      */
     #[\Override]
     public function loadExtension(array $config, ContainerConfigurator $configurator, ContainerBuilder $container): void
     {
-        /** @var array{theme: array{default: string, stylesheets?: array<array-key, string>}} $config */
+        /** @var array{theme: array{default: string, stylesheets?: array<array-key, string>}, images: array<string, string>, toasts: array{max: int}} $config */
         $default = $config['theme']['default'];
         $stylesheets = array_replace(self::THEMES, $config['theme']['stylesheets'] ?? []);
 
@@ -78,5 +124,38 @@ class BeaconAdminBundle extends AbstractBundle
             ->set(ThemeExtension::class)
             ->args([$default, $stylesheets])
             ->tag('twig.extension');
+
+        $configurator->services()
+            ->set(ImageExtension::class)
+            ->args([$this->images($config['images'], $container)])
+            ->tag('twig.extension');
+
+        $components = $configurator->services()->defaults()->autowire()->autoconfigure();
+        $components->load(__NAMESPACE__.'\\Shared\\UI\\', __DIR__.'/Shared/UI/**/*{.php}')
+            ->exclude(__DIR__.'/Shared/UI/**/{._*,Has*}');
+        $configurator->services()->get(Toasts::class)->arg('$max', $config['toasts']['max']);
+    }
+
+    /**
+     * @param array<string, string> $configured
+     *
+     * @return array<string, string> image key to asset path or URL
+     *
+     * @throws \Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException
+     */
+    private function images(array $configured, ContainerBuilder $container): array
+    {
+        $project = $container->getParameter('kernel.project_dir');
+        \assert(\is_string($project), description: 'kernel.project_dir is a string');
+        $images = [];
+
+        foreach (self::IMAGES as $key => $file) {
+            // fileExists() makes the debug container rebuild when the file appears or disappears.
+            $images[$key] = $configured[$key] ?? ($container->fileExists($project.'/assets/beacon/images/'.$file)
+                ? 'beacon/images/'.$file
+                : '@devgeek/beacon-admin/images/'.$file);
+        }
+
+        return $images;
     }
 }

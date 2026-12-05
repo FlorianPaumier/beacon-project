@@ -1,5 +1,7 @@
 # Schema context
 
+![Illustration for the schema context](../../images/contexts/schema.webp)
+
 Schema will own the component tree that forms, infolists, filters, modals and custom pages share: keys, state paths, visibility, reactivity and layout. Namespace: `Devgeek\BeaconAdmin\Schema\...`.
 
 ## Allowed dependencies

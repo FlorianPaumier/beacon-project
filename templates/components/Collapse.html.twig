@@ -1,0 +1,4 @@
+<details {{ attributes.defaults({class: 'bk-collapse'}) }}{% if open %} open{% endif %}>
+    <summary>{{ title }}</summary>
+    <div>{% block content %}{% endblock %}</div>
+</details>

@@ -1,6 +1,6 @@
 # Traceability
 
-Every Markdown page of the Filament 4.x reference and where it went. Statuses: **ported** (has its own design), **merged** (folded into another concept page), **deferred** (after v0.2 or phase 5), **dropped**.
+Every Markdown page of the Filament 4.x reference and where it went. Statuses: **ported** (has its own design), **merged** (folded into another concept page), **deferred** (after v0.5 or phase 5), **dropped**.
 
 "Ported" means designed on paper. Nothing is built.
 

@@ -1,0 +1,7 @@
+<nav {{ attributes.defaults({class: 'bk-row', 'aria-label': 'Pagination'}) }}>
+    {% for number in this.items %}
+        {% if number is null %}<span class="bk-muted">…</span>
+        {% else %}<a class="bk-page-btn" href="{{ url|replace({'{page}': number}) }}"{% if number == this.current %} aria-current="page"{% endif %}>{{ number }}</a>
+        {% endif %}
+    {% endfor %}
+</nav>

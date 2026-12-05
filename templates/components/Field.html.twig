@@ -1,0 +1,6 @@
+<div {{ attributes.defaults({class: 'bk-fo-field'}) }}>
+    {% if label %}<label{% if for %} for="{{ for }}"{% endif %}>{{ label }}</label>{% endif %}
+    {% block content %}{% endblock %}
+    {% if help %}<span class="bk-muted">{{ help }}</span>{% endif %}
+    {% if error %}<span class="bk-error" role="alert">{{ error }}</span>{% endif %}
+</div>

@@ -1,0 +1,3 @@
+{% if src %}<img {{ attributes.defaults({class: 'bk-avatar'}) }} src="{{ src }}" alt="{{ name }}">
+{% else %}<span {{ attributes.defaults({class: 'bk-avatar'}) }} role="img" aria-label="{{ name }}">{{ this.initials }}</span>
+{% endif %}

@@ -1,0 +1,14 @@
+<div {{ attributes }}>
+    {% if label %}<button class="bk-btn" type="button" {{ live_action('show') }}>{{ label }}</button>{% endif %}
+    {% if open %}
+        <dialog open class="{{ slideover ? 'bk-slideover' : 'bk-modal' }}" aria-label="{{ title }}"
+            {{ stimulus_controller('@devgeek/beacon-admin/modal') }}
+            {{ stimulus_action('@devgeek/beacon-admin/modal', 'cancel', 'cancel') }}>
+            <div class="bk-row" style="justify-content:space-between">
+                <h2>{{ title }}</h2>
+                <button class="bk-btn bk-neutral bk-size-sm" type="button" aria-label="Close" data-bk-close {{ live_action('close') }}>×</button>
+            </div>
+            {% if template %}{% include template with context only %}{% endif %}
+        </dialog>
+    {% endif %}
+</div>

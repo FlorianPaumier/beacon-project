@@ -1,5 +1,7 @@
 # Panel context
 
+![Illustration for the panel context](../../images/contexts/panel.webp)
+
 ## Responsibility
 
 Panel will own panel configuration, the application shell, navigation, custom pages, global search, render hooks, theme and plugins.

@@ -1,5 +1,7 @@
 # Widget context
 
+![Illustration for the widget context](../../images/contexts/widget.webp)
+
 ## Responsibility
 
 Widget will own the widget contract, stats, charts, table widgets and the dashboard grid layout. The dashboard page, its page-wide filter form, navigation and widget registration per panel belong to Panel.

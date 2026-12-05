@@ -1,5 +1,7 @@
 # Infolist context
 
+![Illustration for the infolist context](../../images/contexts/infolist.webp)
+
 ## Responsibility
 
 Infolist will own read-only entries that describe one record: their definitions, state resolution and rendering. It will not load or scope records; the calling page does.

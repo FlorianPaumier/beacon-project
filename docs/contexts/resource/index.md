@@ -1,5 +1,7 @@
 # Resource context
 
+![Illustration for the resource context](../../images/contexts/resource.webp)
+
 ## Responsibility
 
 Resource will own resource declarations, CRUD pages, record titles, query scoping, authorization of records, relation managers, the resource route loader and the makers.
