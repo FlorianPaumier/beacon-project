@@ -3,6 +3,11 @@
     "license": "MIT",
     "symfony": {
         "controllers": {
+            "condition": {
+                "main": "dist/controllers/condition_controller.js",
+                "fetch": "lazy",
+                "enabled": true
+            },
             "disabled-guard": {
                 "main": "dist/controllers/disabled-guard_controller.js",
                 "fetch": "lazy",

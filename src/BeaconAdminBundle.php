@@ -231,6 +231,7 @@ class BeaconAdminBundle extends AbstractBundle
         $components = $configurator->services()->defaults()->autowire()->autoconfigure();
         $components->load(__NAMESPACE__.'\\Shared\\UI\\', __DIR__.'/Shared/UI/**/*{.php}')
             ->exclude([__DIR__.'/Shared/UI/**/{._*,Has*}', __DIR__.'/Shared/UI/Builder']);
+        $components->set(Schema\Application\ResolveVisibility::class);
         $components->load(__NAMESPACE__.'\\Schema\\UI\\Render\\', __DIR__.'/Schema/UI/Render/*.php');
         $configurator->services()->get(Toasts::class)->arg('$max', $config['toasts']['max']);
     }

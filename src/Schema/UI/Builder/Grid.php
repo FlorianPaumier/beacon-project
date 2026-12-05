@@ -8,6 +8,7 @@ use Devgeek\BeaconAdmin\Schema\Domain\ChildSlot;
 use Devgeek\BeaconAdmin\Schema\Domain\ComponentDefinition;
 use Devgeek\BeaconAdmin\Schema\Domain\GridDefinition;
 use Devgeek\BeaconAdmin\Schema\Domain\ResponsiveValue;
+use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\CanBeDisabled;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\CanBeHidden;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\HasChildComponents;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\HasPlacement;
@@ -24,6 +25,7 @@ use Devgeek\BeaconAdmin\Shared\UI\Builder\ComponentBuilder;
  */
 class Grid extends ComponentBuilder implements DefinesComponent
 {
+    use CanBeDisabled;
     use CanBeHidden;
     use HasChildComponents;
     use HasPlacement;
@@ -81,6 +83,7 @@ class Grid extends ComponentBuilder implements DefinesComponent
             columns: $this->columns,
             slots: $this->compileChildSlots(),
             visibility: $this->toVisibility(),
+            disablement: $this->toDisablement(),
             placement: $this->getPlacement(),
         );
     }

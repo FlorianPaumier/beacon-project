@@ -9,6 +9,7 @@ use Devgeek\BeaconAdmin\Schema\Domain\ComponentDefinition;
 use Devgeek\BeaconAdmin\Schema\Domain\ResponsiveValue;
 use Devgeek\BeaconAdmin\Schema\Domain\SectionDefinition;
 use Devgeek\BeaconAdmin\Schema\Domain\SectionStyle;
+use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\CanBeDisabled;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\CanBeHidden;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\HasChildComponents;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\HasPlacement;
@@ -27,6 +28,7 @@ use Devgeek\BeaconAdmin\Shared\UI\Builder\ComponentBuilder;
 // @mago-expect lint:too-many-properties
 class Section extends ComponentBuilder implements DefinesComponent
 {
+    use CanBeDisabled;
     use CanBeHidden;
     use HasChildComponents;
     use HasPlacement;
@@ -228,6 +230,7 @@ class Section extends ComponentBuilder implements DefinesComponent
             style: new SectionStyle($this->compact, $this->contained, $this->divided, $this->secondary),
             slots: $this->compileChildSlots(),
             visibility: $this->toVisibility(),
+            disablement: $this->toDisablement(),
             placement: $this->getPlacement(),
         );
     }

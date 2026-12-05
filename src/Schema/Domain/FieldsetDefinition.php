@@ -8,7 +8,7 @@ use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
 use Devgeek\BeaconAdmin\Shared\Domain\Label;
 
 /** @api */
-final readonly class FieldsetDefinition implements ComponentDefinition, Placeable
+final readonly class FieldsetDefinition implements ComponentDefinition, Disableable, Placeable
 {
     // @mago-expect lint:excessive-parameter-list
     // @mago-expect analysis:unhandled-thrown-type
@@ -20,6 +20,7 @@ final readonly class FieldsetDefinition implements ComponentDefinition, Placeabl
         public bool|\Closure $required = false,
         private ChildSlots $slots = new ChildSlots(),
         private Visibility $visibility = new Visibility(),
+        private Disablement $disablement = new Disablement(),
         private GridPlacement $placement = new GridPlacement(),
     ) {
     }
@@ -50,6 +51,12 @@ final readonly class FieldsetDefinition implements ComponentDefinition, Placeabl
     public function visibility(): Visibility
     {
         return $this->visibility;
+    }
+
+    #[\Override]
+    public function disablement(): Disablement
+    {
+        return $this->disablement;
     }
 
     #[\Override]

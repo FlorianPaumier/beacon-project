@@ -26,6 +26,8 @@ All notable changes to Beacon Admin are documented in this file.
 - `Fieldset`, `Flex` and `FusedGroup` builders, definitions and renderers
 - Collapsible sections: toggle button with `aria-expanded` and `aria-controls`, `collapsed()`, `persistCollapsed()`, `aside()` and the `compact()`, `contained()`, `divided()` and `secondary()` variants
 - `bk-section` and `bk-schema` Stimulus controllers: collapse, persistence, and reveal of invalid fields after a failed submit
+- Visibility and disabling: `Operation`, `Disablement`, `Disableable`, `ClientCondition`, `ResolveVisibility` and `VisibilityPass`; `hiddenOn()`, `visibleOn()`, `whenTruthy()`, `whenFalsy()`, `visibleInBrowserWhen()`, `hiddenWhenAllChildComponentsHidden()`, `disabled()` and `disabledOn()` on the builders; disabled children render in a disabled `fieldset`
+- `bk-condition` Stimulus controller: shows or hides an element from a declarative JSON rule, display only (the server still validates it)
 - Schema state: `StateTree`, `StatePolicy`, `StateReader` and `StateWriter` (typed readers), `StateStore`, `HydrateState`, `DehydrateState` and `CollectStateDeclarations`
 - `ComponentBuilder` base with the `CanSetLabel` and `CanSetColor` traits
 - `Button`, `Badge` and `Modal` builders with `ButtonDefinition`, `BadgeDefinition` and `ModalDefinition`, and the `CanSetSize` trait

@@ -8,6 +8,7 @@ use Devgeek\BeaconAdmin\Schema\Domain\ChildSlot;
 use Devgeek\BeaconAdmin\Schema\Domain\ComponentDefinition;
 use Devgeek\BeaconAdmin\Schema\Domain\GroupDefinition;
 use Devgeek\BeaconAdmin\Schema\Domain\StatePath;
+use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\CanBeDisabled;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\CanBeHidden;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\HasChildComponents;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\HasPlacement;
@@ -23,6 +24,7 @@ use Devgeek\BeaconAdmin\Shared\UI\Builder\ComponentBuilder;
  */
 class Group extends ComponentBuilder implements DefinesComponent
 {
+    use CanBeDisabled;
     use CanBeHidden;
     use HasChildComponents;
     use HasPlacement;
@@ -71,6 +73,7 @@ class Group extends ComponentBuilder implements DefinesComponent
             statePath: null === $this->statePath ? null : StatePath::parse($this->statePath),
             slots: $this->compileChildSlots(),
             visibility: $this->toVisibility(),
+            disablement: $this->toDisablement(),
             placement: $this->getPlacement(),
         );
     }
