@@ -1,6 +1,6 @@
 <div {{ attributes }}>
-    {% if label %}<button class="bk-btn" type="button" {{ live_action('show') }}>{{ label }}</button>{% endif %}
-    {% if open %}
+    {% if label and this.permitted %}<button class="bk-btn" type="button" {{ live_action('show') }}>{{ label }}</button>{% endif %}
+    {% if open and this.permitted %}
         <dialog open class="{{ slideover ? 'bk-slideover' : 'bk-modal' }}" aria-label="{{ title }}"
             {{ stimulus_controller('@devgeek/beacon-admin/modal') }}
             {{ stimulus_action('@devgeek/beacon-admin/modal', 'cancel', 'cancel') }}>

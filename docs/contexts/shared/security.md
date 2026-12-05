@@ -1,6 +1,6 @@
 # Security
 
-Context: Shared · Phase: 1 · Status: planned
+Context: Shared · Phase: 1 · Status: partly built (0.3)
 
 ## Filament concept
 The framework restricts which server methods a client may call, sanitises HTML, URLs, CSS colors and file names, and leaves custom authorization to the app. Sources: `core/security-and-html-sanitization.md`, `core/helpers-and-macros.md`.
@@ -63,3 +63,12 @@ if (!$this->authorizer->can(InvoiceAbility::Delete, $invoice)) {
 - Upload endpoints sit behind the firewall, with CSRF protection and a voter check (Form).
 - Multi-factor authentication and tenancy isolation belong to Auth.
 - `extraAttributes()`, class names and configured styles are developer-trusted.
+
+## Built in 0.3
+- `Ability` (one method, `attribute()`, the string a voter receives), `RecordAbility` (all 14 cases, attributes `beacon.record.<case>`), and `AbilityReference`, which writes an ability as `Class::Case` and reads it back. Reading never builds an object: the class must be an enum implementing `Ability` and the case must exist, else `null`.
+- `Authorizer` and `SecurityAuthorizer`. Security is optional at runtime: the adapter takes the authorization checker and token storage as optional references and refuses when either is missing, when there is no token, or when no voter grants. `symfony/security-core` is required; the security bundle is not.
+- `HtmlSanitizer` and `SymfonyHtmlSanitizer` (`symfony/html-sanitizer`, now required): safe elements, relative links and media, `http`, `https` and `mailto` links, `http` and `https` media, 500 000 characters at most; no `style`, no `class`.
+- `UrlGenerator` and `SymfonyUrlGenerator`: a named route to an absolute path; a routing failure becomes `InvalidArgumentException`.
+- `SecurityExtension`: `bk_sanitize_html` (marks its output safe) and `bk_safe_url` (the URL, or `#` when `UrlPolicy` refuses it).
+- Modal: `Modal::make()->authorize(Ability, ?string $subject)` and `ModalDefinition::$ability` and `$subject`. The Live `Modal` keeps both in non-writable props, checks the `Authorizer` on every render and on `show()` (so on `beacon:modal:open` too), hides the button and the content when refused, and throws `AccessDeniedHttpException` (403) from `show()`. A forged or unknown ability string refuses. The subject is a string or null, because LiveProp does not support union types.
+- Not built: `UrlPolicy` stays in `Shared\UI\Render` (internal) instead of Domain, `CssColor`, markdown sanitising, CSP nonces, per-key denial messages, and authorization of other client entry points: `Tabs` and `Toasts` only change display state, and no other `LiveAction` exists yet. The LiveComponent CSRF check is still unverified; a test only confirms that actions need the AJAX header outside test mode.

@@ -34,7 +34,7 @@ All ports are proposals listed in [ports](../../architecture/ports.md).
 | [Labels, translations and enums](labels-and-translations.md) | `Label`, catalogues, self-describing enums | 1 | planned |
 | [Colors](colors.md) | Named colors, palettes, contrast | 1 | planned |
 | [Icons](icons.md) | `Icon`, aliases, sizes | 1 | planned |
-| [Security](security.md) | Authorization, sanitising, client entry points | 1 | planned |
+| [Security](security.md) | Authorization, sanitising, client entry points | 1 | partly built |
 | [Design system](design-system.md) | Twig components | 1 | planned |
 | [Browser behaviour and accessibility](browser-behaviour.md) | Stimulus controllers, events, accessibility | 1 | planned |
 | [Assets and styling](assets-and-styling.md) | AssetMapper, TypeScript, CSS, fonts, dark mode | 0 | spike |
