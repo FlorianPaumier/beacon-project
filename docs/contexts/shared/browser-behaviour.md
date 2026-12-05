@@ -1,6 +1,6 @@
 # Browser behaviour and accessibility
 
-Context: Shared · Phase: 1 · Status: planned
+Context: Shared · Phase: 1 · Status: partly built (0.3)
 
 ## Filament concept
 A layer of client components handles dropdowns, modals, tooltips, sorting and state sync, loading heavy widgets on demand, with WCAG 2.2 AA as the target. Sources: `frontend/alpine-and-livewire.md`, `frontend/js-catalog.md`, `frontend/accessibility.md`.
@@ -11,7 +11,7 @@ Alpine ships with Livewire. Filament registers `Alpine.data` components, stores 
 ## Beacon design
 | Layer | Class | Role |
 |---|---|---|
-| UI | `assets/src/shared/*_controller.ts` | Stimulus controllers for design-system behaviour |
+| UI | `assets/src/controllers/*_controller.ts` | Stimulus controllers for design-system behaviour |
 | UI | `StimulusId` | PHP constants for controller identifiers, shared with templates |
 
 Logic stays on the server. A controller handles only what needs the browser.
@@ -30,7 +30,7 @@ Logic stays on the server. A controller handles only what needs the browser.
 | `theme` | Light, dark or system | 4 |
 | `one-time-code`, `shortcut` | Digit inputs, key bindings | deferred |
 
-Controllers for fields, tables, notifications, widgets, tabs, wizard, sidebar, global search and unsaved-changes warnings belong to their contexts.
+Built: `modal`, `section` and `disabled-guard` (shared), plus `tabs` and `schema` (Schema layouts); the compiled output is committed in `assets/dist/controllers/`. Controllers for fields, tables, notifications, widgets, wizard, sidebar, global search and unsaved-changes warnings belong to their contexts.
 
 ### State and events
 - Field state will bind with `data-model`, including debounce and blur modifiers. Browser controllers write to a native input and dispatch `input` or `change`.

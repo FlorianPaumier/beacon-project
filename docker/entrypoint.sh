@@ -6,7 +6,7 @@ for file in composer.json phpunit.xml.dist phpstan.neon.dist .php-cs-fixer.dist.
     cp "/src/$file" "/app/$file"
 done
 # Copied, not linked: PHP CS Fixer skipped files behind symlinked folders.
-for directory in src tests assets templates tools translations; do
+for directory in src tests assets templates tools translations config; do
     rm -rf "/app/$directory"
     cp -R "/src/$directory" "/app/$directory"
     find "/app/$directory" -name '._*' -delete

@@ -1,6 +1,6 @@
 # Design system
 
-Context: Shared · Phase: 1 · Status: planned
+Context: Shared · Phase: 1 · Status: built (0.3)
 
 ## Filament concept
 A library of view components (buttons, badges, sections, modals, dropdowns, inputs and so on) that all packages use and apps can use directly. Sources: `core/blade-components.md`, `core/blade-components/buttons-and-links.md`, `core/blade-components/layout-and-feedback.md`, `core/blade-components/overlays-and-inputs.md`, `core/blade-components/usage-examples.md`, `core/helpers-and-macros.md`.
@@ -28,7 +28,7 @@ Components will be used as `<twig:Beacon:Name>`. How a bundle registers that pre
 | `Icon` | `name` or `alias`, `size` | 1 |
 | `Modal` | `id`, `heading`, `description`, `width`, `slideOver`, `alert`, `closeButton`, `closeByClickingAway`, `closeByEscaping`; `trigger`, `content`, `footer` | 1 |
 | `Section` (also the card) | `heading`, `description`, `icon`, `collapsible`, `collapsed`, `aside`, `compact`, `contained`; `afterHeader`, `footer` | 1 |
-| `Tabs`, `TabsItem` | `label`, `vertical`, `active`, `href`, `badge` | 1 |
+| `Tabs`, `TabsItem` | `label`, `vertical`, `active`, `href`, `badge`; `Tabs` is the live component (`tabs` with a template each), `TabsItem` a link or button styled as a tab (`label` or content, `href`, `active`, `badge`); `vertical` is not built | 1 |
 | `InputWrapper`, `Input`, `Select`, `Checkbox`, `Radio` | `prefix`, `suffix`, affix icons, `valid`, `disabled` | 2 (with Form) |
 | `Toggle` | `checked`, on and off color and icon | 2 |
 | `Dropdown`, `DropdownHeader`, `DropdownList`, `DropdownItem` | `placement`, `width`, `maxHeight`, `menu` | 2 |
@@ -42,7 +42,7 @@ A builder compiles to a Domain definition. `{{ bk_render(definition, context) }}
 - `Twig/DefinitionExtension` finds the first `UI/Render/DefinitionRenderer` whose `supports()` accepts the definition. A renderer needs no registration: any class implementing the interface is tagged `beacon_admin.definition_renderer` by autoconfiguration, so Schema, Action and other contexts add theirs without touching Shared.
 - `ButtonRenderer`, `BadgeRenderer` and `ModalRenderer` evaluate every closure through `ValueEvaluator` with `DefinitionValues::scope()`, which also checks the result. A wrong type throws `InvalidDefinitionValue` naming the component (`Button "save": "label" must be a Label, a string or null, got int.`). A closure may return a `Label` (translated) or a string (literal).
 - Output stays escaped: labels are plain text in a Twig template, and the function result is marked safe only because it is the output of those templates.
-- Modal renders the closed modal with its opening button (`label()`), its heading and its template. The LiveComponent keeps no writable prop. Not supported by the 0.2 component yet: description, width, alert, closing options, trigger and footer blocks, opening from the builder.
+- Built in 0.3 and earlier: `Button`, `ButtonGroup`, `IconButton`, `Link`, `Badge`, `Icon`, `Modal`, `Section`, `Tabs`, `TabsItem`, and the phase 2 to 4 components for layout, forms, data and feedback that 0.2 shipped (`Input`, `Textarea`, `Checkbox`, `Toggle`, `Callout`, `EmptyState`, `Pagination`, `Avatar`, `Popover`, `Menu` and others).- Modal renders the closed modal with its opening button (`label()`), its heading and its template. The LiveComponent keeps no writable prop. Not supported by the 0.2 component yet: description, width, alert, closing options, trigger and footer blocks, opening from the builder.
 
 ### Shared rules
 - Icon-only controls require an accessible label.

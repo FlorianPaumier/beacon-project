@@ -4,31 +4,13 @@ declare(strict_types=1);
 
 namespace Devgeek\BeaconAdmin;
 
-use Devgeek\BeaconAdmin\Panel\UI\Twig\ImageExtension;
-use Devgeek\BeaconAdmin\Panel\UI\Twig\ThemeExtension;
-use Devgeek\BeaconAdmin\Shared\Application\Port\Authorizer;
-use Devgeek\BeaconAdmin\Shared\Application\Port\HtmlSanitizer;
-use Devgeek\BeaconAdmin\Shared\Application\Port\ServiceArgumentResolver;
-use Devgeek\BeaconAdmin\Shared\Application\Port\UrlGenerator;
-use Devgeek\BeaconAdmin\Shared\Application\Port\ValueEvaluator;
 use Devgeek\BeaconAdmin\Shared\Domain\ColorRegistry;
 use Devgeek\BeaconAdmin\Shared\Domain\IconRegistry;
 use Devgeek\BeaconAdmin\Shared\Domain\SharedIconAlias;
-use Devgeek\BeaconAdmin\Shared\Infrastructure\ArgumentResolverChain;
-use Devgeek\BeaconAdmin\Shared\Infrastructure\LocatorServiceArgumentResolver;
-use Devgeek\BeaconAdmin\Shared\Infrastructure\SecurityAuthorizer;
-use Devgeek\BeaconAdmin\Shared\Infrastructure\SymfonyHtmlSanitizer;
-use Devgeek\BeaconAdmin\Shared\Infrastructure\SymfonyUrlGenerator;
-use Devgeek\BeaconAdmin\Shared\UI\Live\Toasts;
-use Devgeek\BeaconAdmin\Shared\UI\Render\DefinitionRenderer;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Resource\FileExistenceResource;
-use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
-use Symfony\Component\DependencyInjection\Loader\Configurator\ReferenceConfigurator;
-use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
 // @mago-expect lint:cyclomatic-complexity
@@ -169,16 +151,6 @@ class BeaconAdminBundle extends AbstractBundle
             throw new \InvalidArgumentException(\sprintf('Unknown default theme "%s": add it under "beacon_admin.theme.stylesheets".', $default));
         }
 
-        $configurator->services()
-            ->set(ThemeExtension::class)
-            ->args([$default, $stylesheets])
-            ->tag('twig.extension');
-
-        $configurator->services()
-            ->set(ImageExtension::class)
-            ->args([$this->images($config['images'], $container)])
-            ->tag('twig.extension');
-
         $icons = $config['icons'] ?? [];
         $colors = $config['colors'] ?? [];
 
@@ -186,54 +158,31 @@ class BeaconAdminBundle extends AbstractBundle
         new IconRegistry(SharedIconAlias::cases(), $icons);
         ColorRegistry::create($colors);
 
-        $configurator->services()
-            ->set(IconRegistry::class)
-            ->args([SharedIconAlias::cases(), $icons])
-            ->set(ColorRegistry::class)
-            ->factory([ColorRegistry::class, 'create'])
-            ->args([$colors]);
+        $closureServices = $config['closure_services'] ?? [];
 
-        $references = [];
-
-        foreach ($config['closure_services'] ?? [] as $id) {
+        foreach ($closureServices as $id) {
             if (!class_exists($id) && !interface_exists($id)) {
                 throw new \InvalidArgumentException(\sprintf('Invalid "beacon_admin.closure_services" entry "%s": it must be an existing class or interface name.', $id));
             }
-
-            $references[$id] = new Reference($id);
         }
 
-        $configurator->services()
-            ->set(LocatorServiceArgumentResolver::class)
-            ->args([ServiceLocatorTagPass::register($container, $references)])
-            ->alias(ServiceArgumentResolver::class, LocatorServiceArgumentResolver::class)
-            ->set(ArgumentResolverChain::class)
-            ->args([new ReferenceConfigurator(ServiceArgumentResolver::class)])
-            ->alias(ValueEvaluator::class, ArgumentResolverChain::class);
+        $settings = [
+            'theme_default' => $default,
+            'theme_stylesheets' => $stylesheets,
+            'images' => $this->images($config['images'], $container),
+            'icons' => $icons,
+            'colors' => $colors,
+            'closure_services' => $closureServices,
+            'toasts_max' => $config['toasts']['max'],
+        ];
 
-        // Security is optional at runtime: without a checker or a token, the Authorizer refuses everything.
-        $configurator->services()
-            ->set(SecurityAuthorizer::class)
-            ->args([
-                new Reference('security.authorization_checker', ContainerInterface::NULL_ON_INVALID_REFERENCE),
-                new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE),
-            ])
-            ->alias(Authorizer::class, SecurityAuthorizer::class)
-            ->set(SymfonyHtmlSanitizer::class)
-            ->alias(HtmlSanitizer::class, SymfonyHtmlSanitizer::class)
-            ->set(SymfonyUrlGenerator::class)
-            ->args([new Reference('router')])
-            ->alias(UrlGenerator::class, SymfonyUrlGenerator::class);
-
-        // Renderers of any context join bk_render() by implementing the interface.
-        $container->registerForAutoconfiguration(DefinitionRenderer::class)->addTag('beacon_admin.definition_renderer');
-
-        $components = $configurator->services()->defaults()->autowire()->autoconfigure();
-        $components->load(__NAMESPACE__.'\\Shared\\UI\\', __DIR__.'/Shared/UI/**/*{.php}')
-            ->exclude([__DIR__.'/Shared/UI/**/{._*,Has*}', __DIR__.'/Shared/UI/Builder']);
-        $components->load(__NAMESPACE__.'\\Schema\\UI\\Render\\', __DIR__.'/Schema/UI/Render/*.php');
-        $components->load(__NAMESPACE__.'\\Schema\\UI\\Twig\\', __DIR__.'/Schema/UI/Twig/*.php');
-        $configurator->services()->get(Toasts::class)->arg('$max', $config['toasts']['max']);
+        // One file per context in config/services/, each returning a closure that registers that context's services.
+        foreach (['shared', 'panel', 'schema'] as $context) {
+            // @mago-expect analysis:mixed-assignment
+            $wire = require \dirname(__DIR__).'/config/services/'.$context.'.php';
+            \assert($wire instanceof \Closure, description: 'A services file returns a closure');
+            $wire($configurator, $container, $settings);
+        }
     }
 
     /**

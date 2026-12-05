@@ -11,6 +11,16 @@ All notable changes to Beacon Admin are documented in this file.
 - Closure parameters that match several typed objects, or are `mixed`/untyped with no source, throw `UnresolvableParameter` instead of resolving to `null`; `beacon_admin.closure_services` entries must be existing classes or interfaces
 
 ### Added
+- Icons: `Icon`, `IconSize`, `IconPosition`, `IconRegistry` and `SharedIconAlias`, `beacon_admin.icons` overrides, the `Icon`, `IconButton` and `ButtonGroup` components, `CanSetIcon`, and bundled Heroicons (MIT) registered with `symfony/ux-icons` when present
+- Colors: `Color`, `Palette`, `PaletteSeed`, `PaletteGenerator`, `Contrast`, `CssColor` and `ColorRegistry`; `beacon_admin.colors` generates palettes from one value or eleven shades; the `ColorExtension` Twig functions
+- Self-describing enums: `HasLabel`, `HasColor`, `HasIcon`, `HasDescription`, `EnumPresentation` and `Humanizer`
+- English and French translation catalogues (`beacon_admin` domain, ICU plurals) and the `bk_label` filter
+- `disabled-guard` Stimulus controller, which blocks activation of `aria-disabled` elements
+- Presentation enums `Alignment`, `VerticalAlignment`, `FontFamily`, `FontWeight`, `Width` and `SlideOverPosition`
+- Builder traits `CanSetTooltip`, `CanSetBadge`, `CanSetPlaceholder`, `CanSetAlignment`, `CanSetTypography`, `CanSetWidth`, `CanBeCopied` and `CanSetExtraAttributes`; `extraAttributes()` names pass an allowlist (no `on*`, `style` or URL attributes) and values are escaped by `ExtraAttributes`
+- `TabsItem` Twig component: a link or button styled as a tab, with an `active` state and a `badge`; its `href` goes through the URL allowlist
+- `config/services/<context>.php`: service definitions moved out of `BeaconAdminBundle::loadExtension()`, one file per context
+- Flex recipe files in `recipe/` (unpublished): registers the bundle and copies a default `beacon_admin.yaml`
 - Public test helpers in `Testing\UI`: `RendersDefinitions` (`renderDefinition()`, `assertRenderFails()`) and `AssertsSchemas` (component existence, visible/hidden, heading and text shown, unique keys) for a `KernelTestCase`; `TestingUI` Deptrac layer allowed PHPUnit
 - `Authorizer` port with `Ability`, `RecordAbility` and a `SecurityAuthorizer` adapter over Symfony security; it refuses without a token, a checker or a granting voter
 - `HtmlSanitizer` port (`symfony/html-sanitizer`), `UrlGenerator` port (Symfony router), and the `bk_sanitize_html` and `bk_safe_url` Twig filters
