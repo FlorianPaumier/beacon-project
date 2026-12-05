@@ -3,6 +3,16 @@ import { Controller } from '@hotwired/stimulus';
 let previousOverflow = '';
 /* Turns the server-rendered <dialog open> into a real modal dialog: focus stays inside while it is open and
  * returns to what had it, and the page behind does not scroll. */ export default class extends Controller {
+    static values = {
+        closeByEscaping: {
+            type: Boolean,
+            default: true
+        },
+        closeByClickingAway: {
+            type: Boolean,
+            default: true
+        }
+    };
     opener = null;
     connect() {
         this.opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -30,9 +40,22 @@ let previousOverflow = '';
     }
     /* Escape: let the server close it, so its state stays in step. */ cancel(event) {
         event.preventDefault();
-        if (open[open.length - 1] !== this.element) {
+        if (!this.closeByEscapingValue || open[open.length - 1] !== this.element) {
             return;
         }
+        this.close();
+    }
+    /* A click on the backdrop reaches the dialog itself, so only a click outside its box counts. */ backdrop(event) {
+        if (!this.closeByClickingAwayValue || event.target !== this.element || open[open.length - 1] !== this.element) {
+            return;
+        }
+        const box = this.element.getBoundingClientRect();
+        const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+        if (!inside) {
+            this.close();
+        }
+    }
+    close() {
         this.element.querySelector('[data-bk-close]')?.click();
     }
 }

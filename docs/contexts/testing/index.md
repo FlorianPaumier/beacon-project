@@ -29,8 +29,8 @@ Helpers will need PHPUnit, BrowserKit and DomCrawler in the host's development d
 
 | Page | Concept | Phase | Status |
 |---|---|---|---|
-| [Test harness](test-harness.md) | Setup, authentication, page recipes | 1 (recipes: 4) | partly built |
-| [Schema and form assertions](schema-assertions.md) | State, fields, validation, wizard, repeater | 5 (basics: 1) | partly built |
+| [Test harness](test-harness.md) | Setup, authentication, page recipes | 1 (recipes: 4) | built (0.3) |
+| [Schema and form assertions](schema-assertions.md) | State, fields, validation, wizard, repeater | 5 (basics: 1) | built (0.3) for the basics |
 | [Action assertions](action-assertions.md) | Targeting, running and inspecting actions | 5 | planned |
 | [Table assertions](table-assertions.md) | Records, columns, search, sort, filters, bulk | 5 | planned |
 | [Notification and transfer assertions](notification-and-transfer-assertions.md) | Sent notifications, import rows, export dispatch | 5 | planned |

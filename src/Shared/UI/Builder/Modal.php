@@ -9,6 +9,7 @@ use Devgeek\BeaconAdmin\Shared\Domain\AbilityReference;
 use Devgeek\BeaconAdmin\Shared\Domain\Label;
 use Devgeek\BeaconAdmin\Shared\Domain\ModalDefinition;
 use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetLabel;
+use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetWidth;
 
 /**
  * label() is the text of the button that opens the modal. The content comes from a Twig template.
@@ -17,13 +18,25 @@ use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetLabel;
  *
  * @phpstan-consistent-constructor
  */
+// @mago-expect lint:too-many-properties
 class Modal extends ComponentBuilder
 {
     use CanSetLabel;
+    use CanSetWidth;
 
     private Label|\Closure|null $heading = null;
 
+    private Label|\Closure|null $description = null;
+
     private bool|\Closure $slideOver = false;
+
+    private bool|\Closure $alert = false;
+
+    private bool|\Closure $closeButton = true;
+
+    private bool|\Closure $closeByClickingAway = true;
+
+    private bool|\Closure $closeByEscaping = true;
 
     private ?string $template = null;
 
@@ -52,6 +65,44 @@ class Modal extends ComponentBuilder
     public function heading(Label|string|\Closure|null $heading): static
     {
         $this->heading = \is_string($heading) ? Label::literal($heading) : $heading;
+
+        return $this;
+    }
+
+    /** Text under the heading, linked to the dialog with aria-describedby. A plain string is literal. */
+    public function description(Label|string|\Closure|null $description): static
+    {
+        $this->description = \is_string($description) ? Label::literal($description) : $description;
+
+        return $this;
+    }
+
+    /** An alert dialog (role alertdialog): for a message that needs an answer. */
+    public function alert(bool|\Closure $condition = true): static
+    {
+        $this->alert = $condition;
+
+        return $this;
+    }
+
+    /** Shows the close button. Without it, Escape and a click outside still close the modal unless turned off. */
+    public function closeButton(bool|\Closure $condition = true): static
+    {
+        $this->closeButton = $condition;
+
+        return $this;
+    }
+
+    public function closeByClickingAway(bool|\Closure $condition = true): static
+    {
+        $this->closeByClickingAway = $condition;
+
+        return $this;
+    }
+
+    public function closeByEscaping(bool|\Closure $condition = true): static
+    {
+        $this->closeByEscaping = $condition;
 
         return $this;
     }
@@ -131,6 +182,31 @@ class Modal extends ComponentBuilder
         return $this->slideOver;
     }
 
+    public function getDescription(): Label|\Closure|null
+    {
+        return $this->description;
+    }
+
+    public function isAlert(): bool|\Closure
+    {
+        return $this->alert;
+    }
+
+    public function hasCloseButton(): bool|\Closure
+    {
+        return $this->closeButton;
+    }
+
+    public function isClosedByClickingAway(): bool|\Closure
+    {
+        return $this->closeByClickingAway;
+    }
+
+    public function isClosedByEscaping(): bool|\Closure
+    {
+        return $this->closeByEscaping;
+    }
+
     public function getTemplate(): ?string
     {
         return $this->template;
@@ -148,6 +224,12 @@ class Modal extends ComponentBuilder
             templateContext: $this->templateContext,
             ability: $this->ability,
             subject: $this->subject,
+            description: $this->description,
+            width: $this->getWidth(),
+            alert: $this->alert,
+            closeButton: $this->closeButton,
+            closeByClickingAway: $this->closeByClickingAway,
+            closeByEscaping: $this->closeByEscaping,
         );
     }
 }

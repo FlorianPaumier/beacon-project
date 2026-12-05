@@ -7,11 +7,11 @@ namespace Devgeek\BeaconAdmin\Shared\UI\Render;
 use Devgeek\BeaconAdmin\Shared\Domain\AbilityReference;
 use Devgeek\BeaconAdmin\Shared\Domain\EvaluationContext;
 use Devgeek\BeaconAdmin\Shared\Domain\ModalDefinition;
+use Devgeek\BeaconAdmin\Shared\Domain\Width;
 use Twig\Environment;
 
 /**
- * Renders the closed modal with its opening button. Description, width and
- * close behaviour are not supported by the 0.2 component yet.
+ * Renders the closed modal with its opening button. The content comes from a template.
  *
  * @api
  */
@@ -51,6 +51,12 @@ final readonly class ModalRenderer implements DefinitionRenderer
             'templateContext' => $definition->templateContext,
             'ability' => null === $definition->ability ? null : AbilityReference::encode($definition->ability),
             'subject' => $definition->subject,
+            'description' => $scope->label('description', $definition->description),
+            'width' => null === $definition->width ? null : $scope->enum('width', Width::class, $definition->width)->value,
+            'alert' => $scope->bool('alert', $definition->alert),
+            'closeButton' => $scope->bool('closeButton', $definition->closeButton),
+            'closeByClickingAway' => $scope->bool('closeByClickingAway', $definition->closeByClickingAway),
+            'closeByEscaping' => $scope->bool('closeByEscaping', $definition->closeByEscaping),
         ]);
     }
 }

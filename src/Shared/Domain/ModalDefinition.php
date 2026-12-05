@@ -25,6 +25,12 @@ final readonly class ModalDefinition
         public array $templateContext,
         public ?Ability $ability = null,
         public ?string $subject = null,
+        public Label|\Closure|null $description = null,
+        public Width|\Closure|null $width = null,
+        public bool|\Closure $alert = false,
+        public bool|\Closure $closeButton = true,
+        public bool|\Closure $closeByClickingAway = true,
+        public bool|\Closure $closeByEscaping = true,
     ) {
     }
 }

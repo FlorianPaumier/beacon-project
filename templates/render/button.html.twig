@@ -1,3 +1,9 @@
 {% set text = iconOnly ? '' : label %}{% set accessible = iconOnly ? label : null %}
 {# The content block sees the component's own "label", so the text goes through another name. #}
-<twig:BeaconAdmin:Button :color="color" :size="size" :href="url" :outlined="outlined" :disabled="disabled" :icon="icon" :iconPosition="iconPosition" :iconOnly="iconOnly" :label="accessible">{{ text }}</twig:BeaconAdmin:Button>
+{% set badgeHtml %}{% if badge is not null %}<twig:BeaconAdmin:Badge :color="badgeColor ?? color" :title="badgeTooltip ?? ''">{{ badge }}</twig:BeaconAdmin:Badge>{% endif %}{% endset %}
+{% set describe = tooltip and not disabled %}
+{% set button %}{% if describe %}<twig:BeaconAdmin:Button :color="color" :size="size" :href="url" :outlined="outlined" :disabled="disabled" :icon="icon" :iconPosition="iconPosition" :iconOnly="iconOnly" :label="accessible" aria-describedby="{{ id }}-tooltip">{{ text }}{{ badgeHtml }}</twig:BeaconAdmin:Button>{% else %}<twig:BeaconAdmin:Button :color="color" :size="size" :href="url" :outlined="outlined" :disabled="disabled" :icon="icon" :iconPosition="iconPosition" :iconOnly="iconOnly" :label="accessible">{{ text }}{{ badgeHtml }}</twig:BeaconAdmin:Button>{% endif %}{% endset %}
+{% if tooltip %}
+{# A disabled control cannot take focus, so its wrapper does: the tooltip stays reachable by keyboard. #}
+<span class="bk-component bk-has-tooltip" id="{{ id }}"{% if disabled %} tabindex="0" aria-describedby="{{ id }}-tooltip"{% endif %}>{{ button }}<twig:BeaconAdmin:Tooltip id="{{ id }}-tooltip">{{ tooltip }}</twig:BeaconAdmin:Tooltip></span>
+{% else %}{{ button }}{% endif %}

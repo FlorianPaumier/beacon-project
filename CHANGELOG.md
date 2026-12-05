@@ -14,6 +14,10 @@ All notable changes to Beacon Admin are documented in this file.
 
 ### Added
 - Schema: `Callout`, `EmptyState`, `Tab` and `Icon` draw their icons (names are validated); `Tabs` and `Tab` can be disabled; container breakpoints on `Section`, `Fieldset` and `FusedGroup` columns; mirrored tab arrows in right-to-left pages; `Schema::toDefinition()` refuses duplicate keys
+- `Button` builder: `tooltip()` and `badge()`, `badgeColor()`, `badgeTooltip()` (through `CanSetTooltip` and `CanSetBadge`); the tooltip is linked with `aria-describedby`, and a disabled button with a tooltip stays focusable
+- `Modal` builder: `description()`, `width()`, `alert()` (`alertdialog`), `closeButton()`, `closeByClickingAway()` and `closeByEscaping()`; the dialog is `aria-modal`
+- Right-to-left layout (logical CSS properties only) and a global `prefers-reduced-motion` rule in `base.css`
+- Tests for the unpublished Flex recipe; the Docker entrypoint copies `recipe/`
 - Schema layout: `Html` (always sanitized through the `HtmlSanitizer` port), `EmbeddedSchema`, container breakpoints for `Grid` columns (`['default' => 1, '@md' => 2]`), columns inherited by `Group`, `Tab` and `EmbeddedSchema`, and `alignment()` / `width()` options on placed components
 - Schema `Section`: `icon()` and the `beforeLabel()`, `afterLabel()`, `aboveContent()` and `belowContent()` slots
 - Schema `Tabs`: `persistTab()` and `persistTabInQueryString()` (the parameter name is validated; only tabs the server rendered can be selected)

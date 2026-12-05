@@ -7,10 +7,12 @@ namespace Devgeek\BeaconAdmin\Shared\UI\Builder;
 use Devgeek\BeaconAdmin\Shared\Domain\ButtonDefinition;
 use Devgeek\BeaconAdmin\Shared\Domain\Color;
 use Devgeek\BeaconAdmin\Shared\Domain\Size;
+use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetBadge;
 use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetColor;
 use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetIcon;
 use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetLabel;
 use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetSize;
+use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetTooltip;
 
 /**
  * hiddenLabel() makes an icon-only button, and only has an effect together with an icon. The label stays as its accessible name.
@@ -21,10 +23,12 @@ use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetSize;
  */
 class Button extends ComponentBuilder
 {
+    use CanSetBadge;
     use CanSetColor;
     use CanSetIcon;
     use CanSetLabel;
     use CanSetSize;
+    use CanSetTooltip;
 
     private string|\Closure|null $url = null;
 
@@ -88,6 +92,7 @@ class Button extends ComponentBuilder
         return $this->disabled;
     }
 
+    // @mago-expect lint:halstead
     public function toDefinition(): ButtonDefinition
     {
         return new ButtonDefinition(
@@ -102,6 +107,10 @@ class Button extends ComponentBuilder
             icon: $this->getIcon(),
             iconPosition: $this->getIconPosition(),
             hiddenLabel: $this->isHiddenLabel(),
+            tooltip: $this->getTooltip(),
+            badge: $this->getBadge(),
+            badgeColor: $this->getBadgeColor(),
+            badgeTooltip: $this->getBadgeTooltip(),
         );
     }
 }

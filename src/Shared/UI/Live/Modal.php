@@ -6,6 +6,7 @@ namespace Devgeek\BeaconAdmin\Shared\UI\Live;
 
 use Devgeek\BeaconAdmin\Shared\Application\Port\Authorizer;
 use Devgeek\BeaconAdmin\Shared\Domain\AbilityReference;
+use Devgeek\BeaconAdmin\Shared\Domain\Width;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
@@ -29,6 +30,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * @api
  */
 #[AsLiveComponent('BeaconAdmin:Modal', template: '@BeaconAdmin/components/Modal.html.twig')]
+// @mago-expect lint:too-many-properties
 class Modal
 {
     use DefaultActionTrait;
@@ -57,6 +59,26 @@ class Modal
     #[LiveProp]
     public bool $slideover = false;
 
+    /** Text under the heading. */
+    #[LiveProp]
+    public ?string $description = null;
+
+    /** A Width value; null keeps the default size. */
+    #[LiveProp]
+    public ?string $width = null;
+
+    #[LiveProp]
+    public bool $alert = false;
+
+    #[LiveProp]
+    public bool $closeButton = true;
+
+    #[LiveProp]
+    public bool $closeByClickingAway = true;
+
+    #[LiveProp]
+    public bool $closeByEscaping = true;
+
     /** An ability as "Class::Case" (see AbilityReference). Anything that is not a case of an Ability enum refuses. */
     #[LiveProp]
     public ?string $ability = null;
@@ -68,6 +90,18 @@ class Modal
     public function __construct(
         private readonly Authorizer $authorizer,
     ) {
+    }
+
+    /** The width as a known Width value, else null: the value reaches a CSS selector. */
+    public function getWidthName(): ?string
+    {
+        return null === $this->width ? null : Width::tryFrom($this->width)?->value;
+    }
+
+    /** An identifier safe in an id attribute, from the modal name. */
+    public function getDomId(): string
+    {
+        return 'bk-modal-'.trim((string) preg_replace(pattern: '/[^A-Za-z0-9_-]+/', replacement: '-', subject: $this->name), characters: '-');
     }
 
     /** True without an ability; false when the ability is unknown, forged or refused. */

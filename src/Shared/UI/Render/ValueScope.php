@@ -57,6 +57,30 @@ final readonly class ValueScope
     }
 
     /**
+     * A badge value: a Label, a string taken as literal text, or a number shown as is. Null or blank means no badge.
+     *
+     * @throws InvalidDefinitionValue
+     * @throws UnresolvableParameter
+     * @throws \ReflectionException
+     * @throws \Throwable
+     */
+    public function badge(string $property, Label|int|\Closure|null $value): ?string
+    {
+        // @mago-expect analysis:mixed-assignment
+        $evaluated = $this->evaluator->evaluate($value, $this->context);
+
+        if (\is_int($evaluated)) {
+            return (string) $evaluated;
+        }
+
+        $text = $evaluated instanceof Label || null === $evaluated || \is_string($evaluated)
+            ? $this->label($property, static fn (): Label|string|null => $evaluated)
+            : throw InvalidDefinitionValue::returned($this->subject, $property, 'a Label, a string, a number or null', $evaluated);
+
+        return '' === $text ? null : $text;
+    }
+
+    /**
      * @throws InvalidDefinitionValue
      * @throws UnresolvableParameter
      * @throws \ReflectionException

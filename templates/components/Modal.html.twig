@@ -1,13 +1,18 @@
 <div {{ attributes }}>
     {% if label and this.permitted %}<button class="bk-btn" type="button" {{ live_action('show') }}>{{ label }}</button>{% endif %}
     {% if open and this.permitted %}
-        <dialog open class="{{ slideover ? 'bk-slideover' : 'bk-modal' }}" aria-label="{{ title }}"
-            {{ stimulus_controller('@devgeek/beacon-admin/modal') }}
-            {{ stimulus_action('@devgeek/beacon-admin/modal', 'cancel', 'cancel') }}>
+        <dialog open class="{{ slideover ? 'bk-slideover' : 'bk-modal' }}" role="{{ alert ? 'alertdialog' : 'dialog' }}" aria-modal="true" aria-label="{{ title }}"
+            {% if description %}aria-describedby="{{ this.domId }}-description"{% endif %}
+            {% if this.widthName %}data-bk-width="{{ this.widthName }}"{% endif %}
+            {{ stimulus_controller('@devgeek/beacon-admin/modal', {closeByEscaping: closeByEscaping, closeByClickingAway: closeByClickingAway}) }}
+            {{ stimulus_action('@devgeek/beacon-admin/modal', 'cancel', 'cancel') }}
+            {{ stimulus_action('@devgeek/beacon-admin/modal', 'backdrop', 'click') }}>
             <div class="bk-row" style="justify-content:space-between">
                 <h2>{{ title }}</h2>
-                <button class="bk-btn bk-neutral bk-size-sm" type="button" aria-label="Close" data-bk-close {{ live_action('close') }}>×</button>
+                {% if closeButton %}<button class="bk-btn bk-neutral bk-size-sm" type="button" aria-label="Close" data-bk-close {{ live_action('close') }}>×</button>
+                {% else %}<button type="button" hidden data-bk-close {{ live_action('close') }}></button>{% endif %}
             </div>
+            {% if description %}<p id="{{ this.domId }}-description" class="bk-muted">{{ description }}</p>{% endif %}
             {% if template %}{% include template with context only %}{% endif %}
         </dialog>
     {% endif %}

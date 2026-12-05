@@ -1,6 +1,6 @@
 # Security
 
-Context: Shared · Phase: 1 · Status: partly built (0.3)
+Context: Shared · Phase: 1 · Status: built (0.3)
 
 ## Filament concept
 The framework restricts which server methods a client may call, sanitises HTML, URLs, CSS colors and file names, and leaves custom authorization to the app. Sources: `core/security-and-html-sanitization.md`, `core/helpers-and-macros.md`.
@@ -31,7 +31,7 @@ A Livewire hook returns 403 for unexposed methods, with `#[Exposed]` and `#[Unex
 - Only methods marked `#[LiveAction]` are callable from the browser. Each is a public endpoint: validate arguments and authorize.
 - Only `#[LiveProp]` values survive. A prop is writable by the client only when declared writable. Never store a trusted decision in a writable prop.
 - Records are kept as identifiers, not as hydrated entities, so a reload applies scoping.
-- CSRF protection of live requests depends on the installed LiveComponent version and is unverified. The spike must confirm it.
+- CSRF protection of live requests has no token: outside test mode the request must carry `X-Requested-With: XMLHttpRequest` and the live `Accept` type, so a forged cross-site form post is refused. Verified in 0.3 by a test that runs the real kernel outside test mode (`LiveComponentTest::testActionNeedsTheAjaxHeader`). It relies on same-origin rules, so CORS must never allow foreign origins; endpoints that are not live need their own protection.
 
 ### Sanitising
 - HTML: safe elements, relative links and media, a maximum input length of 500 000 characters. `class` and the `data-*` attributes needed by an editor are added when that editor exists. `style` is **not** allowed.
@@ -72,4 +72,12 @@ if (!$this->authorizer->can(InvoiceAbility::Delete, $invoice)) {
 - `SecurityExtension`: `bk_sanitize_html` (marks its output safe) and `bk_safe_url` (the URL, or `#` when `UrlPolicy` refuses it).
 - Modal: `Modal::make()->authorize(Ability, ?string $subject)` and `ModalDefinition::$ability` and `$subject`. The Live `Modal` keeps both in non-writable props, checks the `Authorizer` on every render and on `show()` (so on `beacon:modal:open` too), hides the button and the content when refused, and throws `AccessDeniedHttpException` (403) from `show()`. A forged or unknown ability string refuses. The subject is a string or null, because LiveProp does not support union types.
 - `CssColor` (Domain) accepts one hex, keyword or color function and is used for configured palettes; `UrlPolicy` lives in `Shared\UI\Render`, not Domain.
-- Not built: markdown sanitising, CSP nonces, per-key denial messages, and authorization of other client entry points: `Tabs` and `Toasts` only change display state, and no other `LiveAction` exists yet. The LiveComponent CSRF check is still unverified; a test only confirms that actions need the AJAX header outside test mode.
+- CSRF of live requests is verified (see above): a request without the AJAX header is refused, a genuine one succeeds.
+
+### Not built
+| Item | Phase | Reason |
+|---|---|---|
+| Markdown sanitising (`league/commonmark`, nesting limit, sanitised output) | 3 | First consumer is the Infolist text entry and Table text columns; Form's Markdown editor is deferred. `HtmlSanitizer` already covers the output step |
+| CSP nonces for inline palette styles and the theme script | 4 | Panel's shell emits the first inline script (theme before first paint) and the registered assets; Shared renders no inline script or palette style itself |
+| Authorization of other client entry points | 2 | `Tabs` and `Toasts` only change display state and no other `LiveAction` exists; the first one arrives with Action (modal actions) |
+| Per-key denial messages (`DenyResponse`, bulk counts) | deferred | `can()` returns a boolean; no owner asks for more yet |
