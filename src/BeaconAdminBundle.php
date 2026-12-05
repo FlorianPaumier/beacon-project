@@ -8,6 +8,7 @@ use Devgeek\BeaconAdmin\Panel\UI\Twig\ImageExtension;
 use Devgeek\BeaconAdmin\Panel\UI\Twig\ThemeExtension;
 use Devgeek\BeaconAdmin\Shared\UI\Live\Toasts;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\Config\Resource\FileExistenceResource;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
@@ -51,7 +52,7 @@ class BeaconAdminBundle extends AbstractBundle
             ->children();
 
         foreach (array_keys(self::IMAGES) as $key) {
-            $images->scalarNode($key)->cannotBeEmpty()->end();
+            $images->stringNode($key)->cannotBeEmpty()->end();
         }
 
         $root->arrayNode('toasts')
@@ -150,8 +151,11 @@ class BeaconAdminBundle extends AbstractBundle
         $images = [];
 
         foreach (self::IMAGES as $key => $file) {
-            // fileExists() makes the debug container rebuild when the file appears or disappears.
-            $images[$key] = $configured[$key] ?? ($container->fileExists($project.'/assets/beacon/images/'.$file)
+            $mirrored = $project.'/assets/beacon/images/'.$file;
+            // Only presence is watched: the debug container rebuilds when the file appears or disappears.
+            // ContainerBuilder::fileExists() without content tracking would miss a removal.
+            $container->addResource(new FileExistenceResource($mirrored));
+            $images[$key] = $configured[$key] ?? (is_file($mirrored)
                 ? 'beacon/images/'.$file
                 : '@devgeek/beacon-admin/images/'.$file);
         }

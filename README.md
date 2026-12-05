@@ -148,6 +148,8 @@ beacon_admin:
         logo: images/my-logo.png
 ```
 
+Paths are not checked: a path the AssetMapper does not know (it must be under a mapped folder such as `assets/`) is sent to the browser unchanged and ends in a 404.
+
 ## Where this is going
 
 | Topic | Direction |

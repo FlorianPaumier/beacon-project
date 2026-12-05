@@ -118,6 +118,14 @@ final class ImageConfigurationTest extends TestCase
         static::assertStringContainsString('beacon-admin/images/logo-', $urls['logo'] ?? '');
     }
 
+    /** @throws \Throwable */
+    public function testNonStringImagePathIsRefused(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->urls(['images' => ['logo' => true]]);
+    }
+
     /**
      * @param array<string, mixed> $config
      * @param list<string>         $mirrored files created under the application's assets/beacon/images/
