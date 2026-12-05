@@ -6,15 +6,24 @@ deptrac:
     - { name: Domain, collectors: [{ type: directory, value: 'src/[^/]+/Domain/.*' }] }
     - { name: Application, collectors: [{ type: directory, value: 'src/[^/]+/Application/.*' }] }
     - { name: Infrastructure, collectors: [{ type: directory, value: 'src/[^/]+/Infrastructure/.*' }] }
-    - { name: UI, collectors: [{ type: directory, value: 'src/[^/]+/UI/.*' }] }
+    - name: UI
+      collectors:
+        - type: bool
+          must: [{ type: directory, value: 'src/[^/]+/UI/.*' }]
+          must_not: [{ type: directory, value: 'src/Testing/.*' }]
+    # Test helpers for host applications: the only code that may use PHPUnit.
+    - { name: TestingUI, collectors: [{ type: directory, value: 'src/Testing/UI/.*' }] }
     - { name: Wiring, collectors: [{ type: classNameRegex, value: '#^Devgeek\\BeaconAdmin\\(BeaconAdminBundle|DependencyInjection)#' }] }
     - { name: Symfony, collectors: [{ type: classNameRegex, value: '#^Symfony\\#' }] }
     - { name: Doctrine, collectors: [{ type: classNameRegex, value: '#^Doctrine\\#' }] }
     - { name: Twig, collectors: [{ type: classNameRegex, value: '#^Twig\\#' }] }
     - { name: Vendor, collectors: [{ type: classNameRegex, value: '#^(League|OpenSpout|Psr)\\#' }] }
+    - { name: PHPUnit, collectors: [{ type: classNameRegex, value: '#^PHPUnit\\#' }] }
   ruleset:
     Domain: ~
     Application: [Domain]
     Infrastructure: [Application, Domain, Symfony, Doctrine, Twig, Vendor]
     UI: [Application, Domain, Symfony, Twig]
+    # Reads definitions (Domain) and the finders of other contexts (Application); never Infrastructure.
+    TestingUI: [Application, Domain, Symfony, Twig, PHPUnit]
     Wiring: [Domain, Application, Infrastructure, UI, Symfony, Doctrine, Twig, Vendor]

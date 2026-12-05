@@ -1,6 +1,6 @@
 # Schema and form assertions
 
-Context: Testing · Phase: 5 · Status: planned
+Context: Testing · Phase: 5 (basics: 1) · Status: partly built
 
 ## Filament concept
 Fill a form, then assert state, errors, which components exist and how they behave, including wizards and repeaters. Sources: `core/testing-schemas.md`.
@@ -58,3 +58,4 @@ $this->beaconPage(CreatePost::class)
 - The older per-field and per-entry action helpers are dropped in favour of the single action API.
 - Key-based assertions require stable keys; position-derived keys make tests fragile.
 - Nested repeaters are deferred, and so are their helpers.
+- Built in 0.3: the phase-1 basics, as the traits `Testing\UI\AssertsSchemas` and `Testing\UI\RendersDefinitions` for a `KernelTestCase`. They take a `SchemaDefinition` and, for visibility and text, an optional `EvaluationContext`: `assertComponentExists($schema, $key, ?$check)`, `assertComponentDoesNotExist`, `assertKeysAreUnique`, `assertComponentVisible`, `assertComponentHidden` (a missing key fails both), `assertHeadingShown`, `assertHeadingNotShown`, `assertTextShown`, `assertTextNotShown`, and `renderDefinition()`/`assertRenderFails()`. Visibility and text come from the real render, so closures and hidden ancestors behave as in a page. No `PageTester`, state, errors, fields or wizard helpers yet.

@@ -1,6 +1,6 @@
 # Test harness
 
-Context: Testing · Phase: 1 · Status: planned
+Context: Testing · Phase: 1 · Status: partly built
 
 ## Filament concept
 UI tests drive server components directly, authenticated, with recipes for list, create, edit, view and relation pages. Sources: `core/testing.md`, `core/testing-overview.md`, `core/testing-resources.md`.
@@ -73,3 +73,4 @@ final class CreateInvoiceTest extends WebTestCase
 - No equivalent of asserting that a nested component class was rendered is planned beyond `data-bk-key`.
 - Every page must be tested as a forbidden user too. A helper `assertForbidden()` will cover both page load and live actions, if the test helper exposes the status code.
 - Accessibility checks in browser tests need a tool that is not chosen.
+- Built in 0.3: only the kernel-level part. `Testing\UI\RendersDefinitions` renders any definition with `bk_render()` in the host's kernel (`BeaconAdminBundle` and `TwigBundle` registered). `BeaconTestCase`, `InteractsWithBeacon`, `PageTester`, authentication, recording fakes and the `data-bk-*` hooks wait for the page work of phase 4. The bundle never loads `src/Testing` as services; PHPUnit and `symfony/framework-bundle` come from the host's development dependencies.
