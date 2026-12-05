@@ -29,16 +29,16 @@ All ports are proposals listed in [ports](../../architecture/ports.md).
 
 | Page | Concept | Phase | Status |
 |---|---|---|---|
-| [Component builders](component-builders.md) | Fluent base, component keys, reusable setters | 1 | planned |
-| [Value evaluation](value-evaluation.md) | Closure values and parameter injection | 1 | planned |
-| [Labels, translations and enums](labels-and-translations.md) | `Label`, catalogues, self-describing enums | 1 | planned |
-| [Colors](colors.md) | Named colors, palettes, contrast | 1 | planned |
-| [Icons](icons.md) | `Icon`, aliases, sizes | 1 | planned |
+| [Component builders](component-builders.md) | Fluent base, component keys, reusable setters | 1 | built |
+| [Value evaluation](value-evaluation.md) | Closure values and parameter injection | 1 | built |
+| [Labels, translations and enums](labels-and-translations.md) | `Label`, catalogues, self-describing enums | 1 | built |
+| [Colors](colors.md) | Named colors, palettes, contrast | 1 | built |
+| [Icons](icons.md) | `Icon`, aliases, sizes | 1 | built |
 | [Security](security.md) | Authorization, sanitising, client entry points | 1 | partly built |
-| [Design system](design-system.md) | Twig components | 1 | planned |
-| [Browser behaviour and accessibility](browser-behaviour.md) | Stimulus controllers, events, accessibility | 1 | planned |
+| [Design system](design-system.md) | Twig components | 1 | built |
+| [Browser behaviour and accessibility](browser-behaviour.md) | Stimulus controllers, events, accessibility | 1 | partly built |
 | [Assets and styling](assets-and-styling.md) | AssetMapper, TypeScript, CSS, fonts, dark mode | 0 | spike |
-| [Installation and tooling](installation-and-tooling.md) | Requirements, configuration, commands, quality tools | 1 | planned |
+| [Installation and tooling](installation-and-tooling.md) | Requirements, configuration, commands, quality tools | 1 | partly built |
 
 ## Handled by other contexts
 

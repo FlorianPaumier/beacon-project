@@ -1,6 +1,6 @@
 # Component builders
 
-Context: Shared · Phase: 1 · Status: partly built
+Context: Shared · Phase: 1 · Status: built (0.3)
 
 ## Filament concept
 Every configurable object shares one fluent base: `make()`, a `setUp()` defaults hook, global defaults, macros and reusable setter traits. A second base class adds view rendering. Sources: `core/component-base-and-evaluation.md`, `core/support-core.md`.
@@ -15,7 +15,8 @@ Beacon will split Filament's one object into three: a mutable builder, an immuta
 |---|---|---|
 | Domain | `ComponentKey` | Stable, serializable identifier used to find a component on the next request |
 | Domain | `Label` | Literal or translatable text, see [labels](labels-and-translations.md) |
-| Domain | `Alignment`, `VerticalAlignment`, `Size`, `TextSize`, `IconSize`, `IconPosition`, `FontFamily`, `FontWeight`, `Width`, `SlideOverPosition` | Presentation enums |
+| Domain | `Alignment`, `VerticalAlignment`, `Size`, `IconSize`, `IconPosition`, `FontFamily`, `FontWeight`, `Width`, `SlideOverPosition` | Presentation enums, cases in [Enums](#enums) |
+| UI | `Builder/ExtraAttributes` | Allowlist check, merge and escaped printing of extra HTML attributes |
 | UI | `Builder/ComponentBuilder` | Abstract base: protected constructor, `setUp()`, `key()`, `when()`, `evaluate`-ready setters |
 | UI | `Builder/Concerns/*` | Setter traits listed below |
 | Domain | `ButtonDefinition`, `BadgeDefinition`, `ModalDefinition` | Immutable results of `toDefinition()`; a value that may be a closure is typed `X\|\Closure` |
@@ -45,6 +46,23 @@ Beacon will split Filament's one object into three: a mutable builder, an immuta
 | `CanSetWidth` | `width()` |
 | `CanBeCopied` | `copyable()`, `copyableState()`, `copyMessage()`, `copyMessageDuration()` |
 | `CanSetExtraAttributes` | `extraAttributes(array, bool $merge = false)` |
+
+### Enums
+All are string-backed; a setter accepts the enum, its value, or a closure.
+
+| Enum | Cases (value) |
+|---|---|
+| `Size` | `Small` (`sm`), `Medium` (`md`) |
+| `IconSize` | `ExtraSmall` (`xs`), `Small`, `Medium`, `Large`, `ExtraLarge` (`xl`), `DoubleExtraLarge` (`2xl`) |
+| `IconPosition` | `Before`, `After` |
+| `Alignment` | `Start`, `Center`, `End`, `Justify`, `Between` |
+| `VerticalAlignment` | `Start`, `Center`, `End` |
+| `FontFamily` | `Sans`, `Serif`, `Mono` |
+| `FontWeight` | `Thin`, `ExtraLight` (`extralight`), `Light`, `Normal`, `Medium`, `SemiBold` (`semibold`), `Bold`, `ExtraBold` (`extrabold`), `Black` |
+| `Width` | `ExtraSmall` (`xs`) to `SevenExtraLarge` (`7xl`) by `Small`, `Medium`, `Large`, `ExtraLarge`, `TwoExtraLarge` (`2xl`) and so on, then `Prose`, `Full`, `Screen` |
+| `SlideOverPosition` | `Start`, `End` |
+
+`TextSize` and `TextWeight` stay in Schema, for its text component.
 
 Traits are UI code. The definitions they compile to will carry the same values as constructor properties. Column spans and ordering are layout rules and belong to Schema. Number, money, date and timezone formats will be bundle configuration read by formatters, not static class state.
 
@@ -83,5 +101,5 @@ $definition = StatusPill::make('status')->label('Status')->toDefinition();
 - **Macros** are dropped. Subclassing is typed and visible to static analysis.
 - **Trait lifecycle hooks** (`callHook`) are dropped. Contexts will use explicit methods or events.
 - **Views on the base object** are dropped. Builders will not render, and no public method will be exposed to a template automatically. Replacing a template is done on the Twig component, see [design system](design-system.md).
-- `extraAttributes()` values will be escaped by Twig, unlike parts of Filament. Attribute names are still developer-trusted: never build them from user input.
+- `extraAttributes()` names are checked against an allowlist (`class`, `id`, `role`, `title`, `tabindex`, `lang`, `dir`, `hidden`, `data-*`, `aria-*`): `style`, `on*` handlers and URL attributes such as `href` throw `InvalidArgumentException`. Values must be scalars and are escaped when printed by `ExtraAttributes::toHtml()` or Twig, unlike parts of Filament. `merge: true` keeps earlier attributes and joins the classes; a closure is stored untouched and checked when printed.
 - Filament names builder traits and enum contracts alike. Beacon keeps `Has*` for the contracts and names the builder traits `CanSet*`. Only `CanSetLabel`, `CanSetColor` and `CanSetSize` exist; each other trait arrives with its first component. There is no `CanSetIcon` yet, so buttons and badges have no icon, and `hiddenLabel()` has no visible effect on them.

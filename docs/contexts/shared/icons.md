@@ -1,6 +1,6 @@
 # Icons
 
-Context: Shared · Phase: 1 · Status: planned
+Context: Shared · Phase: 1 · Status: built (0.3)
 
 ## Filament concept
 A component accepts an icon name, an enum case, raw SVG or an image path. Every built-in icon position has an alias that an app can remap globally. Sources: `core/icons.md`, `frontend/fonts-and-icons-frontend.md`.
@@ -17,7 +17,7 @@ Blade Icons with the Heroicons set resolve names. A `Heroicon` enum of 648 cases
 | Domain | `SharedIconAlias` | Enum of Shared positions |
 | Domain | `IconRegistry` | Resolve an alias, applying configured overrides |
 | Domain | `Contract/SizeAwareIcon` | Optional: an enum that returns a variant per size |
-| UI | `Component/Icon` | Twig component rendering through `symfony/ux-icons` |
+| UI | `Twig/Icon` | Twig component rendering through `symfony/ux-icons` |
 
 ### Aliases
 Each context will declare its own alias enum implementing `IconAlias`. Shared never lists other contexts' positions.

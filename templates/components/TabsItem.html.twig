@@ -1,0 +1,6 @@
+{% set body %}{% if label is not null %}{{ label }}{% else %}{% block content %}{% endblock %}{% endif %}{% if badge is not null and badge != '' %} <span class="bk-tab-badge">{{ badge }}</span>{% endif %}{% endset %}
+{% if href is not null %}
+<a {{ attributes.defaults({class: 'bk-tab'}) }} href="{{ href|bk_safe_url }}"{% if active %} aria-current="page"{% endif %}>{{ body }}</a>
+{% else %}
+<button {{ attributes.defaults({class: 'bk-tab'}) }} type="button"{% if active %} aria-pressed="true"{% endif %}>{{ body }}</button>
+{% endif %}

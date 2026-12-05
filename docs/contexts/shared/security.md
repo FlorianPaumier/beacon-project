@@ -13,7 +13,7 @@ A Livewire hook returns 403 for unexposed methods, with `#[Exposed]` and `#[Unex
 |---|---|---|
 | Domain | `Ability` (interface) | A named permission, implemented only by enums; never built from a string |
 | Domain | `RecordAbility` (enum) | `ViewAny`, `View`, `Create`, `Update`, `Delete`, `DeleteAny`, `Restore`, `RestoreAny`, `ForceDelete`, `ForceDeleteAny`, `Reorder`, `Replicate`, `Import`, `Export` |
-| Domain | `UrlPolicy` | Accept or reject a URL against allowed schemes |
+| UI | `Render/UrlPolicy` | Accept or reject a URL against allowed schemes; internal, used by the renderers and `bk_safe_url` |
 | Domain | `CssColor` | Accept hex, keywords or color functions without nesting, quotes, `;` or `:` |
 | Application | `Port/Authorizer` | `can(Ability $ability, mixed $subject): bool` |
 | Application | `Port/HtmlSanitizer` | `sanitize(string $html): string` |
@@ -71,4 +71,5 @@ if (!$this->authorizer->can(InvoiceAbility::Delete, $invoice)) {
 - `UrlGenerator` and `SymfonyUrlGenerator`: a named route to an absolute path; a routing failure becomes `InvalidArgumentException`.
 - `SecurityExtension`: `bk_sanitize_html` (marks its output safe) and `bk_safe_url` (the URL, or `#` when `UrlPolicy` refuses it).
 - Modal: `Modal::make()->authorize(Ability, ?string $subject)` and `ModalDefinition::$ability` and `$subject`. The Live `Modal` keeps both in non-writable props, checks the `Authorizer` on every render and on `show()` (so on `beacon:modal:open` too), hides the button and the content when refused, and throws `AccessDeniedHttpException` (403) from `show()`. A forged or unknown ability string refuses. The subject is a string or null, because LiveProp does not support union types.
-- Not built: `UrlPolicy` stays in `Shared\UI\Render` (internal) instead of Domain, `CssColor`, markdown sanitising, CSP nonces, per-key denial messages, and authorization of other client entry points: `Tabs` and `Toasts` only change display state, and no other `LiveAction` exists yet. The LiveComponent CSRF check is still unverified; a test only confirms that actions need the AJAX header outside test mode.
+- `CssColor` (Domain) accepts one hex, keyword or color function and is used for configured palettes; `UrlPolicy` lives in `Shared\UI\Render`, not Domain.
+- Not built: markdown sanitising, CSP nonces, per-key denial messages, and authorization of other client entry points: `Tabs` and `Toasts` only change display state, and no other `LiveAction` exists yet. The LiveComponent CSRF check is still unverified; a test only confirms that actions need the AJAX header outside test mode.

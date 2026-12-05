@@ -20,5 +20,6 @@ mago.toml            export-ignore
 /bun.lock            export-ignore
 /.swcrc              export-ignore
 /tools               export-ignore
+/recipe              export-ignore
 /tsconfig.json       export-ignore
 CHANGELOG.md         export-ignore

@@ -1,0 +1,9 @@
+beacon_admin:
+    theme:
+        default: light
+    # Names are "set:name", for example: shared.modal.close: 'lucide:x'
+    # icons: {}
+    # A hex, rgb() or oklch() color a palette is generated from.
+    # colors: { primary: '#6366f1' }
+    # Services (usually types) that closures may receive by parameter type.
+    # closure_services: []

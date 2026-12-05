@@ -1,6 +1,6 @@
 # Labels, translations and enums
 
-Context: Shared · Phase: 1 · Status: planned
+Context: Shared · Phase: 1 · Status: built (0.3)
 
 ## Filament concept
 All built-in text is translatable and overridable. PHP enums can describe their own label, color, icon and description, and components pick these up. Sources: `core/translations.md`, `core/enums.md`.

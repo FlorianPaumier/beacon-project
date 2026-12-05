@@ -1,6 +1,6 @@
 # Installation and tooling
 
-Context: Shared · Phase: 1 · Status: planned
+Context: Shared · Phase: 1 · Status: partly built (0.3)
 
 ## Filament concept
 Install packages, run one installer, adjust one config file, generate classes with commands, and build and test a monorepo of split packages. Sources: `core/installation.md`, `core/config-reference.md`, `core/support-commands.md`, `core/stubs-and-generators.md`, `core/monorepo-and-build.md`, `core/ai-integration.md`.
@@ -16,12 +16,14 @@ A service provider registers commands and publishes `config/filament.php`. `fila
 
 Shared adds no class for this page. Wiring is allowed to use every context.
 
+Built: `config/services/shared.php`, `panel.php` and `schema.php`. Each returns a closure `(ContainerConfigurator, ContainerBuilder, array $settings)`; `BeaconAdminBundle::loadExtension()` validates the configuration, builds `$settings` and calls the files in turn. A context adds its own file to the list in the bundle class. The `config/` folder ships with the package.
+
 ### Requirements
 PHP 8.4 or later with `ext-intl`, Symfony 7.4 or 8, Doctrine ORM 3.6, Twig. Packages and tiers are listed in [dependencies](../../dependencies.md); `composer.json` holds only what theming uses.
 
 ### Installation (proposed)
 1. `composer require devgeek/beacon-admin`
-2. A Flex recipe registers the bundle, routes and default configuration. The recipe does not exist.
+2. A Flex recipe registers the bundle and copies a default `config/packages/beacon_admin.yaml`. The recipe is written in `recipe/devgeek/beacon-admin/0.3/` but not published; it adds no routes, since no page exists yet.
 3. Enable AssetMapper and StimulusBundle, then import the styles.
 
 Existing 1.x releases on Packagist would rank above `0.1.0`; resolve this before publishing.
@@ -53,7 +55,7 @@ Existing 1.x releases on Packagist would rank above `0.1.0`; resolve this before
 | create user | The host owns its user class; Auth decides |
 
 ### Generated code
-Makers will use MakerBundle's generator and templates, not static stubs copied over host files. A maker must never overwrite an existing file silently. Generator replacement hooks are deferred.
+The `make:beacon:*` commands are later, with Resource (phase 4) and each context's first generated class; none exists. Makers will use MakerBundle's generator and templates, not static stubs copied over host files. A maker must never overwrite an existing file silently. Generator replacement hooks are deferred.
 
 ### Repository tooling
 One bundle, split later. `make check` runs the quality gate: tests (ParaTest), PHPStan, Mago, PHP CS Fixer (not on PHP 8.6) and Deptrac. Rector, Twig CS Fixer and Panther browser tests are planned, not part of it. CI will cover PHP 8.4, 8.5 and 8.6. Monorepo splitting, translation tooling, a demo playground and an issue template repository are deferred.

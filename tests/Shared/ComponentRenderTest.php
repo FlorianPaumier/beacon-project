@@ -26,6 +26,9 @@ final class ComponentRenderTest extends KernelTestCase
         yield 'button' => ['<twig:BeaconAdmin:Button color="danger" size="sm">Go</twig:BeaconAdmin:Button>', 'bk-btn bk-color-danger bk-size-sm'];
         yield 'badge' => ['<twig:BeaconAdmin:Badge color="success">Ok</twig:BeaconAdmin:Badge>', 'bk-badge bk-color-success'];
         yield 'link' => ['<twig:BeaconAdmin:Link href="/a">A</twig:BeaconAdmin:Link>', 'href="/a"'];
+        yield 'tabs item link' => ['<twig:BeaconAdmin:TabsItem href="/a" :active="true" badge="3" label="Posts" />', 'aria-current="page"'];
+        yield 'tabs item button' => ['<twig:BeaconAdmin:TabsItem>Drafts</twig:BeaconAdmin:TabsItem>', 'type="button"'];
+        yield 'tabs item unsafe href' => ['<twig:BeaconAdmin:TabsItem href="javascript:alert(1)" label="x" />', 'href="#"'];
         yield 'field' => ['<twig:BeaconAdmin:Field label="Mail" error="Required">x</twig:BeaconAdmin:Field>', 'bk-error'];
         yield 'input' => ['<twig:BeaconAdmin:Input prefix="@" name="u" :invalid="true" />', 'bk-input bk-invalid'];
         yield 'textarea' => ['<twig:BeaconAdmin:Textarea name="n">hi</twig:BeaconAdmin:Textarea>', '<textarea'];
