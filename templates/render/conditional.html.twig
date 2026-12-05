@@ -1,0 +1,1 @@
+<fieldset class="bk-conditional{% if disabled %} bk-conditional--disabled{% endif %}"{% if disabled %} disabled{% endif %}{% if rule %} {{ stimulus_controller('@devgeek/beacon-admin/condition', {rule: rule}) }}{% endif %}>{{ body|raw }}</fieldset>

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Devgeek\BeaconAdmin\Schema\UI\Builder;
 
 use Devgeek\BeaconAdmin\Schema\Domain\ChildSlot;
+use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\CanBeDisabled;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\CanBeHidden;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\HasChildComponents;
 use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
@@ -19,6 +20,7 @@ use Devgeek\BeaconAdmin\Shared\UI\Builder\ComponentBuilder;
  */
 abstract class Component extends ComponentBuilder implements DefinesComponent
 {
+    use CanBeDisabled;
     use CanBeHidden;
     use HasChildComponents;
 

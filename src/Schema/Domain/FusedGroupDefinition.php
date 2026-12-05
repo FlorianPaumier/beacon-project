@@ -12,7 +12,7 @@ use Devgeek\BeaconAdmin\Shared\Domain\Label;
  *
  * @api
  */
-final readonly class FusedGroupDefinition implements ComponentDefinition, Placeable
+final readonly class FusedGroupDefinition implements ComponentDefinition, Disableable, Placeable
 {
     // @mago-expect lint:excessive-parameter-list
     // @mago-expect analysis:unhandled-thrown-type
@@ -23,6 +23,7 @@ final readonly class FusedGroupDefinition implements ComponentDefinition, Placea
         public ?ResponsiveValue $columns = null,
         private ChildSlots $slots = new ChildSlots(),
         private Visibility $visibility = new Visibility(),
+        private Disablement $disablement = new Disablement(),
         private GridPlacement $placement = new GridPlacement(),
     ) {
     }
@@ -43,6 +44,12 @@ final readonly class FusedGroupDefinition implements ComponentDefinition, Placea
     public function visibility(): Visibility
     {
         return $this->visibility;
+    }
+
+    #[\Override]
+    public function disablement(): Disablement
+    {
+        return $this->disablement;
     }
 
     #[\Override]
