@@ -7,6 +7,7 @@ namespace Devgeek\BeaconAdmin\Schema\UI\Builder;
 use Devgeek\BeaconAdmin\Schema\Domain\ChildSlot;
 use Devgeek\BeaconAdmin\Schema\Domain\ComponentDefinition;
 use Devgeek\BeaconAdmin\Schema\Domain\TabsDefinition;
+use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\CanBeDisabled;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\CanBeHidden;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\HasChildComponents;
 use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
@@ -22,6 +23,7 @@ use Devgeek\BeaconAdmin\Shared\UI\Builder\ComponentBuilder;
  */
 class Tabs extends ComponentBuilder implements DefinesComponent
 {
+    use CanBeDisabled;
     use CanBeHidden;
     use HasChildComponents;
 
@@ -163,6 +165,7 @@ class Tabs extends ComponentBuilder implements DefinesComponent
             contained: $this->contained,
             slots: $this->compileChildSlots(),
             visibility: $this->toVisibility(),
+            disablement: $this->toDisablement(),
             persistTab: $this->persistTab,
             queryParam: $this->queryParam,
         );

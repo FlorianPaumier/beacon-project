@@ -8,7 +8,6 @@ use Devgeek\BeaconAdmin\Schema\Domain\ResponsiveValue;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Flex;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Grid;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Group;
-use Devgeek\BeaconAdmin\Schema\UI\Builder\Section;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Tab;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Tabs;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Text;
@@ -44,7 +43,7 @@ final class LayoutOptionsTest extends DefinitionTestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessageIsOrContains('Unknown breakpoint "@md"');
 
-        Section::make()->columns(['@md' => 2]);
+        Group::make()->columns(['@md' => 2]);
     }
 
     /** @throws \Throwable */

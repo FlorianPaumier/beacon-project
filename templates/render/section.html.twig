@@ -4,7 +4,7 @@
     <twig:block name="header">{{ header|raw }}</twig:block>
     <twig:block name="content">
         {% if above_content %}<div class="bk-section-above">{{ above_content|raw }}</div>{% endif %}
-        {% if columns_style %}<div class="bk-grid bk-cols" style="{{ columns_style }}">{{ body|raw }}</div>{% else %}{{ body|raw }}{% endif %}
+        {% if columns_style %}{% if columns_container %}<div class="bk-container">{% endif %}<div class="bk-grid bk-cols{{ columns_container ? ' bk-cols--container' : '' }}" style="{{ columns_style }}">{{ body|raw }}</div>{% if columns_container %}</div>{% endif %}{% else %}{{ body|raw }}{% endif %}
         {% if below_content %}<div class="bk-section-below">{{ below_content|raw }}</div>{% endif %}
         {% if footer %}<div class="bk-section-footer">{{ footer|raw }}</div>{% endif %}
     </twig:block>

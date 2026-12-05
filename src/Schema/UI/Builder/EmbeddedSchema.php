@@ -6,6 +6,7 @@ namespace Devgeek\BeaconAdmin\Schema\UI\Builder;
 
 use Devgeek\BeaconAdmin\Schema\Domain\ChildSlots;
 use Devgeek\BeaconAdmin\Schema\Domain\ComponentDefinition;
+use Devgeek\BeaconAdmin\Schema\Domain\DuplicateComponentKey;
 use Devgeek\BeaconAdmin\Schema\Domain\EmbeddedSchemaDefinition;
 use Devgeek\BeaconAdmin\Schema\Domain\ResponsiveValue;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\CanBeHidden;
@@ -69,7 +70,10 @@ class EmbeddedSchema extends ComponentBuilder implements DefinesComponent
         return 'schema';
     }
 
-    /** @throws \InvalidArgumentException */
+    /**
+     * @throws \InvalidArgumentException
+     * @throws DuplicateComponentKey     when the embedded schema repeats a key
+     */
     #[\Override]
     public function toDefinition(?ComponentKey $fallbackKey = null): ComponentDefinition
     {

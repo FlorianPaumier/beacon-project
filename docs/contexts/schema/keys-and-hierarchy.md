@@ -1,6 +1,6 @@
 # Keys and hierarchy
 
-Context: Schema · Phase: 1 · Status: built
+Context: Schema · Phase: 1 · Status: built in 0.3
 
 ## Filament concept
 Components form a tree of schemas, components and named child schemas. Keys identify components; state paths address data. Sources: `forms/schema-keys-and-hierarchy.md`.

@@ -1,4 +1,5 @@
 <twig:BeaconAdmin:EmptyState :id="id" :class="classes" :title="heading">
+    {% if icon %}<span class="bk-empty-icon"><twig:BeaconAdmin:Icon :name="icon" size="xl" /></span>{% endif %}
     {% if description %}<p class="bk-muted">{{ description }}</p>{% endif %}
     {% if footer %}<div class="bk-empty-footer">{{ footer }}</div>{% endif %}
 </twig:BeaconAdmin:EmptyState>

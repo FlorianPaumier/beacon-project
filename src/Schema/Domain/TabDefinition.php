@@ -13,7 +13,7 @@ use Devgeek\BeaconAdmin\Shared\Domain\Label;
  *
  * @api
  */
-final readonly class TabDefinition implements ComponentDefinition
+final readonly class TabDefinition implements ComponentDefinition, Disableable
 {
     // @mago-expect lint:excessive-parameter-list
     public function __construct(
@@ -24,6 +24,7 @@ final readonly class TabDefinition implements ComponentDefinition
         private ChildSlots $slots = new ChildSlots(),
         private Visibility $visibility = new Visibility(),
         public ?ResponsiveValue $columns = null,
+        private Disablement $disablement = new Disablement(),
     ) {
     }
 
@@ -43,6 +44,12 @@ final readonly class TabDefinition implements ComponentDefinition
     public function visibility(): Visibility
     {
         return $this->visibility;
+    }
+
+    #[\Override]
+    public function disablement(): Disablement
+    {
+        return $this->disablement;
     }
 
     #[\Override]

@@ -20,6 +20,7 @@ use Devgeek\BeaconAdmin\Shared\UI\Builder\Button;
 use Devgeek\BeaconAdmin\Shared\UI\Render\InvalidDefinitionValue;
 use Devgeek\BeaconAdmin\Tests\Support\ButtonLeaf;
 use Devgeek\BeaconAdmin\Tests\Support\DefinitionTestCase;
+use Devgeek\BeaconAdmin\Tests\Support\Keys;
 
 final class SchemaRenderTest extends DefinitionTestCase
 {
@@ -122,7 +123,7 @@ final class SchemaRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testDuplicateKeysThrow(): void
     {
-        $schema = Schema::make()->components([Section::make('A')->key('same'), Group::make()->key('same')])->toDefinition();
+        $schema = Keys::unchecked([Section::make('A')->key('same'), Group::make()->key('same')]);
 
         $this->expectException(DuplicateComponentKey::class);
 

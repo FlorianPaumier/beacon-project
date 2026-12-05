@@ -119,6 +119,19 @@ final class StateHydrationTest extends TestCase
     }
 
     /** @throws \Throwable */
+    public function testADisabledHiddenFieldIsNotDehydratedEvenWhenKeptWhenHidden(): void
+    {
+        $declarations = $this->declarations([
+            new StateField('a', 'a', policy: new StatePolicy(disabled: true, dehydratedWhenHidden: true)),
+            new StateField('b', 'b', policy: new StatePolicy(dehydratedWhenHidden: true)),
+        ]);
+        $state = new StateTree(['a' => 1, 'b' => 2]);
+
+        static::assertSame(['b' => 2], (new DehydrateState())($declarations, $state, static fn (): bool => true)->toArray());
+        static::assertSame(['b' => 2], (new DehydrateState())($declarations, $state, static fn (): bool => true, static fn (StateDeclaration $declaration): bool => 'a' === $declaration->path->value)->toArray());
+    }
+
+    /** @throws \Throwable */
     public function testASharedPathStaysWhileOneComponentIsKept(): void
     {
         $declarations = $this->declarations([

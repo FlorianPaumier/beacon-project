@@ -109,6 +109,8 @@ final readonly class TabsRenderer implements DefinitionRenderer
             'key' => $tab->key()->value,
             'id' => $path->htmlId(),
             'label' => $scope->label('label', $tab->label),
+            'icon' => $tab->icon,
+            'disabled' => $this->rendering->isDisabled($tab, $subject, $context),
             'badge' => $scope->nullableString('badge', $tab->badge),
             'body' => $this->rendering->fragment($this->rendering->children($tab->slots()->default, $path, $this->rendering->level(), $context, columns: $columns)),
             'style' => $multiple ? PlacementStyle::responsive('columns', $columns) : null,

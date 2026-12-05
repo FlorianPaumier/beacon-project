@@ -61,7 +61,7 @@ class Fieldset extends ComponentBuilder implements DefinesComponent
      */
     public function columns(int|array $columns): static
     {
-        $this->columns = ResponsiveValue::columns($columns);
+        $this->columns = ResponsiveValue::columns($columns, containers: true);
 
         return $this;
     }

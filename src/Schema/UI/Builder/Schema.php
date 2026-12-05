@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Devgeek\BeaconAdmin\Schema\UI\Builder;
 
+use Devgeek\BeaconAdmin\Schema\Application\KeyCollisionGuard;
 use Devgeek\BeaconAdmin\Schema\Domain\ChildSlot;
+use Devgeek\BeaconAdmin\Schema\Domain\DuplicateComponentKey;
 use Devgeek\BeaconAdmin\Schema\Domain\HeadingLevel;
 use Devgeek\BeaconAdmin\Schema\Domain\Operation;
 use Devgeek\BeaconAdmin\Schema\Domain\SchemaDefinition;
@@ -82,14 +84,21 @@ class Schema extends ComponentBuilder
         return $this->statePath;
     }
 
-    /** @throws \InvalidArgumentException */
+    /**
+     * @throws \InvalidArgumentException
+     * @throws DuplicateComponentKey     when two components share an absolute key
+     */
     public function toDefinition(): SchemaDefinition
     {
-        return new SchemaDefinition(
+        $definition = new SchemaDefinition(
             components: self::compileComponents($this->getChildComponentsIn(ChildSlot::Default)),
             headingLevel: HeadingLevel::of($this->headingLevel),
             statePath: null === $this->statePath ? null : StatePath::parse($this->statePath),
             operation: $this->operation,
         );
+
+        (new KeyCollisionGuard())->assertUnique($definition);
+
+        return $definition;
     }
 }

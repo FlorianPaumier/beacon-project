@@ -80,9 +80,9 @@ final readonly class ResponsiveValue
      *
      * @throws \InvalidArgumentException
      */
-    public static function of(int|array $value, int $minimum = 1): self
+    public static function of(int|array $value, int $minimum = 1, bool $containers = false): self
     {
-        return new self(\is_int($value) ? [Breakpoint::Default->value => $value] : $value, $minimum);
+        return new self(\is_int($value) ? [Breakpoint::Default->value => $value] : $value, $minimum, $containers);
     }
 
     /**

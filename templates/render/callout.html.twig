@@ -1,4 +1,5 @@
 <twig:BeaconAdmin:Callout :id="id" class="bk-component" :color="color" :title="heading" :srPrefix="('callout.' ~ status)|trans({}, 'beacon_admin')" :role="role">
+    {% if icon %}<span class="bk-callout-icon"><twig:BeaconAdmin:Icon :name="icon" /></span>{% endif %}
     {% if description %}<p>{{ description }}</p>{% endif %}
     {% if controls %}<div class="bk-callout-controls">{{ controls }}</div>{% endif %}
     {% if footer %}<div class="bk-callout-footer">{{ footer }}</div>{% endif %}

@@ -47,8 +47,8 @@ final class StaticContentRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testIconIsDecorativeUnlessLabelled(): void
     {
-        $decorative = $this->render(Icon::make('lucide:check')->key('ok')->toDefinition());
-        $labelled = $this->render(Icon::make('lucide:check')->key('ok')->label('"Done" <b>')->toDefinition());
+        $decorative = $this->render(Icon::make('heroicons:check')->key('ok')->toDefinition());
+        $labelled = $this->render(Icon::make('heroicons:check')->key('ok')->label('"Done" <b>')->toDefinition());
 
         static::assertStringContainsString('aria-hidden="true"', $decorative);
         static::assertStringNotContainsString('aria-label', $decorative);

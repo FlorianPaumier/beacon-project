@@ -80,10 +80,10 @@ final class LocatorTest extends TestCase
     /** @throws \Throwable */
     public function testGuardThrowsOnSiblingsWithTheSameKey(): void
     {
-        $schema = Schema::make()->components([
+        $schema = Keys::unchecked([
             Section::make('A')->key('same'),
             Section::make('B')->key('same'),
-        ])->toDefinition();
+        ]);
 
         $this->expectException(DuplicateComponentKey::class);
 
@@ -93,9 +93,9 @@ final class LocatorTest extends TestCase
     /** @throws \Throwable */
     public function testGuardThrowsOnAKeyRepeatedAcrossSlots(): void
     {
-        $schema = Schema::make()->components([
+        $schema = Keys::unchecked([
             Section::make()->key('s')->schema([Grid::make()->key('x')])->footer([Grid::make()->key('x')]),
-        ])->toDefinition();
+        ]);
 
         $this->expectException(DuplicateComponentKey::class);
 
@@ -105,10 +105,10 @@ final class LocatorTest extends TestCase
     /** @throws \Throwable */
     public function testLocatorRefusesACollidingTree(): void
     {
-        $schema = Schema::make()->components([
+        $schema = Keys::unchecked([
             Grid::make()->key('x'),
             Grid::make()->key('x'),
-        ])->toDefinition();
+        ]);
 
         $this->expectException(DuplicateComponentKey::class);
 

@@ -214,6 +214,7 @@ trait SchemaHost
 
         return $this->builtSchemas[$name] = (new BuildSchema())(
             // @mago-expect analysis:unhandled-thrown-type
+            // @mago-expect analysis:unhandled-thrown-type
             static fn (): SchemaDefinition => $factory(Schema::make()->operation($operation))->toDefinition(),
         );
     }

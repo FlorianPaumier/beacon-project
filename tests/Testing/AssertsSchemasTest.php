@@ -9,6 +9,7 @@ use Devgeek\BeaconAdmin\Schema\UI\Builder\Schema;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Section;
 use Devgeek\BeaconAdmin\Shared\Domain\EvaluationContext;
 use Devgeek\BeaconAdmin\Shared\UI\Render\InvalidDefinitionValue;
+use Devgeek\BeaconAdmin\Tests\Support\Keys;
 
 final class AssertsSchemasTest extends SchemaTestCase
 {
@@ -42,7 +43,7 @@ final class AssertsSchemasTest extends SchemaTestCase
     {
         $this->assertKeysAreUnique($this->schema());
 
-        $duplicate = Schema::make()->components([Section::make('A')->key('a'), Section::make('B')->key('a')])->toDefinition();
+        $duplicate = Keys::unchecked([Section::make('A')->key('a'), Section::make('B')->key('a')]);
         $this->expectFailure(/** @throws \Throwable */ function () use ($duplicate): void { $this->assertKeysAreUnique($duplicate); }, '"a"');
     }
 

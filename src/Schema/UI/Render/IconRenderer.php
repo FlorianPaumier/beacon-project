@@ -11,8 +11,8 @@ use Devgeek\BeaconAdmin\Shared\UI\Render\DefinitionValues;
 use Twig\Environment;
 
 /**
- * Renders the frame of an icon and its accessible label. The glyph itself is not drawn yet:
- * the bundle has no icon support.
+ * Draws an icon with the Shared `Icon` component, inside a frame that carries its accessible label.
+ * Without symfony/ux-icons the frame stays empty.
  *
  * @api
  */
@@ -49,6 +49,7 @@ final readonly class IconRenderer implements DefinitionRenderer
         $label = $this->values->scope($subject, $context)->label('label', $definition->label);
 
         return $this->twig->render('@BeaconAdmin/render/icon.html.twig', [
+            'name' => $definition->name,
             'id' => $path->htmlId(),
             'label' => '' === $label ? null : $label,
         ]);

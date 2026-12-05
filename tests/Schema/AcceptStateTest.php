@@ -180,7 +180,8 @@ final class AcceptStateTest extends DefinitionTestCase
             ]),
         ]);
 
-        static::assertSame(['note' => 'typed'], $this->data($this->accept()($declarations, ['data' => ['note' => 'typed']])));
+        // A hidden component is locked: the typed value is put back from the (empty) baseline, and nothing is evaluated.
+        static::assertSame(['note' => null], $this->data($this->accept()($declarations, ['data' => ['note' => 'typed']])));
     }
 
     /** @throws \Throwable */
@@ -193,5 +194,19 @@ final class AcceptStateTest extends DefinitionTestCase
         );
 
         static::assertSame('kept', $this->field($state, 'locked'));
+    }
+
+    /** @throws \Throwable */
+    public function testAForgedValueForAHiddenKeptFieldIsResetToTheBaseline(): void
+    {
+        $declarations = $this->declare([
+            StateInput::make('internal')->hidden()->dehydratedWhenHidden(),
+            StateInput::make('name'),
+        ]);
+
+        $state = $this->accept()($declarations, ['data' => ['internal' => 'forged', 'name' => 'Grace']], new StateTree(['data' => ['internal' => 'kept', 'name' => 'Ada']]));
+
+        static::assertSame('kept', $this->field($state, 'internal'));
+        static::assertSame('Grace', $this->field($state, 'name'));
     }
 }

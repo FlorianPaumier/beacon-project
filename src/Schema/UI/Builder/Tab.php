@@ -8,9 +8,11 @@ use Devgeek\BeaconAdmin\Schema\Domain\ChildSlot;
 use Devgeek\BeaconAdmin\Schema\Domain\ComponentDefinition;
 use Devgeek\BeaconAdmin\Schema\Domain\ResponsiveValue;
 use Devgeek\BeaconAdmin\Schema\Domain\TabDefinition;
+use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\CanBeDisabled;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\CanBeHidden;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\HasChildComponents;
 use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
+use Devgeek\BeaconAdmin\Shared\Domain\Icon as IconValue;
 use Devgeek\BeaconAdmin\Shared\Domain\Label;
 use Devgeek\BeaconAdmin\Shared\UI\Builder\ComponentBuilder;
 
@@ -23,6 +25,7 @@ use Devgeek\BeaconAdmin\Shared\UI\Builder\ComponentBuilder;
  */
 class Tab extends ComponentBuilder implements DefinesComponent
 {
+    use CanBeDisabled;
     use CanBeHidden;
     use HasChildComponents;
 
@@ -49,9 +52,14 @@ class Tab extends ComponentBuilder implements DefinesComponent
         return $this;
     }
 
+    /**
+     * An icon name such as `heroicons:check`, drawn by the Shared `Icon` component.
+     *
+     * @throws \InvalidArgumentException on an invalid icon name
+     */
     public function icon(?string $icon): static
     {
-        $this->icon = $icon;
+        $this->icon = null === $icon ? null : IconValue::named($icon)->name;
 
         return $this;
     }
@@ -114,6 +122,7 @@ class Tab extends ComponentBuilder implements DefinesComponent
             badge: $this->badge,
             slots: $this->compileChildSlots(),
             visibility: $this->toVisibility(),
+            disablement: $this->toDisablement(),
             columns: $this->columns,
         );
     }

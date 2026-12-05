@@ -52,6 +52,7 @@ final readonly class FieldsetRenderer implements DefinitionRenderer
             'required' => $scope->bool('required', $definition->required),
             'bordered' => $definition->bordered,
             'style' => PlacementStyle::responsive('columns', $columns),
+            'container' => [] !== $columns->container,
             'body' => $this->rendering->children([...$slots->header, ...$slots->default, ...$slots->footer], $path, $this->rendering->level(), $context, columns: $columns),
         ]);
     }

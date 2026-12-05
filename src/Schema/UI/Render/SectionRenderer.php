@@ -53,7 +53,7 @@ final readonly class SectionRenderer implements DefinitionRenderer
         // The heading is the toggle: no heading, nothing to click. An aside section never collapses.
         $collapsible = $hasHeading && !$definition->aside && $scope->bool('collapsible', $definition->collapsible);
         $id = $path->htmlId();
-        $multiple = [] !== array_filter($definition->columns->values, static fn (int $columns): bool => $columns > 1);
+        $multiple = PlacementStyle::isMultiple($definition->columns);
 
         return $this->twig->render('@BeaconAdmin/render/section.html.twig', [
             'id' => $id,
@@ -66,6 +66,7 @@ final readonly class SectionRenderer implements DefinitionRenderer
             'collapsed' => $collapsible && $scope->bool('collapsed', $definition->collapsed),
             'storageKey' => $collapsible && $definition->persistCollapsed ? 'beacon:section:'.$id : null,
             'modifiers' => $this->modifiers($definition),
+            'columns_container' => [] !== $definition->columns->container,
             'columns_style' => $multiple ? PlacementStyle::responsive('columns', $definition->columns) : null,
             'icon' => $hasHeading ? $definition->icon : null,
             ...$this->outerSlots($definition, $path, $below, $context),

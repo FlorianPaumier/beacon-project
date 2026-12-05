@@ -1,4 +1,4 @@
 <fieldset class="bk-component bk-fieldset{% if not bordered %} bk-fieldset--plain{% endif %}" id="{{ id }}">
     {% if label %}<legend>{{ label }}{% if required %}<span class="bk-required" aria-hidden="true">*</span>{% endif %}</legend>{% endif %}
-    <div class="bk-grid bk-cols" style="{{ style }}">{{ body|raw }}</div>
+    {% if container %}<div class="bk-container">{% endif %}<div class="bk-grid bk-cols{{ container ? ' bk-cols--container' : '' }}" style="{{ style }}">{{ body|raw }}</div>{% if container %}</div>{% endif %}
 </fieldset>

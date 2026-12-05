@@ -10,6 +10,7 @@ use Devgeek\BeaconAdmin\Schema\Domain\EmptyStateDefinition;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\CanBeHidden;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\HasChildComponents;
 use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
+use Devgeek\BeaconAdmin\Shared\Domain\Icon as IconValue;
 use Devgeek\BeaconAdmin\Shared\Domain\Label;
 use Devgeek\BeaconAdmin\Shared\UI\Builder\ComponentBuilder;
 
@@ -57,9 +58,14 @@ class EmptyState extends ComponentBuilder implements DefinesComponent
         return $this;
     }
 
+    /**
+     * An icon name such as `heroicons:check`, drawn by the Shared `Icon` component.
+     *
+     * @throws \InvalidArgumentException on an invalid icon name
+     */
     public function icon(?string $icon): static
     {
-        $this->icon = $icon;
+        $this->icon = null === $icon ? null : IconValue::named($icon)->name;
 
         return $this;
     }

@@ -15,6 +15,7 @@ use Devgeek\BeaconAdmin\Schema\UI\Builder\Schema;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Section;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Text;
 use Devgeek\BeaconAdmin\Tests\Support\DefinitionTestCase;
+use Devgeek\BeaconAdmin\Tests\Support\Keys;
 use Devgeek\BeaconAdmin\Tests\Support\StateInput;
 
 final class KeyInheritanceTest extends DefinitionTestCase
@@ -56,10 +57,10 @@ final class KeyInheritanceTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testAnInheritedCollisionIsStillRefused(): void
     {
-        $definition = Schema::make()->components([
+        $definition = Keys::unchecked([
             StateInput::make('city'),
             Group::make()->key('wrapper')->nonInheritableKey()->schema([StateInput::make('city')]),
-        ])->toDefinition();
+        ]);
 
         $this->expectException(DuplicateComponentKey::class);
         (new KeyCollisionGuard())->assertUnique($definition);

@@ -58,6 +58,19 @@ final readonly class ComponentRendering
         return $this->visibility->isHiddenByRules($visibility, $context) || $this->visibility->isHiddenByChildren($definition, $context);
     }
 
+    /**
+     * Whether the component itself is disabled, by its flag or an operation or state rule. A renderer that
+     * lays out parts it renders itself, such as the panels of tabs, asks for each part.
+     *
+     * @throws \Throwable
+     */
+    public function isDisabled(Disableable $definition, string $subject, EvaluationContext $context): bool
+    {
+        $disablement = $definition->disablement();
+
+        return $this->values->scope($subject, $context)->bool('disabled', $disablement->disabled) || $this->visibility->isDisabledByRules($disablement, $context);
+    }
+
     /** The absolute key of a component rendered at the current position. */
     public function path(ComponentDefinition $definition): ComponentPath
     {
@@ -156,13 +169,7 @@ final readonly class ComponentRendering
             return $html;
         }
 
-        $disabled = false;
-
-        if ($child instanceof Disableable) {
-            $disablement = $child->disablement();
-            $scope = $this->values->scope(\sprintf('Component "%s"', $this->path($child)->value), $context);
-            $disabled = $scope->bool('disabled', $disablement->disabled) || $this->visibility->isDisabledByRules($disablement, $context);
-        }
+        $disabled = $child instanceof Disableable && $this->isDisabled($child, \sprintf('Component "%s"', $this->path($child)->value), $context);
 
         $browser = $child->visibility()->browser;
 

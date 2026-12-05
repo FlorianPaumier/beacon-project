@@ -5,6 +5,7 @@ All notable changes to Beacon Admin are documented in this file.
 ## [Unreleased] — 0.3.0
 
 ### Security
+- A hidden schema component is locked by `AcceptState` (its value is restored from the baseline, so a forged value for a `dehydratedWhenHidden` field never reaches the state), and `DehydrateState` no longer keeps a disabled component that is hidden
 - Button URLs accept only relative URLs and `http`, `https`, `mailto` and `tel`; `javascript:`, `data:` and protocol-relative URLs throw `InvalidDefinitionValue`
 - Schema hidden and disabled are decided by `ResolveVisibility` alone, over a component and its ancestors: `AcceptState` puts back values under a disabled container (conditions read from the baseline and the submitted state), `SchemaHost::submittedState()` and `locateComponent()` honor every rule, renderers use the walker's key rule, browser rule paths are absolute and an unknown `VisibilityPass` path throws
 
@@ -12,6 +13,7 @@ All notable changes to Beacon Admin are documented in this file.
 - Closure parameters that match several typed objects, or are `mixed`/untyped with no source, throw `UnresolvableParameter` instead of resolving to `null`; `beacon_admin.closure_services` entries must be existing classes or interfaces
 
 ### Added
+- Schema: `Callout`, `EmptyState`, `Tab` and `Icon` draw their icons (names are validated); `Tabs` and `Tab` can be disabled; container breakpoints on `Section`, `Fieldset` and `FusedGroup` columns; mirrored tab arrows in right-to-left pages; `Schema::toDefinition()` refuses duplicate keys
 - Schema layout: `Html` (always sanitized through the `HtmlSanitizer` port), `EmbeddedSchema`, container breakpoints for `Grid` columns (`['default' => 1, '@md' => 2]`), columns inherited by `Group`, `Tab` and `EmbeddedSchema`, and `alignment()` / `width()` options on placed components
 - Schema `Section`: `icon()` and the `beforeLabel()`, `afterLabel()`, `aboveContent()` and `belowContent()` slots
 - Schema `Tabs`: `persistTab()` and `persistTabInQueryString()` (the parameter name is validated; only tabs the server rendered can be selected)

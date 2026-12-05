@@ -10,6 +10,7 @@ use Devgeek\BeaconAdmin\Schema\Domain\PlacedComponent;
 use Devgeek\BeaconAdmin\Schema\Domain\SchemaDefinition;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Group;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Schema;
+use Devgeek\BeaconAdmin\Tests\Support\Keys;
 use Devgeek\BeaconAdmin\Tests\Support\StateInput;
 use PHPUnit\Framework\TestCase;
 
@@ -50,10 +51,10 @@ final class BuildSchemaTest extends TestCase
     /** @throws \Throwable */
     public function testDuplicateKeysAreRefused(): void
     {
-        $definition = Schema::make()->components([
+        $definition = Keys::unchecked([
             StateInput::make('name'),
             Group::make()->key('name'),
-        ])->toDefinition();
+        ]);
 
         $this->expectException(DuplicateComponentKey::class);
         (new BuildSchema())(static fn (): SchemaDefinition => $definition);

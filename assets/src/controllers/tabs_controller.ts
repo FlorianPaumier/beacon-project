@@ -1,7 +1,8 @@
 import { Controller } from '@hotwired/stimulus';
 
 /*
- * Left, right, Home and End move between tabs (up and down too, in a vertical list). Click shows the
+ * Left, right, Home and End move between tabs (up and down too, in a vertical list). In a right-to-left
+ * page the horizontal arrows are mirrored: right goes to the previous tab. Click shows the
  * panel a tab controls. The server renders every panel: this only chooses the visible one.
  *
  * With a storage key, the selected tab is remembered in the browser. With a query parameter, it is
@@ -29,9 +30,10 @@ export default class extends Controller<HTMLElement> {
         const tabs = this.tabs();
         const index = tabs.indexOf(event.target as HTMLElement);
         const vertical = this.element.getAttribute('aria-orientation') === 'vertical';
+        const rtl = !vertical && window.getComputedStyle(this.element).direction === 'rtl';
         const targets: Record<string, number> = {
-            ArrowLeft: index - 1,
-            ArrowRight: index + 1,
+            ArrowLeft: rtl ? index + 1 : index - 1,
+            ArrowRight: rtl ? index - 1 : index + 1,
             Home: 0,
             End: tabs.length - 1,
             ...(vertical ? { ArrowUp: index - 1, ArrowDown: index + 1 } : {}),

@@ -14,7 +14,7 @@ use Devgeek\BeaconAdmin\Schema\Domain\UnknownStatePath;
  * Takes state written by the browser and keeps only what the rebuilt schema declares. A path
  * that no component declares is refused, never silently kept. A declared value may hold any
  * shape below it. The value of a disabled component, or of one under a disabled container, is replaced
- * by the baseline's, so the browser cannot change it. Hidden and disabled follow ResolveVisibility, over
+ * by the baseline's, and so is the value of a hidden component, so the browser cannot change either. Hidden and disabled follow ResolveVisibility, over
  * the component and its ancestors; a hidden component is not evaluated further. The conditions are
  * read from the baseline and from the submitted state before anything is put back: disabled in either
  * means disabled, so a forged value can lock a component but never unlock it.
@@ -117,7 +117,7 @@ final readonly class AcceptState
     }
 
     /**
-     * Shown, with the component or an ancestor disabled, when read from this state.
+     * Hidden, or shown with the component or an ancestor disabled, when read from this state.
      *
      * @throws \Throwable
      */
@@ -125,7 +125,12 @@ final readonly class AcceptState
     {
         $context = ResolveVisibility::context($store->within($declaration->path), $this->operation, $declaration->definition->key());
 
-        return !$this->visibility->isHiddenWithin($declaration->ancestors, $declaration->definition, $context)
-            && $this->visibility->isDisabledWithin($declaration->ancestors, $declaration->definition, $context);
+        // Hidden first, and it short-circuits: the browser never saw a hidden field, so it cannot write it,
+        // and no rule of a hidden subtree is evaluated.
+        if ($this->visibility->isHiddenWithin($declaration->ancestors, $declaration->definition, $context)) {
+            return true;
+        }
+
+        return $this->visibility->isDisabledWithin($declaration->ancestors, $declaration->definition, $context);
     }
 }

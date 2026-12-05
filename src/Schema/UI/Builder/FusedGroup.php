@@ -70,7 +70,7 @@ class FusedGroup extends ComponentBuilder implements DefinesComponent
      */
     public function columns(int|array $columns): static
     {
-        $this->columns = ResponsiveValue::of($columns);
+        $this->columns = ResponsiveValue::of($columns, containers: true);
 
         return $this;
     }

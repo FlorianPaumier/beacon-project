@@ -53,6 +53,7 @@ final readonly class CalloutRenderer implements DefinitionRenderer
             'id' => $path->htmlId(),
             'color' => $color,
             'status' => $status->value,
+            'icon' => $definition->icon,
             'role' => $definition->role?->value,
             'heading' => $scope->label('heading', $definition->heading),
             'description' => $scope->label('description', $definition->description),

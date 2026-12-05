@@ -71,11 +71,16 @@ final readonly class DehydrateState
         $policy = $declaration->definition->statePolicy();
 
         if ($isHidden($declaration)) {
-            return $policy->dehydratedWhenHidden && $this->flag($policy->dehydrated, $reader);
+            return $policy->dehydratedWhenHidden && $this->flag($policy->dehydrated, $reader) && !$this->isDisabled($declaration, $reader, $isDisabled);
         }
 
-        return $this->flag($policy->dehydrated, $reader)
-            && !(null === $isDisabled ? $this->flag($policy->disabled, $reader) : $isDisabled($declaration));
+        return $this->flag($policy->dehydrated, $reader) && !$this->isDisabled($declaration, $reader, $isDisabled);
+    }
+
+    /** @param (\Closure(StateDeclaration): bool)|null $isDisabled */
+    private function isDisabled(StateDeclaration $declaration, StateStore $reader, ?\Closure $isDisabled): bool
+    {
+        return null === $isDisabled ? $this->flag($declaration->definition->statePolicy()->disabled, $reader) : $isDisabled($declaration);
     }
 
     private function flag(bool|\Closure $value, StateStore $reader): bool
