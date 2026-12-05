@@ -11,6 +11,9 @@ use Devgeek\BeaconAdmin\Shared\Application\Port\HtmlSanitizer;
 use Devgeek\BeaconAdmin\Shared\Application\Port\ServiceArgumentResolver;
 use Devgeek\BeaconAdmin\Shared\Application\Port\UrlGenerator;
 use Devgeek\BeaconAdmin\Shared\Application\Port\ValueEvaluator;
+use Devgeek\BeaconAdmin\Shared\Domain\ColorRegistry;
+use Devgeek\BeaconAdmin\Shared\Domain\IconRegistry;
+use Devgeek\BeaconAdmin\Shared\Domain\SharedIconAlias;
 use Devgeek\BeaconAdmin\Shared\Infrastructure\ArgumentResolverChain;
 use Devgeek\BeaconAdmin\Shared\Infrastructure\LocatorServiceArgumentResolver;
 use Devgeek\BeaconAdmin\Shared\Infrastructure\SecurityAuthorizer;
@@ -28,6 +31,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ReferenceConfigura
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
+// @mago-expect lint:cyclomatic-complexity
 class BeaconAdminBundle extends AbstractBundle
 {
     private const array THEMES = [
@@ -81,6 +85,20 @@ class BeaconAdminBundle extends AbstractBundle
             ->end()
         ->end();
 
+        $root->arrayNode('icons')
+            ->info('Icon alias key to icon name, such as shared.modal.close: "lucide:x". Names are "set:name".')
+            ->useAttributeAsKey('alias')
+            ->normalizeKeys(false)
+            ->scalarPrototype()->cannotBeEmpty()->end()
+        ->end();
+
+        $root->arrayNode('colors')
+            ->info('Color name to one color (hex, rgb() or oklch()) that a palette is generated from, or to all eleven shades (50 to 950). Added to the built-in primary, gray, info, success, warning and danger.')
+            ->useAttributeAsKey('name')
+            ->normalizeKeys(false)
+            ->variablePrototype()->end()
+        ->end();
+
         $root->arrayNode('closure_services')
             ->info('Service ids, usually types, that closures may receive by parameter type. Nothing else is injected.')
             ->scalarPrototype()->cannotBeEmpty()->end()
@@ -106,6 +124,7 @@ class BeaconAdminBundle extends AbstractBundle
             ->end();
     }
 
+    /** @throws \Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException */
     #[\Override]
     public function prependExtension(ContainerConfigurator $configurator, ContainerBuilder $container): void
     {
@@ -115,6 +134,15 @@ class BeaconAdminBundle extends AbstractBundle
         $container->prependExtensionConfig('twig_component', [
             'defaults' => [__NAMESPACE__.'\\Shared\\UI\\' => '@BeaconAdmin/components/'],
         ]);
+
+        // Icons are drawn by symfony/ux-icons when the application has it.
+        $bundles = $container->getParameter('kernel.bundles');
+
+        if (\is_array($bundles) && null !== ($bundles['UXIconsBundle'] ?? null)) {
+            $container->prependExtensionConfig('ux_icons', [
+                'icon_sets' => ['heroicons' => ['path' => \dirname(__DIR__).'/assets/icons/heroicons']],
+            ]);
+        }
     }
 
     /**
@@ -126,7 +154,7 @@ class BeaconAdminBundle extends AbstractBundle
     #[\Override]
     public function loadExtension(array $config, ContainerConfigurator $configurator, ContainerBuilder $container): void
     {
-        /** @var array{theme: array{default: string, stylesheets?: array<array-key, string>}, images: array<string, string>, toasts: array{max: int}, closure_services?: list<string>} $config */
+        /** @var array{theme: array{default: string, stylesheets?: array<array-key, string>}, images: array<string, string>, toasts: array{max: int}, icons?: array<string, string>, colors?: array<string, string|array<array-key, string>>, closure_services?: list<string>} $config */
         $default = $config['theme']['default'];
         $stylesheets = array_replace(self::THEMES, $config['theme']['stylesheets'] ?? []);
 
@@ -150,6 +178,20 @@ class BeaconAdminBundle extends AbstractBundle
             ->set(ImageExtension::class)
             ->args([$this->images($config['images'], $container)])
             ->tag('twig.extension');
+
+        $icons = $config['icons'] ?? [];
+        $colors = $config['colors'] ?? [];
+
+        // Built here too, so a bad name or color fails when the container is compiled.
+        new IconRegistry(SharedIconAlias::cases(), $icons);
+        ColorRegistry::create($colors);
+
+        $configurator->services()
+            ->set(IconRegistry::class)
+            ->args([SharedIconAlias::cases(), $icons])
+            ->set(ColorRegistry::class)
+            ->factory([ColorRegistry::class, 'create'])
+            ->args([$colors]);
 
         $references = [];
 

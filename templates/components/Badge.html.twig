@@ -1,1 +1,2 @@
-<span {{ attributes.defaults({class: 'bk-badge bk-color-' ~ color.value}) }}>{% block content %}{% endblock %}</span>
+{% set body %}{% if icon and (iconOnly or iconPosition.value == 'before') %}{{ component('BeaconAdmin:Icon', {icon: icon, size: 'xs'}) }}{% endif %}{% if not iconOnly %}{% block content %}{% endblock %}{% endif %}{% if icon and not iconOnly and iconPosition.value == 'after' %}{{ component('BeaconAdmin:Icon', {icon: icon, size: 'xs'}) }}{% endif %}{% endset %}
+<span {{ attributes.defaults({class: 'bk-badge bk-color-' ~ color.value}) }}{% if iconOnly %} aria-label="{{ label }}" role="img"{% endif %}>{{ body }}</span>

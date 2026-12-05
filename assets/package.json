@@ -3,6 +3,11 @@
     "license": "MIT",
     "symfony": {
         "controllers": {
+            "disabled-guard": {
+                "main": "dist/controllers/disabled-guard_controller.js",
+                "fetch": "lazy",
+                "enabled": true
+            },
             "modal": {
                 "main": "dist/controllers/modal_controller.js",
                 "fetch": "lazy",

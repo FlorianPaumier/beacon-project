@@ -10,5 +10,5 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 #[AsTwigComponent('BeaconAdmin:Spinner', template: '@BeaconAdmin/components/Spinner.html.twig')]
 class Spinner
 {
-    public string $label = 'Loading';
+    public ?string $label = null;
 }

@@ -12,13 +12,13 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 class Button
 {
     use HasColor;
+    use HasIcon;
 
     public Size $size = Size::Medium;
     public string $type = 'button';
     public ?string $href = null;
     public bool $outlined = false;
     public bool $neutral = false;
-    public bool $iconOnly = false;
     public bool $loading = false;
     public bool $disabled = false;
 

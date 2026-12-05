@@ -7,10 +7,11 @@ namespace Devgeek\BeaconAdmin\Shared\UI\Builder;
 use Devgeek\BeaconAdmin\Shared\Domain\BadgeDefinition;
 use Devgeek\BeaconAdmin\Shared\Domain\Color;
 use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetColor;
+use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetIcon;
 use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetLabel;
 
 /**
- * A badge has no icon yet, so hiddenLabel() has no effect on it.
+ * hiddenLabel() makes an icon-only badge, and only has an effect together with an icon.
  *
  * @api
  *
@@ -19,6 +20,7 @@ use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetLabel;
 class Badge extends ComponentBuilder
 {
     use CanSetColor;
+    use CanSetIcon;
     use CanSetLabel;
 
     protected function __construct(
@@ -47,6 +49,9 @@ class Badge extends ComponentBuilder
             key: $this->getKey(),
             label: $this->getLabel(),
             color: $this->getColor() ?? Color::Primary,
+            icon: $this->getIcon(),
+            iconPosition: $this->getIconPosition(),
+            hiddenLabel: $this->isHiddenLabel(),
         );
     }
 }

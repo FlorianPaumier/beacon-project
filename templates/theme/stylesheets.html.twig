@@ -3,3 +3,4 @@
 {% for path in beacon_theme.stylesheets %}
 <link rel="stylesheet" href="{{ asset(path) }}">
 {% endfor %}
+<style>{{ bk_palette_css() }}</style>

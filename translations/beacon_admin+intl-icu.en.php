@@ -1,0 +1,14 @@
+<?php
+
+declare(strict_types=1);
+
+// ICU message format. Hosts override a key with a file of the same domain in their own translations/ directory.
+return [
+    'modal.close' => 'Close',
+    'toast.dismiss' => 'Dismiss',
+    'toasts.count' => '{count, plural, =0 {No notifications} one {# notification} other {# notifications}}',
+    'pagination.label' => 'Pagination',
+    'pagination.page' => 'Page {number}',
+    'spinner.label' => 'Loading',
+    'progress.label' => 'Progress',
+];
