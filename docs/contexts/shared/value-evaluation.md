@@ -1,6 +1,6 @@
 # Value evaluation
 
-Context: Shared · Phase: 1 · Status: planned
+Context: Shared · Phase: 1 · Status: built
 
 ## Filament concept
 Most settings accept a literal or a closure. The closure declares what it needs as parameters and the framework injects them. Sources: `core/utility-injection.md`, `core/component-base-and-evaluation.md`.
@@ -49,7 +49,7 @@ Shared defines the mechanism only. Each context adds names to the context it pas
 Builders will store closures untouched in definitions. A use case or a UI component holding the evaluator resolves them at render or execution time. Builders and definitions never call a container. Definitions are rebuilt on every request and never serialized.
 
 ### Which services are injectable
-The locator will hold only services that opt in, by tag or bundle configuration. A private service that did not opt in cannot be injected. Doctrine entities are never created or fetched by the resolver: a record is injected only when the caller supplies it.
+The locator holds only the services listed under `beacon_admin.closure_services`. A private service that did not opt in cannot be injected. Doctrine entities are never created or fetched by the resolver: a record is injected only when the caller supplies it.
 
 ## Usage
 

@@ -2,15 +2,27 @@
 
 Raised while translating the reference. None is settled; the phase column says by when it must be.
 
-## Spike (phase 0)
+## LiveComponent
+
+Read from the source and documentation of `symfony/ux-live-component` 3.8.1. Nothing was run.
+
+### Answered
+
+| Question | Answer |
+|---|---|
+| How many firewalls? | One for the whole admin (maintainer decision, 2026-12-05), so one live route under it serves every component. |
+| Does the panel firewall cover the live endpoint? | Not on the default route. Import a route under the panel path and set `#[AsLiveComponent(route: ...)]`: the component is then only served by that route (404 elsewhere). Every component, children included, must declare it. A firewall is not authorization. |
+| What CSRF protection do live requests have? | No token. The request must send `X-Requested-With: XMLHttpRequest` and the live `Accept` type, so CORS must never allow foreign origins. The check is off in test mode. Endpoints that are not live need their own protection. |
+| Does `LiveCollectionType` keep a stable identity per row? | Integer keys, never reused after a removal. There is no move action, so reordering needs our own action and row id. |
+| Are its `addCollectionItem` and `removeCollectionItem` actions safe as they are? | They check no permission, `allow_add`, `allow_delete` or row limit. Override them to authorize, and keep limits in validation. |
+| Can a page with one root component have lazy or polling children? | Yes: `loading="lazy"` or `"defer"`, and a `key` per child. Each child is its own request, so it authorizes itself. |
+
+### Open
 
 | Question | Why it matters |
 |---|---|
-| The LiveComponent endpoint sits outside the panel path by default. Does the panel firewall cover it? | Unprotected server actions |
-| What CSRF protection do live requests have? | Upload and action safety |
-| `ModalFormFactory` must not expose Symfony types, yet `ComponentWithFormTrait` needs a form object. | ADR 0002 may need revision |
-| Does `LiveCollectionType` keep a stable identity per row? | Repeater and modal-in-row |
-| One root LiveComponent per page (ADR 0001) against lazy or polling child widgets. | ADR 0001 may need an exception |
+| `ComponentWithFormTrait::instantiateForm()` returns a `FormInterface`, which an Application port may not expose. Where does the modal form contract live? | ADR 0002 and `ModalFormFactory` may need revision |
+| Should ADR 0001 state that read-only child widgets are allowed? | Widgets |
 
 ## Design
 

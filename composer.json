@@ -19,6 +19,7 @@
     ],
     "require": {
         "php": ">=8.4",
+        "psr/container": "^2.0",
         "symfony/asset": "^7.4|^8.0",
         "symfony/asset-mapper": "^7.4|^8.0",
         "symfony/config": "^7.4|^8.0",
@@ -26,6 +27,7 @@
         "symfony/framework-bundle": "^7.4|^8.0",
         "symfony/http-kernel": "^7.4|^8.0",
         "symfony/stimulus-bundle": "^3.0",
+        "symfony/translation": "^7.4|^8.0",
         "symfony/twig-bundle": "^7.4|^8.0",
         "symfony/ux-live-component": "^3.0",
         "symfony/ux-twig-component": "^3.0",

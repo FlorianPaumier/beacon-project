@@ -5,6 +5,10 @@ All notable changes to Beacon Admin are documented in this file.
 ## [Unreleased] — 0.3.0
 
 ### Added
+- `ValueEvaluator`: closure values with parameters injected by type, then name; services only through `beacon_admin.closure_services`
+- `ComponentBuilder` base with the `CanSetLabel` and `CanSetColor` traits
+- `ComponentKey`, `Label` and the `bk_label` Twig filter
+- Requires `psr/container` and `symfony/translation`
 - Deptrac checks for layers and contexts (`make deptrac`, part of `make check` and CI)
 - Stimulus controllers written in TypeScript and shipped compiled in `assets/dist/` (`make assets`)
 

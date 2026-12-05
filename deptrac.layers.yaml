@@ -11,7 +11,7 @@ deptrac:
     - { name: Symfony, collectors: [{ type: classNameRegex, value: '#^Symfony\\#' }] }
     - { name: Doctrine, collectors: [{ type: classNameRegex, value: '#^Doctrine\\#' }] }
     - { name: Twig, collectors: [{ type: classNameRegex, value: '#^Twig\\#' }] }
-    - { name: Vendor, collectors: [{ type: classNameRegex, value: '#^(League|OpenSpout)\\#' }] }
+    - { name: Vendor, collectors: [{ type: classNameRegex, value: '#^(League|OpenSpout|Psr)\\#' }] }
   ruleset:
     Domain: ~
     Application: [Domain]

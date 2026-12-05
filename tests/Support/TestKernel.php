@@ -46,12 +46,16 @@ class TestKernel extends Kernel
             'test' => 'nontest' !== $this->environment,
             'session' => ['storage_factory_id' => 'session.storage.factory.mock_file'],
             'property_info' => ['enabled' => true],
+            'translator' => ['fallbacks' => ['en']],
         ]);
         $container->extension('twig', ['default_path' => __DIR__.'/templates', 'strict_variables' => true]);
         $container->extension('twig_component', ['anonymous_template_directory' => 'components/', 'defaults' => []]);
         if ('onetoast' === $this->environment) {
             $container->extension('beacon_admin', ['toasts' => ['max' => 1]]);
         }
+
+        $container->extension('beacon_admin', ['closure_services' => [\Symfony\Contracts\Translation\TranslatorInterface::class]]);
+        $container->services()->alias('test.evaluator', \Devgeek\BeaconAdmin\Shared\Application\Port\ValueEvaluator::class)->public();
 
         $container->services()->set('logger', \Psr\Log\NullLogger::class);
     }

@@ -5,7 +5,7 @@ COMPOSE := docker compose
 # Dependencies are resolved inside the container before every command.
 RUN = $(COMPOSE) run --rm $(1) sh -c 'composer update --no-interaction --no-progress --quiet && $(2)'
 PARATEST := vendor/bin/paratest
-PHPSTAN := vendor/bin/phpstan analyse --level 6 --no-progress
+PHPSTAN := vendor/bin/phpstan analyse --level 6 --no-progress --memory-limit=512M
 CSFIXER := vendor/bin/php-cs-fixer fix --dry-run --diff --allow-risky=yes
 DEPTRAC := composer deptrac
 # Any finding, down to notes, fails the run.

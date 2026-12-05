@@ -43,7 +43,7 @@ jobs:
         if: matrix.coverage != 'none'
       - run: vendor/bin/paratest
         if: matrix.coverage == 'none'
-      - run: vendor/bin/phpstan analyse --level 6
+      - run: vendor/bin/phpstan analyse --level 6 --memory-limit=512M
       - run: vendor/bin/mago lint --minimum-fail-level=note
       - run: vendor/bin/mago analyze --minimum-fail-level=note
       # PHP CS Fixer does not support PHP 8.6 yet.

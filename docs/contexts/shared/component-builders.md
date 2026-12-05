@@ -1,6 +1,6 @@
 # Component builders
 
-Context: Shared · Phase: 1 · Status: planned
+Context: Shared · Phase: 1 · Status: partly built
 
 ## Filament concept
 Every configurable object shares one fluent base: `make()`, a `setUp()` defaults hook, global defaults, macros and reusable setter traits. A second base class adds view rendering. Sources: `core/component-base-and-evaluation.md`, `core/support-core.md`.
@@ -19,7 +19,7 @@ Beacon will split Filament's one object into three: a mutable builder, an immuta
 | UI | `Builder/ComponentBuilder` | Abstract base: protected constructor, `setUp()`, `key()`, `when()`, `evaluate`-ready setters |
 | UI | `Builder/Concerns/*` | Setter traits listed below |
 
-`make()` will be declared by each concrete builder, because signatures differ (a name, a label or nothing). It will call `setUp()` before returning.
+`make()` is declared by each concrete builder, because signatures differ (a name, a label or nothing). It calls `setUp()` before returning. A subclassable builder that uses `new static()` carries `@phpstan-consistent-constructor`.
 
 ### Keys
 - A key will be explicit (`->key('billing')`) or derived from the builder name and its position in the parent.
@@ -30,17 +30,17 @@ Beacon will split Filament's one object into three: a mutable builder, an immuta
 
 | Trait | Setters |
 |---|---|
-| `HasLabel` | `label()`, `hiddenLabel()` |
-| `HasColor` | `color()`, see [colors](colors.md) |
-| `HasIcon` | `icon()`, `iconPosition()`, `iconSize()`, `iconColor()` |
-| `HasTooltip` | `tooltip()` |
-| `HasBadge` | `badge()`, `badgeColor()`, `badgeTooltip()` |
-| `HasPlaceholder` | `placeholder()` |
-| `HasAlignment` | `alignment()`, `alignStart()`, `alignCenter()`, `alignEnd()`, `verticalAlignment()` |
-| `HasTypography` | `weight()`, `fontFamily()`, `lineClamp()`, `wrap()` |
-| `HasWidth` | `width()` |
+| `CanSetLabel` | `label()`, `hiddenLabel()` |
+| `CanSetColor` | `color()`, see [colors](colors.md) |
+| `CanSetIcon` | `icon()`, `iconPosition()`, `iconSize()`, `iconColor()` |
+| `CanSetTooltip` | `tooltip()` |
+| `CanSetBadge` | `badge()`, `badgeColor()`, `badgeTooltip()` |
+| `CanSetPlaceholder` | `placeholder()` |
+| `CanSetAlignment` | `alignment()`, `alignStart()`, `alignCenter()`, `alignEnd()`, `verticalAlignment()` |
+| `CanSetTypography` | `weight()`, `fontFamily()`, `lineClamp()`, `wrap()` |
+| `CanSetWidth` | `width()` |
 | `CanBeCopied` | `copyable()`, `copyableState()`, `copyMessage()`, `copyMessageDuration()` |
-| `HasExtraAttributes` | `extraAttributes(array, bool $merge = false)` |
+| `CanSetExtraAttributes` | `extraAttributes(array, bool $merge = false)` |
 
 Traits are UI code. The definitions they compile to will carry the same values as constructor properties. Column spans and ordering are layout rules and belong to Schema. Number, money, date and timezone formats will be bundle configuration read by formatters, not static class state.
 
@@ -51,7 +51,7 @@ use Devgeek\BeaconAdmin\Shared\UI\Builder\ComponentBuilder;
 
 class StatusPill extends ComponentBuilder
 {
-    use HasColor, HasIcon, HasLabel;
+    use CanSetColor, CanSetIcon, CanSetLabel;
 
     public static function make(string $name): static
     {
@@ -80,4 +80,4 @@ $definition = StatusPill::make('status')->label('Status')->toDefinition();
 - **Trait lifecycle hooks** (`callHook`) are dropped. Contexts will use explicit methods or events.
 - **Views on the base object** are dropped. Builders will not render, and no public method will be exposed to a template automatically. Replacing a template is done on the Twig component, see [design system](design-system.md).
 - `extraAttributes()` values will be escaped by Twig, unlike parts of Filament. Attribute names are still developer-trusted: never build them from user input.
-- Builder trait names such as `HasLabel` collide with the enum contracts of the same name. Keep them in different namespaces, or rename the traits before implementation.
+- Filament names builder traits and enum contracts alike. Beacon keeps `Has*` for the contracts and names the builder traits `CanSet*`. Only `CanSetLabel` and `CanSetColor` exist; each other trait arrives with its first component.

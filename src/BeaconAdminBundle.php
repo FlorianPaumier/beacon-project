@@ -6,11 +6,18 @@ namespace Devgeek\BeaconAdmin;
 
 use Devgeek\BeaconAdmin\Panel\UI\Twig\ImageExtension;
 use Devgeek\BeaconAdmin\Panel\UI\Twig\ThemeExtension;
+use Devgeek\BeaconAdmin\Shared\Application\Port\ServiceArgumentResolver;
+use Devgeek\BeaconAdmin\Shared\Application\Port\ValueEvaluator;
+use Devgeek\BeaconAdmin\Shared\Infrastructure\ArgumentResolverChain;
+use Devgeek\BeaconAdmin\Shared\Infrastructure\LocatorServiceArgumentResolver;
 use Devgeek\BeaconAdmin\Shared\UI\Live\Toasts;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Resource\FileExistenceResource;
+use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ReferenceConfigurator;
+use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
 class BeaconAdminBundle extends AbstractBundle
@@ -66,6 +73,11 @@ class BeaconAdminBundle extends AbstractBundle
             ->end()
         ->end();
 
+        $root->arrayNode('closure_services')
+            ->info('Service ids, usually types, that closures may receive by parameter type. Nothing else is injected.')
+            ->scalarPrototype()->cannotBeEmpty()->end()
+        ->end();
+
         $root
                 ->arrayNode('theme')
                     ->addDefaultsIfNotSet()
@@ -106,7 +118,7 @@ class BeaconAdminBundle extends AbstractBundle
     #[\Override]
     public function loadExtension(array $config, ContainerConfigurator $configurator, ContainerBuilder $container): void
     {
-        /** @var array{theme: array{default: string, stylesheets?: array<array-key, string>}, images: array<string, string>, toasts: array{max: int}} $config */
+        /** @var array{theme: array{default: string, stylesheets?: array<array-key, string>}, images: array<string, string>, toasts: array{max: int}, closure_services?: list<string>} $config */
         $default = $config['theme']['default'];
         $stylesheets = array_replace(self::THEMES, $config['theme']['stylesheets'] ?? []);
 
@@ -131,9 +143,23 @@ class BeaconAdminBundle extends AbstractBundle
             ->args([$this->images($config['images'], $container)])
             ->tag('twig.extension');
 
+        $references = [];
+
+        foreach ($config['closure_services'] ?? [] as $id) {
+            $references[$id] = new Reference($id);
+        }
+
+        $configurator->services()
+            ->set(LocatorServiceArgumentResolver::class)
+            ->args([ServiceLocatorTagPass::register($container, $references)])
+            ->alias(ServiceArgumentResolver::class, LocatorServiceArgumentResolver::class)
+            ->set(ArgumentResolverChain::class)
+            ->args([new ReferenceConfigurator(ServiceArgumentResolver::class)])
+            ->alias(ValueEvaluator::class, ArgumentResolverChain::class);
+
         $components = $configurator->services()->defaults()->autowire()->autoconfigure();
         $components->load(__NAMESPACE__.'\\Shared\\UI\\', __DIR__.'/Shared/UI/**/*{.php}')
-            ->exclude(__DIR__.'/Shared/UI/**/{._*,Has*}');
+            ->exclude([__DIR__.'/Shared/UI/**/{._*,Has*}', __DIR__.'/Shared/UI/Builder']);
         $configurator->services()->get(Toasts::class)->arg('$max', $config['toasts']['max']);
     }
 
