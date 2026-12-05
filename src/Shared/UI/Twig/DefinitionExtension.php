@@ -35,8 +35,11 @@ class DefinitionExtension extends AbstractExtension
 
     private function keyOf(object $definition): ?ComponentKey
     {
-        // @mago-expect analysis:ambiguous-object-property-access
-        return property_exists($definition, 'key') && $definition->key instanceof ComponentKey ? $definition->key : null;
+        // A public "key" property (Shared definitions) or a key() method (Schema's contract, which Shared cannot name).
+        // @mago-expect analysis:mixed-assignment,ambiguous-object-method-access
+        $key = get_object_vars($definition)['key'] ?? (method_exists($definition, 'key') ? $definition->key() : null);
+
+        return $key instanceof ComponentKey ? $key : null;
     }
 
     /**
