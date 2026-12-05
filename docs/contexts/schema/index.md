@@ -27,8 +27,8 @@ Schema will define the component contract. Action and Form components will imple
 | Page | Concept | Phase | Status |
 |---|---|---|---|
 | [Schema tree](schema-tree.md) | Container, component contract, page host | 1 | partly built |
-| [Keys and hierarchy](keys-and-hierarchy.md) | Stable keys, paths, child slots | 1 | partly built |
-| [State](state.md) | State paths, fill, dehydrate, casts | 1 | partly built |
+| [Keys and hierarchy](keys-and-hierarchy.md) | Stable keys, paths, child slots | 1 | built |
+| [State](state.md) | State paths, fill, dehydrate, casts | 1 | built |
 | [Reactivity](reactivity.md) | Live updates, update hooks, polling | 2 | spike |
 | [Visibility and disabling](visibility.md) | Server and client conditions | 1 | partly built |
 | [Layout](layout.md) | Grid, flex, fieldset, group, fused group | 1 | partly built |

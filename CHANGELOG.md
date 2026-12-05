@@ -26,6 +26,9 @@ All notable changes to Beacon Admin are documented in this file.
 - `Fieldset`, `Flex` and `FusedGroup` builders, definitions and renderers
 - Collapsible sections: toggle button with `aria-expanded` and `aria-controls`, `collapsed()`, `persistCollapsed()`, `aside()` and the `compact()`, `contained()`, `divided()` and `secondary()` variants
 - `bk-section` and `bk-schema` Stimulus controllers: collapse, persistence, and reveal of invalid fields after a failed submit
+- `Operation` and `Schema::operation()`; `BuildSchema` compiles a schema for one request; `SchemaHost` trait for the root LiveComponent: rebuilds named schemas, holds one writable `state` prop checked against them on every request (`AcceptState`: a forged path is refused with a 400, a disabled value is put back), `locateComponent()` for LiveActions
+- `HasState` builder trait (`statePath()`, `default()`, hooks, `dehydrated()`), and `HookInvoker` so hook closures resolve their parameters through `ValueEvaluator`
+- Non-inheritable keys (`Group::nonInheritableKey()`), `ComponentLocator::findWhere()` and the ancestors of each placed component
 - Schema state: `StateTree`, `StatePolicy`, `StateReader` and `StateWriter` (typed readers), `StateStore`, `HydrateState`, `DehydrateState` and `CollectStateDeclarations`
 - `ComponentBuilder` base with the `CanSetLabel` and `CanSetColor` traits
 - `Button`, `Badge` and `Modal` builders with `ButtonDefinition`, `BadgeDefinition` and `ModalDefinition`, and the `CanSetSize` trait

@@ -29,6 +29,8 @@ class Group extends ComponentBuilder implements DefinesComponent
 
     private ?string $statePath = null;
 
+    private bool $inheritsKey = true;
+
     public static function make(): static
     {
         $builder = new static();
@@ -49,6 +51,19 @@ class Group extends ComponentBuilder implements DefinesComponent
     public function schema(array $components): static
     {
         return $this->setChildComponents(ChildSlot::Default, $components);
+    }
+
+    /** The keys of the children start at this group's parent: this group's key is left out of them. */
+    public function nonInheritableKey(): static
+    {
+        $this->inheritsKey = false;
+
+        return $this;
+    }
+
+    public function inheritsKey(): bool
+    {
+        return $this->inheritsKey;
     }
 
     public function getStatePath(): ?string
@@ -72,6 +87,7 @@ class Group extends ComponentBuilder implements DefinesComponent
             slots: $this->compileChildSlots(),
             visibility: $this->toVisibility(),
             placement: $this->getPlacement(),
+            inheritsKey: $this->inheritsKey,
         );
     }
 }

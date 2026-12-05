@@ -12,7 +12,7 @@ use Devgeek\BeaconAdmin\Schema\Domain\SchemaDefinition;
 use Devgeek\BeaconAdmin\Schema\Domain\StatePath;
 
 /**
- * Finds a component of a freshly built tree by absolute key or state path.
+ * Finds a component of a freshly built tree by absolute key, state path or predicate.
  *
  * @api
  */
@@ -23,6 +23,9 @@ final class ComponentLocator
 
     /** @var list<PlacedComponent> */
     private array $withStatePath = [];
+
+    /** @var list<PlacedComponent> */
+    private array $all = [];
 
     /**
      * @throws DuplicateComponentKey
@@ -36,6 +39,7 @@ final class ComponentLocator
             }
 
             $this->byKey[$placed->path->value] = $placed;
+            $this->all[] = $placed;
             if (null !== $placed->statePath) {
                 $this->withStatePath[] = $placed;
             }
@@ -48,6 +52,18 @@ final class ComponentLocator
         $path = \is_string($path) ? ComponentPath::fromString($path) : $path;
 
         return \array_key_exists($path->value, $this->byKey) ? $this->byKey[$path->value]->definition : null;
+    }
+
+    /**
+     * Every component the predicate accepts, in tree order.
+     *
+     * @param \Closure(PlacedComponent): bool $predicate
+     *
+     * @return list<PlacedComponent>
+     */
+    public function findWhere(\Closure $predicate): array
+    {
+        return array_values(array_filter($this->all, $predicate));
     }
 
     /**

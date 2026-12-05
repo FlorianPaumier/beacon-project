@@ -1,6 +1,6 @@
 # Keys and hierarchy
 
-Context: Schema · Phase: 1 · Status: partly built
+Context: Schema · Phase: 1 · Status: built
 
 ## Filament concept
 Components form a tree of schemas, components and named child schemas. Keys identify components; state paths address data. Sources: `forms/schema-keys-and-hierarchy.md`.
@@ -65,4 +65,4 @@ $schema->headingLevel(3)->components([
 - Component metadata (`meta()`) and extra HTML attributes will be kept as plain arrays.
 - Per-component wrapper view overrides will be replaced by Twig template overrides; the mechanism is not designed yet.
 - Finding rows by key after reordering is a Phase 0 spike item.
-- Built in 0.3: `ComponentPath`, `StatePath`, `ChildSlot` (default, header, footer), `HeadingLevel`, `KeyCollisionGuard` and `ComponentLocator`. `key()` lives on the shared `ComponentBuilder`. The schema root adds no segment to absolute keys. A builder without a key gets `type-position` (such as `section-0`), counted across all slots of its parent. Rendering gives each component the HTML id `bk-` + its absolute key (`ComponentPath::htmlId()`). Not built: non-inheritable keys, repeater item keys and locating by predicate.
+- Built in 0.3: `ComponentPath`, `StatePath`, `ChildSlot` (default, header, footer), `HeadingLevel`, `KeyCollisionGuard` and `ComponentLocator`. `key()` lives on the shared `ComponentBuilder`. The schema root adds no segment to absolute keys. A builder without a key gets `type-position` (such as `section-0`), counted across all slots of its parent. Rendering gives each component the HTML id `bk-` + its absolute key (`ComponentPath::htmlId()`). Also built: non-inheritable keys (a definition implements `KeyInheritance`; `Group::nonInheritableKey()` leaves the group's key out of its descendants' absolute keys, and collisions are still refused) and `ComponentLocator::findWhere()`, which takes a predicate over `PlacedComponent` (definition, absolute key, state path, ancestors). Not built: repeater item keys, which belong to the repeater in Form (phase 2); `ComponentKey` and `ComponentPath` already accept the stable item identifier they will use.

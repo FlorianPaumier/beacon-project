@@ -11,10 +11,12 @@ namespace Devgeek\BeaconAdmin\Schema\Domain;
  */
 final readonly class StateDeclaration
 {
+    /** @param list<ComponentDefinition> $ancestors the components around it, from the root down */
     public function __construct(
         public StatePath $path,
         public ComponentPath $component,
         public HoldsState&ComponentDefinition $definition,
+        public array $ancestors = [],
     ) {
     }
 }

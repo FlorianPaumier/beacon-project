@@ -11,15 +11,17 @@ use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
  *
  * @api
  */
-final readonly class GroupDefinition implements ComponentDefinition, Placeable
+final readonly class GroupDefinition implements ComponentDefinition, KeyInheritance, Placeable
 {
     // @mago-expect analysis:unhandled-thrown-type
+    // @mago-expect lint:excessive-parameter-list
     public function __construct(
         private ComponentKey $key,
         private ?StatePath $statePath = null,
         private ChildSlots $slots = new ChildSlots(),
         private Visibility $visibility = new Visibility(),
         private GridPlacement $placement = new GridPlacement(),
+        private bool $inheritsKey = true,
     ) {
     }
 
@@ -51,5 +53,11 @@ final readonly class GroupDefinition implements ComponentDefinition, Placeable
     public function placement(): GridPlacement
     {
         return $this->placement;
+    }
+
+    #[\Override]
+    public function inheritsKey(): bool
+    {
+        return $this->inheritsKey;
     }
 }

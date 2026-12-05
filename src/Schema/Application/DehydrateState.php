@@ -17,11 +17,17 @@ use Devgeek\BeaconAdmin\Schema\Domain\StateTree;
  */
 final readonly class DehydrateState
 {
+    public function __construct(
+        private HookInvoker $invoke = new HookInvoker(),
+    ) {
+    }
+
     /**
      * @param list<StateDeclaration>           $declarations parents first
      * @param \Closure(StateDeclaration): bool $isHidden     whether the component, or an ancestor, is hidden
      *
      * @throws \InvalidArgumentException
+     * @throws \Throwable                whatever a hook or a condition throws
      */
     public function __invoke(array $declarations, StateTree $state, \Closure $isHidden): StateTree
     {
@@ -44,7 +50,7 @@ final readonly class DehydrateState
 
             if (null !== $transform) {
                 // @mago-expect analysis:mixed-assignment
-                $value = $transform($value);
+                $value = ($this->invoke)($transform, $reader->within($declaration->path), [$value]);
             }
 
             $result = $result->with($declaration->path, $value);
@@ -54,7 +60,9 @@ final readonly class DehydrateState
         return $result;
     }
 
-    /** @param \Closure(StateDeclaration): bool $isHidden */
+    /**
+     * @param \Closure(StateDeclaration): bool $isHidden
+     */
     private function isKept(StateDeclaration $declaration, StateStore $reader, \Closure $isHidden): bool
     {
         $policy = $declaration->definition->statePolicy();
@@ -67,6 +75,6 @@ final readonly class DehydrateState
     private function flag(bool|\Closure $value, StateStore $reader): bool
     {
         // @mago-expect analysis:mixed-operand
-        return \is_bool($value) ? $value : (bool) $value($reader);
+        return \is_bool($value) ? $value : (bool) ($this->invoke)($value, $reader, [$reader]);
     }
 }

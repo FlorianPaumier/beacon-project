@@ -16,10 +16,16 @@ use Devgeek\BeaconAdmin\Schema\Domain\StateTree;
  */
 final readonly class HydrateState
 {
+    public function __construct(
+        private HookInvoker $invoke = new HookInvoker(),
+    ) {
+    }
+
     /**
      * @param list<StateDeclaration> $declarations parents first, as CollectStateDeclarations lists them
      *
      * @throws \InvalidArgumentException
+     * @throws \Throwable                whatever a hook throws
      */
     public function __invoke(array $declarations, StateTree $source = new StateTree()): StateTree
     {
@@ -38,7 +44,8 @@ final readonly class HydrateState
             $hook = $declaration->definition->afterStateHydrated();
 
             if (null !== $hook) {
-                $hook($store->get('/'.$declaration->path->value), $store->within($declaration->path));
+                $within = $store->within($declaration->path);
+                ($this->invoke)($hook, $within, [$store->get('/'.$declaration->path->value), $within]);
             }
         }
 

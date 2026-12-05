@@ -23,6 +23,7 @@ final readonly class StateField implements ComponentDefinition, HoldsState
         private StatePolicy $policy = new StatePolicy(),
         private ?\Closure $afterHydrated = null,
         private ?\Closure $dehydrateUsing = null,
+        private Visibility $visibility = new Visibility(),
     ) {
     }
 
@@ -43,7 +44,7 @@ final readonly class StateField implements ComponentDefinition, HoldsState
     #[\Override]
     public function visibility(): Visibility
     {
-        return new Visibility();
+        return $this->visibility;
     }
 
     #[\Override]
