@@ -111,9 +111,27 @@ final class VisibilityPassTest extends DefinitionTestCase
         $data = (new DehydrateState())(
             (new CollectStateDeclarations())($schema),
             $state,
+            /** @throws \OutOfBoundsException */
             static fn (StateDeclaration $declaration): bool => $pass->isHidden($declaration->component),
         );
 
         static::assertSame(['other' => 'kept'], $data->toArray());
+    }
+
+    /** @throws \Throwable */
+    public function testAPassUsesTheKeysOfTheWalkerAndRefusesAnUnknownPath(): void
+    {
+        $schema = Schema::make()->components([
+            Group::make()->key('wrapper')->nonInheritableKey()->hidden()->schema([Text::make('x')->key('city')]),
+        ])->toDefinition();
+
+        $pass = $this->resolver()->resolve($schema, $this->context());
+
+        static::assertTrue($pass->isHidden(ComponentPath::fromString('wrapper')));
+        static::assertTrue($pass->isHidden(ComponentPath::fromString('city')));
+
+        $this->expectException(\OutOfBoundsException::class);
+        $this->expectExceptionMessageIsOrContains('No component "wrapper.city"');
+        $pass->isHidden(ComponentPath::fromString('wrapper.city'));
     }
 }

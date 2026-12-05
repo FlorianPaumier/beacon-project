@@ -45,7 +45,7 @@ final readonly class GroupRenderer implements DefinitionRenderer
             'id' => $path->htmlId(),
             'style' => $multiple ? PlacementStyle::responsive('columns', $columns) : null,
             'container' => null !== $columns && $multiple && [] !== $columns->container,
-            'body' => $this->rendering->children([...$definition->slots()->header, ...$definition->slots()->default, ...$definition->slots()->footer], $path, $this->rendering->level(), $context, columns: $columns),
+            'body' => $this->rendering->children([...$definition->slots()->header, ...$definition->slots()->default, ...$definition->slots()->footer], $this->rendering->base($definition), $this->rendering->level(), $context, columns: $columns),
         ]);
     }
 }

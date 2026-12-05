@@ -2,4 +2,5 @@
     <pre id="state">{{ this.state|json_encode|raw }}</pre>
     <pre id="saved">{{ this.saved|raw }}</pre>
     <pre id="opened">{{ this.opened }}</pre>
+    <div id="layout">{{ bk_render(this.schema('layout'), this.schemaContext()) }}</div>
 </div>

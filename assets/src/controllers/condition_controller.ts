@@ -11,10 +11,11 @@ interface Rule {
 
 /*
  * Shows its element while a field matches a declarative rule, without a round trip. The rule is JSON
- * data, never an expression. The effect is cosmetic: the element is only given the hidden attribute,
- * so the server still validates and reads every field inside it. The source field is the control
- * marked data-bk-state-path with the rule's path, else the control with that name or whose name ends
- * in [path]. Nothing happens, and the element stays visible, when no such control exists.
+ * data, never an expression, and its path is the absolute state path the server resolved. The effect is
+ * cosmetic: the element is only given the hidden attribute, so the server still validates and reads
+ * every field inside it. The source field is the control in the same .bk-schema marked
+ * data-bk-state-path with the rule's path, else the control with exactly that name. Nothing happens,
+ * and the element stays visible, outside a .bk-schema or when no such control exists.
  */
 export default class extends Controller<HTMLElement> {
     static values = { rule: Object };
@@ -22,11 +23,15 @@ export default class extends Controller<HTMLElement> {
     declare readonly ruleValue: Rule;
     declare readonly hasRuleValue: boolean;
 
-    private root: Document | HTMLElement = document;
+    private root: HTMLElement | null = null;
     private readonly onChange = (): void => this.apply();
 
     connect(): void {
-        this.root = this.element.closest<HTMLElement>('.bk-schema') ?? document;
+        this.root = this.element.closest<HTMLElement>('.bk-schema');
+        if (this.root === null) {
+            return;
+        }
+
         this.root.addEventListener('input', this.onChange);
         this.root.addEventListener('change', this.onChange);
         // A LiveComponent patch can replace fields without an input event.
@@ -35,9 +40,10 @@ export default class extends Controller<HTMLElement> {
     }
 
     disconnect(): void {
-        this.root.removeEventListener('input', this.onChange);
-        this.root.removeEventListener('change', this.onChange);
-        this.root.removeEventListener('bk:state-reset', this.onChange);
+        this.root?.removeEventListener('input', this.onChange);
+        this.root?.removeEventListener('change', this.onChange);
+        this.root?.removeEventListener('bk:state-reset', this.onChange);
+        this.root = null;
     }
 
     ruleValueChanged(): void {
@@ -45,11 +51,11 @@ export default class extends Controller<HTMLElement> {
     }
 
     apply(): void {
-        if (!this.hasRuleValue) {
+        if (!this.hasRuleValue || this.root === null) {
             return;
         }
 
-        const sources = this.sources(this.ruleValue.path);
+        const sources = this.sources(this.root, this.ruleValue.path);
         if (sources.length === 0) {
             this.element.hidden = false;
 
@@ -59,17 +65,12 @@ export default class extends Controller<HTMLElement> {
         this.element.hidden = !matches(this.ruleValue, read(sources));
     }
 
-    private sources(path: string): HTMLInputElement[] {
+    private sources(root: HTMLElement, path: string): HTMLInputElement[] {
         const escaped = CSS.escape(path);
-        const last = CSS.escape(path.split('.').pop() ?? path);
-        const candidates = [
-            `[data-bk-state-path="${escaped}"]`,
-            `[name="${escaped}"]`,
-            `[name$="[${last}]"]`,
-        ];
+        const candidates = [`[data-bk-state-path="${escaped}"]`, `[name="${escaped}"]`];
 
         for (const selector of candidates) {
-            const found = Array.from(this.root.querySelectorAll<HTMLInputElement>(selector)).filter(
+            const found = Array.from(root.querySelectorAll<HTMLInputElement>(selector)).filter(
                 (control) => !this.element.contains(control),
             );
             if (found.length > 0) {

@@ -11,6 +11,7 @@ use Devgeek\BeaconAdmin\Schema\Domain\Disableable;
 use Devgeek\BeaconAdmin\Schema\Domain\HeadingLevel;
 use Devgeek\BeaconAdmin\Schema\Domain\Placeable;
 use Devgeek\BeaconAdmin\Schema\Domain\ResponsiveValue;
+use Devgeek\BeaconAdmin\Schema\Domain\StatePath;
 use Devgeek\BeaconAdmin\Shared\Domain\Alignment;
 use Devgeek\BeaconAdmin\Shared\Domain\EvaluationContext;
 use Devgeek\BeaconAdmin\Shared\Domain\VerticalAlignment;
@@ -26,7 +27,7 @@ use Twig\Markup;
  *
  * @api
  */
-// @mago-expect lint:cyclomatic-complexity
+// @mago-expect lint:cyclomatic-complexity,too-many-methods
 final readonly class ComponentRendering
 {
     public function __construct(
@@ -61,6 +62,38 @@ final readonly class ComponentRendering
     public function path(ComponentDefinition $definition): ComponentPath
     {
         return $this->trail->parent()->child($definition->key());
+    }
+
+    /**
+     * Where the keys of the component's children start: its own path, or the current parent when its key is
+     * not inherited. Pass it to children() so rendered keys and ids equal those the walker and locator use.
+     */
+    public function base(ComponentDefinition $definition): ComponentPath
+    {
+        return $this->trail->parent()->base($definition);
+    }
+
+    /**
+     * Runs a render inside a state container, such as a schema's state path resolved against the current one.
+     *
+     * @template T
+     *
+     * @param \Closure(): T $render
+     *
+     * @return T
+     *
+     * @throws \Throwable whatever the render throws, or \InvalidArgumentException when the path climbs above the root
+     */
+    public function within(?StatePath $path, \Closure $render): mixed
+    {
+        $container = $this->trail->container();
+        $previous = $this->trail->moveTo($path?->resolve($container) ?? $container);
+
+        try {
+            return $render();
+        } finally {
+            $this->trail->moveTo($previous);
+        }
     }
 
     /** The heading level of the current position. */
@@ -98,7 +131,9 @@ final readonly class ComponentRendering
 
         try {
             foreach ($children as $child) {
-                $html .= $this->wrap($child, $this->decorate($child, $this->registry->render($child, $context), $context), $flex, $context);
+                // The descendants of a child with a state path sit in it, as in ComponentWalker.
+                $rendered = $this->within($child instanceof ComponentDefinition ? $child->statePath() : null, /** @throws \Throwable */ fn (): string => $this->registry->render($child, $context));
+                $html .= $this->wrap($child, $this->decorate($child, $rendered, $context), $flex, $context);
             }
         } finally {
             $this->trail->leave($previous);
@@ -109,8 +144,9 @@ final readonly class ComponentRendering
 
     /**
      * Puts what the browser needs around a rendered child: a disabled state, which disables every control
-     * inside, and the data of its browser rule. A child with neither is returned as it is. A hidden child
-     * is empty and stays so.
+     * inside, and the data of its browser rule, its path resolved to an absolute state path against the
+     * container the child sits in. A child with neither is returned as it is. A hidden child is empty and
+     * stays so.
      *
      * @throws \Throwable
      */
@@ -134,7 +170,7 @@ final readonly class ComponentRendering
             return $html;
         }
 
-        return $this->twig->render('@BeaconAdmin/render/conditional.html.twig', ['body' => $html, 'disabled' => $disabled, 'rule' => $browser?->toArray()]);
+        return $this->twig->render('@BeaconAdmin/render/conditional.html.twig', ['body' => $html, 'disabled' => $disabled, 'rule' => $browser?->resolve($this->trail->container())->toArray()]);
     }
 
     /** @throws \Throwable */

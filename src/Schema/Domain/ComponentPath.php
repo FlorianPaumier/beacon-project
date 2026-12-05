@@ -41,6 +41,16 @@ final readonly class ComponentPath
         return new self('' === $this->value ? $key->value : $this->value.'.'.$key->value);
     }
 
+    /**
+     * Where the keys of a component's children start, the component sitting under this path: at the
+     * component's own key, or here when it does not pass its key on (KeyInheritance). The one rule for
+     * walking, locating, resolving visibility and rendering.
+     */
+    public function base(ComponentDefinition $component): self
+    {
+        return $component instanceof KeyInheritance && !$component->inheritsKey() ? $this : $this->child($component->key());
+    }
+
     /** The value of the HTML id: stable across requests. Twig escapes it. */
     public function htmlId(): string
     {

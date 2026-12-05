@@ -6,6 +6,7 @@ All notable changes to Beacon Admin are documented in this file.
 
 ### Security
 - Button URLs accept only relative URLs and `http`, `https`, `mailto` and `tel`; `javascript:`, `data:` and protocol-relative URLs throw `InvalidDefinitionValue`
+- Schema hidden and disabled are decided by `ResolveVisibility` alone, over a component and its ancestors: `AcceptState` puts back values under a disabled container (conditions read from the baseline and the submitted state), `SchemaHost::submittedState()` and `locateComponent()` honor every rule, renderers use the walker's key rule, browser rule paths are absolute and an unknown `VisibilityPass` path throws
 
 ### Changed
 - Closure parameters that match several typed objects, or are `mixed`/untyped with no source, throw `UnresolvableParameter` instead of resolving to `null`; `beacon_admin.closure_services` entries must be existing classes or interfaces

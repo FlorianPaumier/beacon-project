@@ -9,8 +9,9 @@ use Devgeek\BeaconAdmin\Schema\Domain\StateTree;
 
 /**
  * Builds the data a caller receives from the state: a new tree with only the paths worth
- * keeping. A path is dropped when its component is not dehydrated, is disabled, or is hidden
- * without dehydratedWhenHidden. When components share a path, it stays while one of them is kept.
+ * keeping. A path is dropped when its component is hidden without dehydratedWhenHidden, is not
+ * dehydrated, or is disabled. Hidden is asked first: nothing else is evaluated for a hidden component
+ * but its own dehydrated flag when it is kept while hidden. When components share a path, it stays while one of them is kept.
  * Each kept value then goes through its dehydrateStateUsing transform.
  *
  * @api
@@ -23,13 +24,14 @@ final readonly class DehydrateState
     }
 
     /**
-     * @param list<StateDeclaration>           $declarations parents first
-     * @param \Closure(StateDeclaration): bool $isHidden     whether the component, or an ancestor, is hidden
+     * @param list<StateDeclaration>                  $declarations parents first
+     * @param \Closure(StateDeclaration): bool        $isHidden     whether the component, or an ancestor, is hidden
+     * @param (\Closure(StateDeclaration): bool)|null $isDisabled   whether the component, or an ancestor, is disabled; without it, only its own disabled flag is read
      *
      * @throws \InvalidArgumentException
      * @throws \Throwable                whatever a hook or a condition throws
      */
-    public function __invoke(array $declarations, StateTree $state, \Closure $isHidden): StateTree
+    public function __invoke(array $declarations, StateTree $state, \Closure $isHidden, ?\Closure $isDisabled = null): StateTree
     {
         $reader = StateStore::from($state);
         $result = new StateTree();
@@ -40,7 +42,7 @@ final readonly class DehydrateState
             $key = $declaration->path->value;
 
             // A later component on the same path does not override a value already written.
-            if (\array_key_exists($key, $written) || !$this->isKept($declaration, $reader->within($declaration->path), $isHidden)) {
+            if (\array_key_exists($key, $written) || !$this->isKept($declaration, $reader->within($declaration->path), $isHidden, $isDisabled)) {
                 continue;
             }
 
@@ -61,15 +63,19 @@ final readonly class DehydrateState
     }
 
     /**
-     * @param \Closure(StateDeclaration): bool $isHidden
+     * @param \Closure(StateDeclaration): bool        $isHidden
+     * @param (\Closure(StateDeclaration): bool)|null $isDisabled
      */
-    private function isKept(StateDeclaration $declaration, StateStore $reader, \Closure $isHidden): bool
+    private function isKept(StateDeclaration $declaration, StateStore $reader, \Closure $isHidden, ?\Closure $isDisabled): bool
     {
         $policy = $declaration->definition->statePolicy();
 
+        if ($isHidden($declaration)) {
+            return $policy->dehydratedWhenHidden && $this->flag($policy->dehydrated, $reader);
+        }
+
         return $this->flag($policy->dehydrated, $reader)
-            && !$this->flag($policy->disabled, $reader)
-            && ($policy->dehydratedWhenHidden || !$isHidden($declaration));
+            && !(null === $isDisabled ? $this->flag($policy->disabled, $reader) : $isDisabled($declaration));
     }
 
     private function flag(bool|\Closure $value, StateStore $reader): bool

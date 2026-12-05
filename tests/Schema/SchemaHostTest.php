@@ -76,7 +76,7 @@ final class SchemaHostTest extends KernelTestCase
     public function testMountFillsTheStateFromTheSourceThenTheDefaults(): void
     {
         static::assertSame(
-            ['name' => 'Grace', 'slug' => 'edit:', 'frozen' => 'from the record', 'tags' => [], 'show' => '', 'comment' => 'hidden by default'],
+            ['name' => 'Grace', 'slug' => 'edit:', 'frozen' => 'from the record', 'tags' => [], 'show' => '', 'comment' => 'hidden by default', 'price' => 10, 'perk' => 'gift'],
             $this->data($this->page()),
         );
     }
@@ -146,6 +146,49 @@ final class SchemaHostTest extends KernelTestCase
         $page->call('save');
 
         static::assertArrayHasKey('comment', $this->saved($page));
+        static::assertArrayHasKey('perk', $this->saved($page), 'A field shown by a state rule is submitted.');
+        static::assertArrayNotHasKey('price', $this->saved($page), 'A field under a disabled container is never submitted.');
+    }
+
+    /** @throws \Throwable */
+    public function testAValueUnderADisabledContainerCannotBeWritten(): void
+    {
+        $page = $this->page();
+        $page->set('state.data.price', 0);
+        $page->render();
+
+        static::assertSame(10, $this->field($page, 'price'));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function lockedKeys(): iterable
+    {
+        yield 'a disabled container' => ['pricing'];
+        yield 'a field under a disabled container' => ['pricing.price'];
+        yield 'a field hidden by a state rule' => ['vip.perk'];
+    }
+
+    #[DataProvider('lockedKeys')]
+    public function testAComponentLockedByAnAncestorOrAStateRuleIsRefused(string $key): void
+    {
+        $page = $this->page();
+
+        $this->expectException(AccessDeniedHttpException::class);
+        $page->call('open', ['key' => $key]);
+    }
+
+    /** @throws \Throwable */
+    public function testTheTemplateRendersWithTheStateAndTheOperation(): void
+    {
+        $page = $this->page();
+        $html = (string) $page->render();
+
+        static::assertStringContainsString('Shown on edit', $html);
+        static::assertStringNotContainsString('Shown with show', $html);
+
+        $page->set('state.data.show', 'yes');
+        static::assertStringContainsString('Shown with show', (string) $page->render());
+        static::assertStringNotContainsString('Shown on edit', (string) $this->createLiveComponent('SchemaPage', ['operation' => 'create'])->render());
     }
 
     /** @throws \Throwable */

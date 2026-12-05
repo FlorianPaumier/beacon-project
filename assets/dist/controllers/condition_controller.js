@@ -1,18 +1,22 @@
 import { Controller } from '@hotwired/stimulus';
 /*
  * Shows its element while a field matches a declarative rule, without a round trip. The rule is JSON
- * data, never an expression. The effect is cosmetic: the element is only given the hidden attribute,
- * so the server still validates and reads every field inside it. The source field is the control
- * marked data-bk-state-path with the rule's path, else the control with that name or whose name ends
- * in [path]. Nothing happens, and the element stays visible, when no such control exists.
+ * data, never an expression, and its path is the absolute state path the server resolved. The effect is
+ * cosmetic: the element is only given the hidden attribute, so the server still validates and reads
+ * every field inside it. The source field is the control in the same .bk-schema marked
+ * data-bk-state-path with the rule's path, else the control with exactly that name. Nothing happens,
+ * and the element stays visible, outside a .bk-schema or when no such control exists.
  */ export default class extends Controller {
     static values = {
         rule: Object
     };
-    root = document;
+    root = null;
     onChange = ()=>this.apply();
     connect() {
-        this.root = this.element.closest('.bk-schema') ?? document;
+        this.root = this.element.closest('.bk-schema');
+        if (this.root === null) {
+            return;
+        }
         this.root.addEventListener('input', this.onChange);
         this.root.addEventListener('change', this.onChange);
         // A LiveComponent patch can replace fields without an input event.
@@ -20,34 +24,33 @@ import { Controller } from '@hotwired/stimulus';
         this.apply();
     }
     disconnect() {
-        this.root.removeEventListener('input', this.onChange);
-        this.root.removeEventListener('change', this.onChange);
-        this.root.removeEventListener('bk:state-reset', this.onChange);
+        this.root?.removeEventListener('input', this.onChange);
+        this.root?.removeEventListener('change', this.onChange);
+        this.root?.removeEventListener('bk:state-reset', this.onChange);
+        this.root = null;
     }
     ruleValueChanged() {
         this.apply();
     }
     apply() {
-        if (!this.hasRuleValue) {
+        if (!this.hasRuleValue || this.root === null) {
             return;
         }
-        const sources = this.sources(this.ruleValue.path);
+        const sources = this.sources(this.root, this.ruleValue.path);
         if (sources.length === 0) {
             this.element.hidden = false;
             return;
         }
         this.element.hidden = !matches(this.ruleValue, read(sources));
     }
-    sources(path) {
+    sources(root, path) {
         const escaped = CSS.escape(path);
-        const last = CSS.escape(path.split('.').pop() ?? path);
         const candidates = [
             `[data-bk-state-path="${escaped}"]`,
-            `[name="${escaped}"]`,
-            `[name$="[${last}]"]`
+            `[name="${escaped}"]`
         ];
         for (const selector of candidates){
-            const found = Array.from(this.root.querySelectorAll(selector)).filter((control)=>!this.element.contains(control));
+            const found = Array.from(root.querySelectorAll(selector)).filter((control)=>!this.element.contains(control));
             if (found.length > 0) {
                 return found;
             }

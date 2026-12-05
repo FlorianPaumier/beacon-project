@@ -73,4 +73,28 @@ final class BrowserRuleRenderTest extends DefinitionTestCase
 
         static::assertMatchesRegularExpression('#<fieldset[^>]* disabled>.*id="bk-s".*id="bk-s.inner".*</fieldset>#s', $html);
     }
+
+    /** @throws \Throwable */
+    public function testARelativeRulePathIsResolvedToTheAbsoluteStatePath(): void
+    {
+        $html = $this->render(Schema::make()->statePath('data')->components([
+            Group::make()->key('address')->statePath('address')->schema([
+                Group::make()->key('g')->visibleInBrowserWhenTruthy('../type'),
+                Group::make()->key('h')->visibleInBrowserWhenTruthy('country'),
+            ]),
+        ])->toDefinition());
+
+        static::assertStringContainsString('&quot;path&quot;:&quot;data.type&quot;', $html);
+        static::assertStringContainsString('&quot;path&quot;:&quot;data.address.country&quot;', $html);
+    }
+
+    /** @throws \Throwable */
+    public function testARulePathAboveTheRootIsRefused(): void
+    {
+        $this->assertRenderFails(
+            Schema::make()->components([Group::make()->key('g')->visibleInBrowserWhenTruthy('../type')])->toDefinition(),
+            \InvalidArgumentException::class,
+            'climbs above the root',
+        );
+    }
 }

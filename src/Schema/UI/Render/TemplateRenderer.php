@@ -71,12 +71,13 @@ abstract class TemplateRenderer implements DefinitionRenderer
         }
 
         $level = $this->rendering->level();
+        $base = $this->rendering->base($definition);
         $slots = [];
 
         $names = [...array_map(static fn (ChildSlot $slot): string => $slot->value, ChildSlot::cases()), ...$definition->slots()->names()];
 
         foreach ($names as $name) {
-            $slots[$name] = new Markup($this->rendering->children($definition->slots()->in($name), $path, $level, $context), 'UTF-8');
+            $slots[$name] = new Markup($this->rendering->children($definition->slots()->in($name), $base, $level, $context), 'UTF-8');
         }
 
         return $this->twig->render($this->template($definition), [

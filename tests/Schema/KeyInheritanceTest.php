@@ -13,10 +13,11 @@ use Devgeek\BeaconAdmin\Schema\Domain\SchemaDefinition;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Group;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Schema;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Section;
+use Devgeek\BeaconAdmin\Schema\UI\Builder\Text;
+use Devgeek\BeaconAdmin\Tests\Support\DefinitionTestCase;
 use Devgeek\BeaconAdmin\Tests\Support\StateInput;
-use PHPUnit\Framework\TestCase;
 
-final class KeyInheritanceTest extends TestCase
+final class KeyInheritanceTest extends DefinitionTestCase
 {
     /** @throws \Throwable */
     private function tree(): SchemaDefinition
@@ -79,5 +80,27 @@ final class KeyInheritanceTest extends TestCase
 
         static::assertSame(['billing.city' => 'billing>wrapper', 'billing.inner.zip' => 'billing>wrapper>inner'], $ancestors);
         static::assertSame([], $locator->findWhere(static fn (): bool => false));
+    }
+
+    /** @throws \Throwable */
+    public function testRenderedIdsAreTheKeysTheLocatorFinds(): void
+    {
+        $definition = Schema::make()->components([
+            Section::make('Billing')->key('billing')->schema([
+                Group::make()->key('wrapper')->nonInheritableKey()->schema([
+                    Text::make('City')->key('city'),
+                    Group::make()->key('inner')->schema([Text::make('Zip')->key('zip')]),
+                ]),
+            ]),
+        ])->toDefinition();
+        $html = $this->render($definition);
+        $locator = new ComponentLocator($definition);
+
+        foreach (['billing.wrapper', 'billing.city', 'billing.inner', 'billing.inner.zip'] as $path) {
+            static::assertNotNull($locator->find($path));
+            static::assertStringContainsString(\sprintf('id="bk-%s"', $path), $html);
+        }
+
+        static::assertStringNotContainsString('bk-billing.wrapper.', $html);
     }
 }

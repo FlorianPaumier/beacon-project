@@ -79,6 +79,9 @@ final class VisibilityDomainTest extends TestCase
         static::assertTrue($pass->isHidden(ComponentPath::fromString('a')));
         static::assertFalse($pass->isHidden(ComponentPath::fromString('a.b')));
         static::assertTrue($pass->isDisabled(ComponentPath::fromString('a.b')));
-        static::assertFalse($pass->isDisabled(ComponentPath::fromString('unknown')));
+
+        $this->expectException(\OutOfBoundsException::class);
+        $this->expectExceptionMessageIsOrContains('No component "unknown"');
+        $pass->isDisabled(ComponentPath::fromString('unknown'));
     }
 }

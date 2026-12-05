@@ -7,10 +7,11 @@ namespace Devgeek\BeaconAdmin\Schema\UI\Render;
 use Devgeek\BeaconAdmin\Schema\Domain\ComponentPath;
 use Devgeek\BeaconAdmin\Schema\Domain\HeadingLevel;
 use Devgeek\BeaconAdmin\Schema\Domain\ResponsiveValue;
+use Devgeek\BeaconAdmin\Schema\Domain\StatePath;
 
 /**
- * Where the renderers are in the tree: the absolute key above the component being rendered
- * and the heading level it uses. A renderer never receives them, so they live here, for the
+ * Where the renderers are in the tree: the absolute key above the component being rendered,
+ * the heading level it uses and the state container it sits in. A renderer never receives them, so they live here, for the
  * time of one render.
  *
  * @internal
@@ -24,10 +25,28 @@ final class RenderTrail
     /** The columns of the grid the current children are placed in, for child schemas to inherit. */
     private ?ResponsiveValue $columns = null;
 
+    /** The absolute state path that relative paths of the current component resolve against. */
+    private StatePath $container;
+
     public function __construct()
     {
         $this->parent = ComponentPath::root();
         $this->level = HeadingLevel::default();
+        $this->container = StatePath::root();
+    }
+
+    public function container(): StatePath
+    {
+        return $this->container;
+    }
+
+    /** Moves to another state container and returns the one to give back. */
+    public function moveTo(StatePath $container): StatePath
+    {
+        $previous = $this->container;
+        $this->container = $container;
+
+        return $previous;
     }
 
     public function parent(): ComponentPath

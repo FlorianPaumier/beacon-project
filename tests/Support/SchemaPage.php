@@ -9,6 +9,8 @@ use Devgeek\BeaconAdmin\Schema\Domain\StateReader;
 use Devgeek\BeaconAdmin\Schema\Domain\StateWriter;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Group;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Schema;
+use Devgeek\BeaconAdmin\Schema\UI\Builder\Section;
+use Devgeek\BeaconAdmin\Schema\UI\Builder\Text;
 use Devgeek\BeaconAdmin\Schema\UI\Live\SchemaHost;
 use Devgeek\BeaconAdmin\Shared\Application\Port\ValueEvaluator;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
@@ -17,7 +19,7 @@ use Symfony\UX\LiveComponent\Attribute\LiveArg;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
-/** @internal a root LiveComponent with one schema */
+/** @internal a root LiveComponent with a schema of fields and a schema of layout, rendered by its template */
 #[AsLiveComponent('SchemaPage', template: 'schema-page.html.twig')]
 class SchemaPage
 {
@@ -73,6 +75,13 @@ class SchemaPage
                 Group::make()->key('extra')->hidden(static fn (StateReader $state): bool => $state->blank('/data.show'))->schema([
                     StateInput::make('comment')->default('hidden by default'),
                 ]),
+                Section::make('Pricing')->key('pricing')->disabled()->schema([StateInput::make('price')->default(10)]),
+                Group::make()->key('vip')->whenTruthy('/data.show')->schema([StateInput::make('perk')->default('gift')]),
+            ]),
+            'layout' => static fn (Schema $schema): Schema => $schema->components([
+                // @mago-expect analysis:unhandled-thrown-type
+                Group::make()->key('banner')->whenTruthy('/data.show')->schema([Text::make('Shown with show')->key('note')]),
+                Text::make('Shown on edit')->key('edit-note')->visibleOn(Operation::edit()),
             ]),
         ];
     }

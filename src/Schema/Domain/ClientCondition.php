@@ -54,6 +54,19 @@ final readonly class ClientCondition
     }
 
     /**
+     * The same rule with its path made absolute against the container the component sits in, so the
+     * browser looks up exactly one field. The path is written without the leading "/".
+     *
+     * @throws \InvalidArgumentException when the path climbs above the root or names the root
+     */
+    public function resolve(StatePath $container): self
+    {
+        $absolute = StatePath::parse($this->path)->resolve($container)->value;
+
+        return new self(self::validPath($absolute), $this->comparison, $this->values);
+    }
+
+    /**
      * What the template gives the controller, as JSON.
      *
      * @return array{path: string, comparison: string, values: list<string|int|float|bool>}

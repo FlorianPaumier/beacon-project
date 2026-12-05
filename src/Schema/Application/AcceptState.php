@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Devgeek\BeaconAdmin\Schema\Application;
 
+use Devgeek\BeaconAdmin\Schema\Domain\Operation;
 use Devgeek\BeaconAdmin\Schema\Domain\StateDeclaration;
 use Devgeek\BeaconAdmin\Schema\Domain\StatePath;
 use Devgeek\BeaconAdmin\Schema\Domain\StateTree;
@@ -12,15 +13,19 @@ use Devgeek\BeaconAdmin\Schema\Domain\UnknownStatePath;
 /**
  * Takes state written by the browser and keeps only what the rebuilt schema declares. A path
  * that no component declares is refused, never silently kept. A declared value may hold any
- * shape below it. The value of a disabled component is replaced by the baseline's, so the browser
- * cannot change it.
+ * shape below it. The value of a disabled component, or of one under a disabled container, is replaced
+ * by the baseline's, so the browser cannot change it. Hidden and disabled follow ResolveVisibility, over
+ * the component and its ancestors; a hidden component is not evaluated further. The conditions are
+ * read from the baseline and from the submitted state before anything is put back: disabled in either
+ * means disabled, so a forged value can lock a component but never unlock it.
  *
  * @api
  */
 final readonly class AcceptState
 {
     public function __construct(
-        private HookInvoker $invoke = new HookInvoker(),
+        private ResolveVisibility $visibility,
+        private ?Operation $operation = null,
     ) {
     }
 
@@ -49,12 +54,19 @@ final readonly class AcceptState
 
         $accepted = $this->accept($submitted, '', $declared, $containers, new StateTree());
         $store = StateStore::from($accepted);
+        $original = StateStore::from($baseline);
+        $locked = [];
 
+        // Every condition is read before any value is put back.
         foreach ($declarations as $declaration) {
-            if (!$this->isDisabled($declaration, $store)) {
+            if (!$this->isLocked($declaration, $original) && !$this->isLocked($declaration, $store)) {
                 continue;
             }
 
+            $locked[] = $declaration;
+        }
+
+        foreach ($locked as $declaration) {
             $store->set(
                 '/'.$declaration->path->value,
                 $baseline->has($declaration->path) ? $baseline->get($declaration->path) : null,
@@ -104,11 +116,16 @@ final readonly class AcceptState
         return 1 === preg_match('/^[A-Za-z0-9_-]+\z/', $segment);
     }
 
-    private function isDisabled(StateDeclaration $declaration, StateStore $store): bool
+    /**
+     * Shown, with the component or an ancestor disabled, when read from this state.
+     *
+     * @throws \Throwable
+     */
+    private function isLocked(StateDeclaration $declaration, StateStore $store): bool
     {
-        $disabled = $declaration->definition->statePolicy()->disabled;
+        $context = ResolveVisibility::context($store->within($declaration->path), $this->operation, $declaration->definition->key());
 
-        // @mago-expect analysis:mixed-operand
-        return \is_bool($disabled) ? $disabled : (bool) ($this->invoke)($disabled, $store->within($declaration->path), [$store->within($declaration->path)]);
+        return !$this->visibility->isHiddenWithin($declaration->ancestors, $declaration->definition, $context)
+            && $this->visibility->isDisabledWithin($declaration->ancestors, $declaration->definition, $context);
     }
 }

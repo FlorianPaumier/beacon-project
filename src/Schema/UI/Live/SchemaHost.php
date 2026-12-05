@@ -10,9 +10,9 @@ use Devgeek\BeaconAdmin\Schema\Application\BuiltSchema;
 use Devgeek\BeaconAdmin\Schema\Application\DehydrateState;
 use Devgeek\BeaconAdmin\Schema\Application\HookInvoker;
 use Devgeek\BeaconAdmin\Schema\Application\HydrateState;
+use Devgeek\BeaconAdmin\Schema\Application\ResolveVisibility;
 use Devgeek\BeaconAdmin\Schema\Application\StateStore;
 use Devgeek\BeaconAdmin\Schema\Domain\ComponentDefinition;
-use Devgeek\BeaconAdmin\Schema\Domain\HoldsState;
 use Devgeek\BeaconAdmin\Schema\Domain\Operation;
 use Devgeek\BeaconAdmin\Schema\Domain\PlacedComponent;
 use Devgeek\BeaconAdmin\Schema\Domain\SchemaDefinition;
@@ -37,7 +37,9 @@ use Symfony\UX\TwigComponent\Attribute\PostMount;
  * hydration it is checked against the schemas rebuilt on the server: a path no component declares
  * is refused with a 400, and the value of a disabled component is put back. Which template, class or
  * key is used never comes from the browser. A LiveAction that gets a component key from the browser
- * must go through locateComponent().
+ * must go through locateComponent(). Hidden and disabled are decided by ResolveVisibility over the
+ * component and its ancestors, as the renderer decides them. A template renders a schema with
+ * `bk_render(this.schema('product'), this.schemaContext())`, so its rules read the state and operation.
  *
  * The host class declares schemas() and schemaEvaluator(). It may override schemaOperation()
  * and stateSource() (the record's values, from a scoped query). Schema methods run on every request:
@@ -104,7 +106,7 @@ trait SchemaHost
         $this->builtSchemas = [];
 
         try {
-            $this->state = (new AcceptState($this->hookInvoker()))($this->stateDeclarations(), $this->state, $this->baselineState())->toArray();
+            $this->state = (new AcceptState($this->visibility(), $this->schemaOperation()))($this->stateDeclarations(), $this->state, $this->baselineState())->toArray();
         } catch (UnknownStatePath $exception) {
             throw new BadRequestHttpException('The submitted state does not match the schema.', $exception);
         }
@@ -129,6 +131,15 @@ trait SchemaHost
     }
 
     /**
+     * The context to render a schema with, for the template: `bk_render(this.schema('product'), this.schemaContext())`.
+     * Its rules read the state through a StateReader and the operation of the page.
+     */
+    public function schemaContext(): EvaluationContext
+    {
+        return ResolveVisibility::context(StateStore::from($this->schemaState()), $this->schemaOperation());
+    }
+
+    /**
      * The data a use case receives: values of components that are not hidden, disabled or excluded.
      *
      * @throws \Throwable
@@ -136,12 +147,17 @@ trait SchemaHost
     protected function submittedState(): StateTree
     {
         $store = StateStore::from($this->schemaState());
+        $visibility = $this->visibility();
+        $operation = $this->schemaOperation();
+        $context = static fn (StateDeclaration $declaration): EvaluationContext => ResolveVisibility::context($store->within($declaration->path), $operation, $declaration->definition->key());
 
         return (new DehydrateState($this->hookInvoker()))(
             $this->stateDeclarations(),
             $this->schemaState(),
-            // @mago-expect analysis:unhandled-thrown-type
-            fn (StateDeclaration $declaration): bool => $this->isHidden($declaration->definition, $declaration->ancestors, $store->within($declaration->path)),
+            /** @throws \Throwable */
+            static fn (StateDeclaration $declaration): bool => $visibility->isHiddenWithin($declaration->ancestors, $declaration->definition, $context($declaration)),
+            /** @throws \Throwable */
+            static fn (StateDeclaration $declaration): bool => $visibility->isDisabledWithin($declaration->ancestors, $declaration->definition, $context($declaration)),
         );
     }
 
@@ -161,18 +177,20 @@ trait SchemaHost
             throw new NotFoundHttpException('This component does not exist.');
         }
 
-        $definition = $found[0]->definition;
+        $placed = $found[0];
         $store = StateStore::from($this->schemaState());
+        $context = ResolveVisibility::context(null === $placed->statePath ? $store : $store->within($placed->statePath), $this->schemaOperation(), $placed->definition->key());
+        $visibility = $this->visibility();
 
-        if ($this->isHidden($definition, $found[0]->ancestors, $store)) {
+        if ($visibility->isHiddenWithin($placed->ancestors, $placed->definition, $context)) {
             throw new AccessDeniedHttpException('This component is hidden.');
         }
 
-        if ($definition instanceof HoldsState && $this->isDisabled($definition, $store)) {
+        if ($visibility->isDisabledWithin($placed->ancestors, $placed->definition, $context)) {
             throw new AccessDeniedHttpException('This component is disabled.');
         }
 
-        return $definition;
+        return $placed->definition;
     }
 
     /**
@@ -243,40 +261,12 @@ trait SchemaHost
 
         return $this->schemaEvaluator()->evaluate(
             $hook,
-            $this->evaluationContext($store, null)->withNamed('state', $value instanceof StateStore ? null : $value),
+            ResolveVisibility::context($store, $this->schemaOperation())->withNamed('state', $value instanceof StateStore ? null : $value),
         );
     }
 
-    private function evaluationContext(StateStore $store, ?ComponentDefinition $definition): EvaluationContext
+    private function visibility(): ResolveVisibility
     {
-        $context = EvaluationContext::empty($definition?->key())->withTyped($store);
-        $operation = $this->schemaOperation();
-
-        return null === $operation ? $context : $context->withTyped($operation);
-    }
-
-    /**
-     * @param list<ComponentDefinition> $ancestors
-     *
-     * @throws \Throwable
-     */
-    private function isHidden(ComponentDefinition $definition, array $ancestors, StateStore $store): bool
-    {
-        foreach ([...$ancestors, $definition] as $component) {
-            $context = $this->evaluationContext($store, $component);
-            $visibility = $component->visibility();
-
-            if (true === $this->schemaEvaluator()->evaluate($visibility->hidden, $context) || true !== $this->schemaEvaluator()->evaluate($visibility->visible, $context)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /** @throws \Throwable */
-    private function isDisabled(HoldsState&ComponentDefinition $definition, StateStore $store): bool
-    {
-        return true === $this->schemaEvaluator()->evaluate($definition->statePolicy()->disabled, $this->evaluationContext($store, $definition));
+        return new ResolveVisibility($this->schemaEvaluator());
     }
 }
