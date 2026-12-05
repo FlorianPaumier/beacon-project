@@ -5,11 +5,18 @@ declare(strict_types=1);
 namespace Devgeek\BeaconAdmin\Schema\Domain;
 
 use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
+use Devgeek\BeaconAdmin\Shared\Domain\Icon;
 use Devgeek\BeaconAdmin\Shared\Domain\Label;
 
 /** @api */
 final readonly class SectionDefinition implements ComponentDefinition, Disableable, Placeable
 {
+    /** Free slots around the heading and the content, read with `slots()->in()`. */
+    public const string BEFORE_LABEL = 'before-label';
+    public const string AFTER_LABEL = 'after-label';
+    public const string ABOVE_CONTENT = 'above-content';
+    public const string BELOW_CONTENT = 'below-content';
+
     // @mago-expect lint:excessive-parameter-list
     // @mago-expect analysis:unhandled-thrown-type
     public function __construct(
@@ -26,6 +33,7 @@ final readonly class SectionDefinition implements ComponentDefinition, Disableab
         private Visibility $visibility = new Visibility(),
         private Disablement $disablement = new Disablement(),
         private GridPlacement $placement = new GridPlacement(),
+        public ?Icon $icon = null,
     ) {
     }
 

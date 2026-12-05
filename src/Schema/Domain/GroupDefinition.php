@@ -7,7 +7,8 @@ namespace Devgeek\BeaconAdmin\Schema\Domain;
 use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
 
 /**
- * An invisible wrapper that shares a state path or a condition.
+ * An invisible wrapper that shares a state path or a condition. Without its own columns it
+ * inherits those of the grid it sits in.
  *
  * @api
  */
@@ -23,6 +24,7 @@ final readonly class GroupDefinition implements ComponentDefinition, Disableable
         private Disablement $disablement = new Disablement(),
         private GridPlacement $placement = new GridPlacement(),
         private bool $inheritsKey = true,
+        public ?ResponsiveValue $columns = null,
     ) {
     }
 

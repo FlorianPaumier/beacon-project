@@ -6,6 +6,7 @@ namespace Devgeek\BeaconAdmin\Schema\UI\Builder;
 
 use Devgeek\BeaconAdmin\Schema\Domain\ChildSlot;
 use Devgeek\BeaconAdmin\Schema\Domain\ComponentDefinition;
+use Devgeek\BeaconAdmin\Schema\Domain\ResponsiveValue;
 use Devgeek\BeaconAdmin\Schema\Domain\TabDefinition;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\CanBeHidden;
 use Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns\HasChildComponents;
@@ -30,6 +31,8 @@ class Tab extends ComponentBuilder implements DefinesComponent
     private ?string $icon = null;
 
     private string|\Closure|null $badge = null;
+
+    private ?ResponsiveValue $columns = null;
 
     public static function make(Label|string|\Closure|null $label = null): static
     {
@@ -57,6 +60,18 @@ class Tab extends ComponentBuilder implements DefinesComponent
     public function badge(int|string|\Closure|null $badge): static
     {
         $this->badge = \is_int($badge) ? (string) $badge : $badge;
+
+        return $this;
+    }
+
+    /**
+     * @param int|array<array-key, int>|null $columns null inherits the columns of the parent grid
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function columns(int|array|null $columns): static
+    {
+        $this->columns = null === $columns ? null : ResponsiveValue::columns($columns);
 
         return $this;
     }
@@ -99,6 +114,7 @@ class Tab extends ComponentBuilder implements DefinesComponent
             badge: $this->badge,
             slots: $this->compileChildSlots(),
             visibility: $this->toVisibility(),
+            columns: $this->columns,
         );
     }
 }

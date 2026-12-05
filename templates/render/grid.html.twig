@@ -1,1 +1,1 @@
-<twig:BeaconAdmin:Grid :id="id" class="bk-component bk-cols" style="{{ style }}">{{ body|raw }}</twig:BeaconAdmin:Grid>
+{% if container %}<div class="bk-container">{% endif %}<twig:BeaconAdmin:Grid :id="id" class="bk-component bk-cols{{ container ? ' bk-cols--container' : '' }}" style="{{ style }}">{{ body|raw }}</twig:BeaconAdmin:Grid>{% if container %}</div>{% endif %}

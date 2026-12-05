@@ -1,9 +1,32 @@
 import { Controller } from '@hotwired/stimulus';
 
-/* Left, right, Home and End move between tabs (up and down too, in a vertical list). Click shows the panel a tab controls. */
-export default class extends Controller {
+/*
+ * Left, right, Home and End move between tabs (up and down too, in a vertical list). Click shows the
+ * panel a tab controls. The server renders every panel: this only chooses the visible one.
+ *
+ * With a storage key, the selected tab is remembered in the browser. With a query parameter, it is
+ * kept in the address, and a link carrying it opens that tab. Both are matched against the tabs the
+ * server rendered (their data-key): a key that names no tab is ignored.
+ */
+export default class extends Controller<HTMLElement> {
+    static values = { storageKey: String, queryParam: String };
+
+    declare readonly storageKeyValue: string;
+    declare readonly hasStorageKeyValue: boolean;
+    declare readonly queryParamValue: string;
+    declare readonly hasQueryParamValue: boolean;
+
+    connect(): void {
+        const key = this.fromQuery() ?? this.fromStorage();
+        const tab = key === null ? undefined : this.tabs().find((candidate) => candidate.dataset.key === key);
+
+        if (tab) {
+            this.show(tab);
+        }
+    }
+
     move(event: KeyboardEvent) {
-        const tabs = [...this.element.querySelectorAll<HTMLElement>('[role="tab"]')];
+        const tabs = this.tabs();
         const index = tabs.indexOf(event.target as HTMLElement);
         const vertical = this.element.getAttribute('aria-orientation') === 'vertical';
         const targets: Record<string, number> = {
@@ -29,7 +52,16 @@ export default class extends Controller {
     select(event: Event) {
         const selected = event.currentTarget as HTMLElement;
 
-        for (const tab of this.element.querySelectorAll<HTMLElement>('[role="tab"]')) {
+        this.show(selected);
+        this.remember(selected.dataset.key);
+    }
+
+    private tabs(): HTMLElement[] {
+        return [...this.element.querySelectorAll<HTMLElement>('[role="tab"]')];
+    }
+
+    private show(selected: HTMLElement): void {
+        for (const tab of this.tabs()) {
             const on = tab === selected;
             tab.setAttribute('aria-selected', String(on));
             tab.tabIndex = on ? 0 : -1;
@@ -38,6 +70,43 @@ export default class extends Controller {
             if (panel) {
                 document.getElementById(panel)?.toggleAttribute('hidden', !on);
             }
+        }
+    }
+
+    private fromQuery(): string | null {
+        return this.hasQueryParamValue ? new URL(window.location.href).searchParams.get(this.queryParamValue) : null;
+    }
+
+    private fromStorage(): string | null {
+        if (!this.hasStorageKeyValue) {
+            return null;
+        }
+
+        try {
+            return window.localStorage.getItem(this.storageKeyValue);
+        } catch {
+            // Storage can be blocked: the tabs then start as the server rendered them.
+            return null;
+        }
+    }
+
+    private remember(key: string | undefined): void {
+        if (key === undefined) {
+            return;
+        }
+
+        if (this.hasStorageKeyValue) {
+            try {
+                window.localStorage.setItem(this.storageKeyValue, key);
+            } catch {
+                // Nothing to do: the tab is only not remembered.
+            }
+        }
+
+        if (this.hasQueryParamValue) {
+            const url = new URL(window.location.href);
+            url.searchParams.set(this.queryParamValue, key);
+            window.history.replaceState(window.history.state, '', url);
         }
     }
 }

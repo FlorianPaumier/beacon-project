@@ -6,6 +6,8 @@ namespace Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns;
 
 use Devgeek\BeaconAdmin\Schema\Domain\GridPlacement;
 use Devgeek\BeaconAdmin\Schema\Domain\ResponsiveValue;
+use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetAlignment;
+use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetWidth;
 
 /**
  * Where the component sits in its parent grid or flex row.
@@ -14,6 +16,9 @@ use Devgeek\BeaconAdmin\Schema\Domain\ResponsiveValue;
  */
 trait HasPlacement
 {
+    use CanSetAlignment;
+    use CanSetWidth;
+
     private ResponsiveValue $span;
 
     private bool $spanFull = false;
@@ -87,6 +92,9 @@ trait HasPlacement
             start: $this->start ?? new ResponsiveValue(),
             order: $this->order ?? new ResponsiveValue(minimum: 0),
             grow: $this->grow,
+            alignment: $this->alignment,
+            width: $this->width,
+            verticalAlignment: $this->verticalAlignment,
         );
     }
 }

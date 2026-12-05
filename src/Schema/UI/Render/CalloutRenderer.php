@@ -52,6 +52,8 @@ final readonly class CalloutRenderer implements DefinitionRenderer
         return $this->twig->render('@BeaconAdmin/render/callout.html.twig', [
             'id' => $path->htmlId(),
             'color' => $color,
+            'status' => $status->value,
+            'role' => $definition->role?->value,
             'heading' => $scope->label('heading', $definition->heading),
             'description' => $scope->label('description', $definition->description),
             'controls' => $this->rendering->fragment($this->rendering->children($slots->header, $path, $level, $context)),

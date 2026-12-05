@@ -13,4 +13,5 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
     $services = $configurator->services()->defaults()->autowire()->autoconfigure();
     $services->set(Devgeek\BeaconAdmin\Schema\Application\ResolveVisibility::class);
     $services->load('Devgeek\\BeaconAdmin\\Schema\\UI\\Render\\', \dirname(__DIR__, 2).'/src/Schema/UI/Render/*.php');
+    $services->load('Devgeek\\BeaconAdmin\\Schema\\UI\\Twig\\', \dirname(__DIR__, 2).'/src/Schema/UI/Twig/*.php');
 };

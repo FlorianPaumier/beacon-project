@@ -13,7 +13,7 @@ use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
 /** @api */
 trait HasChildComponents
 {
-    /** @var array<string, list<DefinesComponent>> */
+    /** @var array<array-key, list<DefinesComponent>> numeric slot names become int keys */
     private array $childComponents = [];
 
     /**
@@ -43,10 +43,27 @@ trait HasChildComponents
         return $this;
     }
 
-    /** @return list<DefinesComponent> */
-    protected function getChildComponentsIn(ChildSlot $slot): array
+    /**
+     * A free slot name must follow the rule of component keys and must not take a fixed name.
+     *
+     * @param list<DefinesComponent> $components
+     *
+     * @throws \InvalidArgumentException on an invalid slot name
+     */
+    protected function setNamedChildComponents(string $slot, array $components): static
     {
-        return \array_key_exists($slot->value, $this->childComponents) ? $this->childComponents[$slot->value] : [];
+        ChildSlots::assertName($slot);
+        $this->childComponents[$slot] = $components;
+
+        return $this;
+    }
+
+    /** @return list<DefinesComponent> */
+    protected function getChildComponentsIn(ChildSlot|string $slot): array
+    {
+        $name = $slot instanceof ChildSlot ? $slot->value : $slot;
+
+        return \array_key_exists($name, $this->childComponents) ? $this->childComponents[$name] : [];
     }
 
     /**
@@ -60,10 +77,22 @@ trait HasChildComponents
         $header = $this->getChildComponentsIn(ChildSlot::Header);
         $footer = $this->getChildComponentsIn(ChildSlot::Footer);
 
-        return new ChildSlots(
+        $slots = new ChildSlots(
             default: self::compileComponents($default),
             header: self::compileComponents($header, \count($default)),
             footer: self::compileComponents($footer, \count($default) + \count($header)),
         );
+        $position = \count($default) + \count($header) + \count($footer);
+
+        foreach ($this->childComponents as $name => $components) {
+            if (null !== ChildSlot::tryFrom((string) $name)) {
+                continue;
+            }
+
+            $slots = $slots->with((string) $name, self::compileComponents($components, $position));
+            $position += \count($components);
+        }
+
+        return $slots;
     }
 }

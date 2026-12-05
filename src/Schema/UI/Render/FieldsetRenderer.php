@@ -44,14 +44,15 @@ final readonly class FieldsetRenderer implements DefinitionRenderer
         $scope = $this->values->scope($subject, $context);
         $label = $scope->label('label', $definition->label);
         $slots = $definition->slots();
+        $columns = $definition->resolvedColumns();
 
         return $this->twig->render('@BeaconAdmin/render/fieldset.html.twig', [
             'id' => $path->htmlId(),
             'label' => '' === $label ? null : $label,
             'required' => $scope->bool('required', $definition->required),
             'bordered' => $definition->bordered,
-            'style' => PlacementStyle::responsive('columns', $definition->resolvedColumns()),
-            'body' => $this->rendering->children([...$slots->header, ...$slots->default, ...$slots->footer], $path, $this->rendering->level(), $context),
+            'style' => PlacementStyle::responsive('columns', $columns),
+            'body' => $this->rendering->children([...$slots->header, ...$slots->default, ...$slots->footer], $path, $this->rendering->level(), $context, columns: $columns),
         ]);
     }
 }

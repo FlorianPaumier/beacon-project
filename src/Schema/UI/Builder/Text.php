@@ -13,9 +13,11 @@ use Devgeek\BeaconAdmin\Shared\Domain\Color;
 use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
 use Devgeek\BeaconAdmin\Shared\Domain\Label;
 use Devgeek\BeaconAdmin\Shared\UI\Builder\ComponentBuilder;
+use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanBeCopied;
+use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetTooltip;
 
 /**
- * Plain text, always escaped. Rich markup is not supported yet: there is no HTML sanitizer.
+ * Plain text, always escaped. Rich markup goes through Html and its sanitizer.
  *
  * @phpstan-consistent-constructor
  *
@@ -23,7 +25,9 @@ use Devgeek\BeaconAdmin\Shared\UI\Builder\ComponentBuilder;
  */
 class Text extends ComponentBuilder implements DefinesComponent
 {
+    use CanBeCopied;
     use CanBeHidden;
+    use CanSetTooltip;
 
     private Label|\Closure|null $content = null;
 
@@ -122,6 +126,11 @@ class Text extends ComponentBuilder implements DefinesComponent
             weight: $this->weight,
             size: $this->size,
             badge: $this->badge,
+            copyable: $this->copyable,
+            tooltip: $this->tooltip,
+            copyableState: $this->copyableState,
+            copyMessage: $this->copyMessage,
+            copyMessageDuration: $this->copyMessageDuration,
             visibility: $this->toVisibility(),
         );
     }

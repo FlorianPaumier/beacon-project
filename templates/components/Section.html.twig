@@ -5,14 +5,23 @@
 <section {{ attributes.defaults({class: 'bk-section'}) }}{% if title and headingId %} aria-labelledby="{{ headingId }}"{% endif %}{% if toggles %} {{ stimulus_controller(controller, values) }}{% endif %}>
     {% if title or description or intro %}
         <header class="bk-section-intro">
-            {% if title %}
-                <{{ headingTag }}{% if headingId %} id="{{ headingId }}"{% endif %}{% if toggles %} class="bk-section-heading"{% endif %}>
-                    {%- if toggles -%}
-                        <button type="button" class="bk-section-toggle" aria-expanded="{{ collapsed ? 'false' : 'true' }}" aria-controls="{{ contentId }}" {{ stimulus_target(controller, 'toggle') }} {{ stimulus_action(controller, 'toggle') }}>{{ title }}</button>
-                    {%- else -%}
-                        {{ title }}
-                    {%- endif -%}
-                </{{ headingTag }}>
+            {% set heading %}
+                {% if title %}
+                    <{{ headingTag }}{% if headingId %} id="{{ headingId }}"{% endif %}{% if toggles %} class="bk-section-heading"{% endif %}>
+                        {%- if toggles -%}
+                            <button type="button" class="bk-section-toggle" aria-expanded="{{ collapsed ? 'false' : 'true' }}" aria-controls="{{ contentId }}" {{ stimulus_target(controller, 'toggle') }} {{ stimulus_action(controller, 'toggle') }}>{{ title }}</button>
+                        {%- else -%}
+                            {{ title }}
+                        {%- endif -%}
+                    </{{ headingTag }}>
+                {% endif %}
+            {% endset %}
+            {% set beforeLabel %}{% block before_label %}{% endblock %}{% endset %}
+            {% set afterLabel %}{% block after_label %}{% endblock %}{% endset %}
+            {% if beforeLabel|trim or afterLabel|trim %}
+                <div class="bk-section-title">{{ beforeLabel }}{{ heading }}{{ afterLabel }}</div>
+            {% else %}
+                {{ heading }}
             {% endif %}
             {% if description %}<p class="bk-muted">{{ description }}</p>{% endif %}
             {% block header %}{% endblock %}

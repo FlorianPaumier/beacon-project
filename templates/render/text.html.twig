@@ -1,1 +1,7 @@
-{% if badge %}<span class="bk-component" id="{{ id }}"><twig:BeaconAdmin:Badge :color="color">{{ content }}</twig:BeaconAdmin:Badge></span>{% else %}<span class="{{ classes }}" id="{{ id }}">{{ content }}</span>{% endif %}
+{% if tooltip or copyable %}
+<span class="bk-component bk-text-extras{{ tooltip ? ' bk-has-tooltip' : '' }}" id="{{ id }}"{% if copyable %} {{ stimulus_controller('@devgeek/beacon-admin/copy', {text: copy_text, copiedLabel: copy_message ?? ('copy.done'|trans({}, 'beacon_admin')), duration: copy_duration}) }}{% endif %}>
+    <span class="{{ inner_classes }}"{% if tooltip %} tabindex="0" aria-describedby="{{ id }}-tooltip"{% endif %}>{% if badge %}<twig:BeaconAdmin:Badge :color="color">{{ content }}</twig:BeaconAdmin:Badge>{% else %}{{ content }}{% endif %}</span>
+    {% if tooltip %}<twig:BeaconAdmin:Tooltip id="{{ id }}-tooltip">{{ tooltip }}</twig:BeaconAdmin:Tooltip>{% endif %}
+    {% if copyable %}<button type="button" class="bk-copy-btn" {{ stimulus_action('@devgeek/beacon-admin/copy', 'copy', 'click') }}>{{ 'copy.action'|trans({}, 'beacon_admin') }}</button><span class="bk-sr-only" role="status" {{ stimulus_target('@devgeek/beacon-admin/copy', 'status') }}></span>{% endif %}
+</span>
+{% elseif badge %}<span class="bk-component" id="{{ id }}"><twig:BeaconAdmin:Badge :color="color">{{ content }}</twig:BeaconAdmin:Badge></span>{% else %}<span class="{{ classes }}" id="{{ id }}">{{ content }}</span>{% endif %}

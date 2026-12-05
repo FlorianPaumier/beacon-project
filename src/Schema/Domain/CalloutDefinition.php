@@ -24,6 +24,7 @@ final readonly class CalloutDefinition implements ComponentDefinition
         public CalloutStatus|\Closure $status = CalloutStatus::Info,
         public Color|\Closure|null $color = null,
         public ?string $icon = null,
+        public ?CalloutRole $role = null,
         private ChildSlots $slots = new ChildSlots(),
         private Visibility $visibility = new Visibility(),
     ) {

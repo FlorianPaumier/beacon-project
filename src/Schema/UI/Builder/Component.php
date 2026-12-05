@@ -26,12 +26,16 @@ abstract class Component extends ComponentBuilder implements DefinesComponent
 
     /**
      * Fills a slot with child components. They take part in keys, visibility and lookup like any other child.
+     * The slot is one of the fixed three, or a name of your own (letters, digits, "-" and "_"): the template
+     * prints it with beacon_slot(component, 'name').
      *
      * @param list<DefinesComponent> $components
+     *
+     * @throws \InvalidArgumentException on an invalid slot name
      */
-    public function childComponents(array $components, ChildSlot $slot = ChildSlot::Default): static
+    public function childComponents(array $components, ChildSlot|string $slot = ChildSlot::Default): static
     {
-        return $this->setChildComponents($slot, $components);
+        return $slot instanceof ChildSlot ? $this->setChildComponents($slot, $components) : $this->setNamedChildComponents($slot, $components);
     }
 
     /** The prefix of the fallback key, such as "chart-0". Override it to name the component. */

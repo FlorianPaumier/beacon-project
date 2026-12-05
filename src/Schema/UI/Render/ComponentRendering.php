@@ -10,7 +10,11 @@ use Devgeek\BeaconAdmin\Schema\Domain\ComponentPath;
 use Devgeek\BeaconAdmin\Schema\Domain\Disableable;
 use Devgeek\BeaconAdmin\Schema\Domain\HeadingLevel;
 use Devgeek\BeaconAdmin\Schema\Domain\Placeable;
+use Devgeek\BeaconAdmin\Schema\Domain\ResponsiveValue;
+use Devgeek\BeaconAdmin\Shared\Domain\Alignment;
 use Devgeek\BeaconAdmin\Shared\Domain\EvaluationContext;
+use Devgeek\BeaconAdmin\Shared\Domain\VerticalAlignment;
+use Devgeek\BeaconAdmin\Shared\Domain\Width;
 use Devgeek\BeaconAdmin\Shared\UI\Render\DefinitionValues;
 use Devgeek\BeaconAdmin\Shared\UI\Twig\DefinitionExtension;
 use Twig\Environment;
@@ -65,6 +69,12 @@ final readonly class ComponentRendering
         return $this->trail->level();
     }
 
+    /** The columns of the grid the component being rendered sits in, or null outside a multi-column grid. */
+    public function columns(): ?ResponsiveValue
+    {
+        return $this->trail->columns();
+    }
+
     /** Rendered children as safe markup for a template, or null when there are none. */
     public function fragment(string $html): ?Markup
     {
@@ -74,19 +84,21 @@ final readonly class ComponentRendering
     /**
      * Renders children, in the given order, through the same registry as bk_render(). A child with a
      * placement is wrapped in a grid cell; in a flex row, each child is wrapped in a flex item.
+     * $columns are those of the grid the children sit in: a child schema without its own inherits them.
      *
      * @param list<object> $children
      *
      * @throws \Throwable
      */
-    public function children(array $children, ComponentPath $parent, HeadingLevel $level, EvaluationContext $context, bool $flex = false): string
+    // @mago-expect lint:excessive-parameter-list
+    public function children(array $children, ComponentPath $parent, HeadingLevel $level, EvaluationContext $context, bool $flex = false, ?ResponsiveValue $columns = null): string
     {
-        $previous = $this->trail->enter($parent, $level);
+        $previous = $this->trail->enter($parent, $level, null !== $columns && PlacementStyle::isMultiple($columns) ? $columns : null);
         $html = '';
 
         try {
             foreach ($children as $child) {
-                $html .= $this->wrap($child, $this->decorate($child, $this->registry->render($child, $context), $context), $flex);
+                $html .= $this->wrap($child, $this->decorate($child, $this->registry->render($child, $context), $context), $flex, $context);
             }
         } finally {
             $this->trail->leave($previous);
@@ -125,13 +137,9 @@ final readonly class ComponentRendering
         return $this->twig->render('@BeaconAdmin/render/conditional.html.twig', ['body' => $html, 'disabled' => $disabled, 'rule' => $browser?->toArray()]);
     }
 
-    /**
-     * @throws \Twig\Error\LoaderError
-     * @throws \Twig\Error\RuntimeError
-     * @throws \Twig\Error\SyntaxError
-     */
+    /** @throws \Throwable */
     // @mago-expect lint:no-boolean-flag-parameter
-    private function wrap(object $child, string $html, bool $flex): string
+    private function wrap(object $child, string $html, bool $flex, EvaluationContext $context): string
     {
         $placement = $child instanceof Placeable ? $child->placement() : null;
 
@@ -139,14 +147,34 @@ final readonly class ComponentRendering
             return '';
         }
 
+        $modifiers = '';
+
+        if (null !== $placement) {
+            $scope = $this->values->scope(\sprintf('Placement in "%s"', $this->trail->parent()->value), $context);
+            $modifiers = PlacementStyle::modifiers(
+                null === $placement->alignment ? null : $scope->enum('alignment', Alignment::class, $placement->alignment),
+                null === $placement->width ? null : $scope->enum('width', Width::class, $placement->width),
+                null === $placement->verticalAlignment ? null : $scope->enum('verticalAlignment', VerticalAlignment::class, $placement->verticalAlignment),
+            );
+        }
+
         if ($flex) {
-            return $this->twig->render('@BeaconAdmin/render/flex-item.html.twig', ['body' => $html, 'grow' => $placement->grow ?? true]);
+            return $this->twig->render('@BeaconAdmin/render/flex-item.html.twig', [
+                'body' => $html,
+                'grow' => $placement->grow ?? true,
+                'modifiers' => $modifiers,
+            ]);
         }
 
         if (null === $placement || !$placement->isPlaced()) {
             return $html;
         }
 
-        return $this->twig->render('@BeaconAdmin/render/cell.html.twig', ['body' => $html, 'full' => $placement->full, 'style' => PlacementStyle::cell($placement)]);
+        return $this->twig->render('@BeaconAdmin/render/cell.html.twig', [
+            'body' => $html,
+            'full' => $placement->full,
+            'style' => PlacementStyle::cell($placement),
+            'modifiers' => $modifiers,
+        ]);
     }
 }

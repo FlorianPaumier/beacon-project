@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Devgeek\BeaconAdmin\Schema\UI\Render;
 
+use Devgeek\BeaconAdmin\Schema\Domain\ComponentPath;
+use Devgeek\BeaconAdmin\Schema\Domain\HeadingLevel;
 use Devgeek\BeaconAdmin\Schema\Domain\SectionDefinition;
 use Devgeek\BeaconAdmin\Shared\Domain\EvaluationContext;
 use Devgeek\BeaconAdmin\Shared\UI\Render\DefinitionRenderer;
@@ -65,10 +67,31 @@ final readonly class SectionRenderer implements DefinitionRenderer
             'storageKey' => $collapsible && $definition->persistCollapsed ? 'beacon:section:'.$id : null,
             'modifiers' => $this->modifiers($definition),
             'columns_style' => $multiple ? PlacementStyle::responsive('columns', $definition->columns) : null,
+            'icon' => $hasHeading ? $definition->icon : null,
+            ...$this->outerSlots($definition, $path, $below, $context),
             'header' => $this->rendering->children($slots->header, $path, $below, $context),
-            'body' => $this->rendering->children($slots->default, $path, $below, $context),
+            'body' => $this->rendering->children($slots->default, $path, $below, $context, columns: $multiple ? $definition->columns : null),
             'footer' => $this->rendering->children($slots->footer, $path, $below, $context),
         ]);
+    }
+
+    /**
+     * The rendered slots around the heading and the content.
+     *
+     * @return array<string, string>
+     *
+     * @throws \Throwable
+     */
+    private function outerSlots(SectionDefinition $definition, ComponentPath $path, HeadingLevel $level, EvaluationContext $context): array
+    {
+        $slots = $definition->slots();
+
+        return [
+            'before_label' => $this->rendering->children($slots->in(SectionDefinition::BEFORE_LABEL), $path, $level, $context),
+            'after_label' => $this->rendering->children($slots->in(SectionDefinition::AFTER_LABEL), $path, $level, $context),
+            'above_content' => $this->rendering->children($slots->in(SectionDefinition::ABOVE_CONTENT), $path, $level, $context),
+            'below_content' => $this->rendering->children($slots->in(SectionDefinition::BELOW_CONTENT), $path, $level, $context),
+        ];
     }
 
     /** Class modifiers from a closed list, each with a leading space. */

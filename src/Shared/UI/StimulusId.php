@@ -14,5 +14,6 @@ final readonly class StimulusId
 {
     public const string MODAL = '@devgeek/beacon-admin/modal';
     public const string TABS = '@devgeek/beacon-admin/tabs';
+    public const string COPY = '@devgeek/beacon-admin/copy';
     public const string DISABLED_GUARD = '@devgeek/beacon-admin/disabled-guard';
 }

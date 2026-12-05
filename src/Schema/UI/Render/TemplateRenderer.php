@@ -16,11 +16,12 @@ use Twig\Markup;
 /**
  * Base of the renderer of a custom component: a host extends it, says which definition and which
  * template it handles, and returns the values the template needs. Visibility, ids and the rendering
- * of child slots are done here. The renderer is tagged "beacon_admin.definition_renderer"
+ * of child slots, fixed and free, are done here. The renderer is tagged "beacon_admin.definition_renderer"
  * automatically.
  *
  * The template receives "component" (the definition), "id" (stable, from the absolute key), "values"
- * (what values() returned) and "slots" (the rendered children, safe to print, by slot name).
+ * (what values() returned) and "slots" (the rendered children, safe to print, by slot name; the
+ * template can also call beacon_slot(component, 'name')).
  *
  * @api
  */
@@ -72,8 +73,10 @@ abstract class TemplateRenderer implements DefinitionRenderer
         $level = $this->rendering->level();
         $slots = [];
 
-        foreach (ChildSlot::cases() as $slot) {
-            $slots[$slot->value] = new Markup($this->rendering->children($definition->slots()->get($slot), $path, $level, $context), 'UTF-8');
+        $names = [...array_map(static fn (ChildSlot $slot): string => $slot->value, ChildSlot::cases()), ...$definition->slots()->names()];
+
+        foreach ($names as $name) {
+            $slots[$name] = new Markup($this->rendering->children($definition->slots()->in($name), $path, $level, $context), 'UTF-8');
         }
 
         return $this->twig->render($this->template($definition), [
