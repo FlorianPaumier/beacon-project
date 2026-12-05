@@ -13,7 +13,7 @@ use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
 /** @api */
 trait HasChildComponents
 {
-    /** @var array<string, list<DefinesComponent>> */
+    /** @var array<array-key, list<DefinesComponent>> numeric slot names become int keys */
     private array $childComponents = [];
 
     /**
@@ -35,6 +35,14 @@ trait HasChildComponents
         return $definitions;
     }
 
+    /** @param list<DefinesComponent> $components */
+    protected function setChildComponents(ChildSlot $slot, array $components): static
+    {
+        $this->childComponents[$slot->value] = $components;
+
+        return $this;
+    }
+
     /**
      * A free slot name must follow the rule of component keys and must not take a fixed name.
      *
@@ -42,13 +50,10 @@ trait HasChildComponents
      *
      * @throws \InvalidArgumentException on an invalid slot name
      */
-    protected function setChildComponents(ChildSlot|string $slot, array $components): static
+    protected function setNamedChildComponents(string $slot, array $components): static
     {
-        if (\is_string($slot)) {
-            ChildSlots::assertName($slot);
-        }
-
-        $this->childComponents[$slot instanceof ChildSlot ? $slot->value : $slot] = $components;
+        ChildSlots::assertName($slot);
+        $this->childComponents[$slot] = $components;
 
         return $this;
     }

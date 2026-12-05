@@ -9,7 +9,10 @@ use Devgeek\BeaconAdmin\Schema\Domain\ComponentPath;
 use Devgeek\BeaconAdmin\Schema\Domain\HeadingLevel;
 use Devgeek\BeaconAdmin\Schema\Domain\Placeable;
 use Devgeek\BeaconAdmin\Schema\Domain\ResponsiveValue;
+use Devgeek\BeaconAdmin\Shared\Domain\Alignment;
 use Devgeek\BeaconAdmin\Shared\Domain\EvaluationContext;
+use Devgeek\BeaconAdmin\Shared\Domain\VerticalAlignment;
+use Devgeek\BeaconAdmin\Shared\Domain\Width;
 use Devgeek\BeaconAdmin\Shared\UI\Render\DefinitionValues;
 use Devgeek\BeaconAdmin\Shared\UI\Twig\DefinitionExtension;
 use Twig\Environment;
@@ -77,6 +80,7 @@ final readonly class ComponentRendering
      *
      * @throws \Throwable
      */
+    // @mago-expect lint:excessive-parameter-list
     public function children(array $children, ComponentPath $parent, HeadingLevel $level, EvaluationContext $context, bool $flex = false, ?ResponsiveValue $columns = null): string
     {
         $previous = $this->trail->enter($parent, $level, null !== $columns && PlacementStyle::isMultiple($columns) ? $columns : null);
@@ -84,7 +88,7 @@ final readonly class ComponentRendering
 
         try {
             foreach ($children as $child) {
-                $html .= $this->wrap($child, $this->registry->render($child, $context), $flex);
+                $html .= $this->wrap($child, $this->registry->render($child, $context), $flex, $context);
             }
         } finally {
             $this->trail->leave($previous);
@@ -94,12 +98,10 @@ final readonly class ComponentRendering
     }
 
     /**
-     * @throws \Twig\Error\LoaderError
-     * @throws \Twig\Error\RuntimeError
-     * @throws \Twig\Error\SyntaxError
+     * @throws \Throwable
      */
     // @mago-expect lint:no-boolean-flag-parameter
-    private function wrap(object $child, string $html, bool $flex): string
+    private function wrap(object $child, string $html, bool $flex, EvaluationContext $context): string
     {
         $placement = $child instanceof Placeable ? $child->placement() : null;
 
@@ -107,11 +109,22 @@ final readonly class ComponentRendering
             return '';
         }
 
+        $modifiers = '';
+
+        if (null !== $placement) {
+            $scope = $this->values->scope(\sprintf('Placement in "%s"', $this->trail->parent()->value), $context);
+            $modifiers = PlacementStyle::modifiers(
+                null === $placement->alignment ? null : $scope->enum('alignment', Alignment::class, $placement->alignment),
+                null === $placement->width ? null : $scope->enum('width', Width::class, $placement->width),
+                null === $placement->verticalAlignment ? null : $scope->enum('verticalAlignment', VerticalAlignment::class, $placement->verticalAlignment),
+            );
+        }
+
         if ($flex) {
             return $this->twig->render('@BeaconAdmin/render/flex-item.html.twig', [
                 'body' => $html,
                 'grow' => $placement->grow ?? true,
-                'modifiers' => null === $placement ? '' : PlacementStyle::modifiers($placement),
+                'modifiers' => $modifiers,
             ]);
         }
 
@@ -123,7 +136,7 @@ final readonly class ComponentRendering
             'body' => $html,
             'full' => $placement->full,
             'style' => PlacementStyle::cell($placement),
-            'modifiers' => PlacementStyle::modifiers($placement),
+            'modifiers' => $modifiers,
         ]);
     }
 }

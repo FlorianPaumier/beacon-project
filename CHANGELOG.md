@@ -11,6 +11,11 @@ All notable changes to Beacon Admin are documented in this file.
 - Closure parameters that match several typed objects, or are `mixed`/untyped with no source, throw `UnresolvableParameter` instead of resolving to `null`; `beacon_admin.closure_services` entries must be existing classes or interfaces
 
 ### Added
+- Schema layout: `Html` (always sanitized through the `HtmlSanitizer` port), `EmbeddedSchema`, container breakpoints for `Grid` columns (`['default' => 1, '@md' => 2]`), columns inherited by `Group`, `Tab` and `EmbeddedSchema`, and `alignment()` / `width()` options on placed components
+- Schema `Section`: `icon()` and the `beforeLabel()`, `afterLabel()`, `aboveContent()` and `belowContent()` slots
+- Schema `Tabs`: `persistTab()` and `persistTabInQueryString()` (the parameter name is validated; only tabs the server rendered can be selected)
+- Schema callouts: `role()` (`CalloutRole`: `status` or `alert`) and a translated screen-reader status prefix; `Text::copyable()` and `Text::tooltip()` (through `CanBeCopied` and `CanSetTooltip`); `copy` Stimulus controller
+- Schema custom components: free child slot names (checked like component keys) with `ChildSlots::with()`, and the `beacon_slot()` Twig function
 - Icons: `Icon`, `IconSize`, `IconPosition`, `IconRegistry` and `SharedIconAlias`, `beacon_admin.icons` overrides, the `Icon`, `IconButton` and `ButtonGroup` components, `CanSetIcon`, and bundled Heroicons (MIT) registered with `symfony/ux-icons` when present
 - Colors: `Color`, `Palette`, `PaletteSeed`, `PaletteGenerator`, `Contrast`, `CssColor` and `ColorRegistry`; `beacon_admin.colors` generates palettes from one value or eleven shades; the `ColorExtension` Twig functions
 - Self-describing enums: `HasLabel`, `HasColor`, `HasIcon`, `HasDescription`, `EnumPresentation` and `Humanizer`

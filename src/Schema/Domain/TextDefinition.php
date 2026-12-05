@@ -21,6 +21,9 @@ final readonly class TextDefinition implements ComponentDefinition
         public bool $badge = false,
         public bool|\Closure $copyable = false,
         public Label|\Closure|null $tooltip = null,
+        public string|int|float|\Closure|null $copyableState = null,
+        public Label|\Closure|null $copyMessage = null,
+        public int|\Closure $copyMessageDuration = 2000,
         private Visibility $visibility = new Visibility(),
     ) {
     }

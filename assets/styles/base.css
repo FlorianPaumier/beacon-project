@@ -243,7 +243,8 @@ dialog.bk-modal::backdrop,dialog.bk-slideover::backdrop{background:rgb(0 0 0/.45
 .bk-align-end{text-align:end;justify-self:end}
 .bk-align-justify{text-align:justify}
 .bk-align-between{display:flex;justify-content:space-between}
-.bk-width-xs{max-width:20rem}.bk-width-sm{max-width:24rem}.bk-width-md{max-width:28rem}.bk-width-lg{max-width:32rem}.bk-width-xl{max-width:36rem}.bk-width-2xl{max-width:42rem}.bk-width-full{max-width:100%}
+.bk-width-xs{max-width:20rem}.bk-width-sm{max-width:24rem}.bk-width-md{max-width:28rem}.bk-width-lg{max-width:32rem}.bk-width-xl{max-width:36rem}.bk-width-2xl{max-width:42rem}.bk-width-3xl{max-width:48rem}.bk-width-4xl{max-width:56rem}.bk-width-5xl{max-width:64rem}.bk-width-6xl{max-width:72rem}.bk-width-7xl{max-width:80rem}.bk-width-prose{max-width:65ch}.bk-width-full{max-width:100%}.bk-width-screen{max-width:100vw}
+.bk-valign-start{align-self:start}.bk-valign-center{align-self:center}.bk-valign-end{align-self:end}
 .bk-section-title{display:flex;align-items:center;gap:8px}
 .bk-section-icon{display:inline-flex}
 .bk-section-above,.bk-section-below{display:flex;flex-direction:column;gap:12px}

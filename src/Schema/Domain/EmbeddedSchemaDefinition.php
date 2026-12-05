@@ -15,6 +15,7 @@ use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
 final readonly class EmbeddedSchemaDefinition implements ComponentDefinition, Placeable
 {
     // @mago-expect analysis:unhandled-thrown-type
+    // @mago-expect lint:excessive-parameter-list
     public function __construct(
         private ComponentKey $key,
         private ?StatePath $statePath = null,

@@ -8,6 +8,9 @@ use Devgeek\BeaconAdmin\Schema\Domain\Breakpoint;
 use Devgeek\BeaconAdmin\Schema\Domain\ContainerBreakpoint;
 use Devgeek\BeaconAdmin\Schema\Domain\GridPlacement;
 use Devgeek\BeaconAdmin\Schema\Domain\ResponsiveValue;
+use Devgeek\BeaconAdmin\Shared\Domain\Alignment;
+use Devgeek\BeaconAdmin\Shared\Domain\VerticalAlignment;
+use Devgeek\BeaconAdmin\Shared\Domain\Width;
 
 /**
  * Turns responsive numbers into inline custom properties, such as "--bk-columns-lg: 3". The
@@ -46,12 +49,14 @@ final readonly class PlacementStyle
     }
 
     /** Class modifiers from the closed alignment and width scales, each with a leading space. */
-    public static function modifiers(GridPlacement $placement): string
+    public static function modifiers(?Alignment $alignment, ?Width $width, ?VerticalAlignment $vertical): string
     {
-        return (null === $placement->alignment ? '' : ' bk-align-'.$placement->alignment->value)
-            .(null === $placement->width ? '' : ' bk-width-'.$placement->width->value);
+        return (null === $alignment ? '' : ' bk-align-'.$alignment->value)
+            .(null === $vertical ? '' : ' bk-valign-'.$vertical->value)
+            .(null === $width ? '' : ' bk-width-'.$width->value);
     }
 
+    /** @throws \ValueError */
     public static function cell(GridPlacement $placement): string
     {
         return implode('; ', array_filter([

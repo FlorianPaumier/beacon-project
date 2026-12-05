@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Devgeek\BeaconAdmin\Schema\UI\Render;
 
+use Devgeek\BeaconAdmin\Schema\Domain\ComponentPath;
 use Devgeek\BeaconAdmin\Schema\Domain\TabDefinition;
 use Devgeek\BeaconAdmin\Schema\Domain\TabsDefinition;
 use Devgeek\BeaconAdmin\Shared\Domain\EvaluationContext;
@@ -17,6 +18,7 @@ use Twig\Environment;
  *
  * @api
  */
+// @mago-expect lint:cyclomatic-complexity
 final readonly class TabsRenderer implements DefinitionRenderer
 {
     public function __construct(
@@ -47,8 +49,8 @@ final readonly class TabsRenderer implements DefinitionRenderer
             return '';
         }
 
-        $level = $this->rendering->level();
         $tabs = [];
+        $keys = [];
 
         foreach ($definition->slots()->default as $tab) {
             if (!$tab instanceof TabDefinition) {
@@ -62,26 +64,15 @@ final readonly class TabsRenderer implements DefinitionRenderer
                 continue;
             }
 
-            $scope = $this->values->scope($tabSubject, $context);
-            $columns = $tab->columns ?? $this->rendering->columns();
-            $multiple = null !== $columns && PlacementStyle::isMultiple($columns);
-            $tabs[] = [
-                'key' => $tab->key()->value,
-                'id' => $tabPath->htmlId(),
-                'label' => $scope->label('label', $tab->label),
-                'badge' => $scope->nullableString('badge', $tab->badge),
-                'body' => $this->rendering->fragment($this->rendering->children($tab->slots()->default, $tabPath, $level, $context, columns: $columns)),
-                'style' => $multiple ? PlacementStyle::responsive('columns', $columns) : null,
-                'container' => null !== $columns && $multiple && [] !== $columns->container,
-                'active' => false,
-            ];
+            $tabs[] = $this->tab($tab, $tabPath, $tabSubject, $context);
+            $keys[] = $tab->key()->value;
         }
 
         if ([] === $tabs) {
             return '';
         }
 
-        $tabs[$this->activeIndex($definition, array_column($tabs, column_key: 'key'))]['active'] = true;
+        $tabs[$this->activeIndex($definition, $keys)]['active'] = true;
 
         $values = [];
 
@@ -101,6 +92,29 @@ final readonly class TabsRenderer implements DefinitionRenderer
             'contained' => $definition->contained,
             'tabs' => $tabs,
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     *
+     * @throws \Throwable
+     */
+    private function tab(TabDefinition $tab, ComponentPath $path, string $subject, EvaluationContext $context): array
+    {
+        $scope = $this->values->scope($subject, $context);
+        $columns = $tab->columns ?? $this->rendering->columns();
+        $multiple = null !== $columns && PlacementStyle::isMultiple($columns);
+
+        return [
+            'key' => $tab->key()->value,
+            'id' => $path->htmlId(),
+            'label' => $scope->label('label', $tab->label),
+            'badge' => $scope->nullableString('badge', $tab->badge),
+            'body' => $this->rendering->fragment($this->rendering->children($tab->slots()->default, $path, $this->rendering->level(), $context, columns: $columns)),
+            'style' => $multiple ? PlacementStyle::responsive('columns', $columns) : null,
+            'container' => null !== $columns && $multiple && [] !== $columns->container,
+            'active' => false,
+        ];
     }
 
     /** @param array<int, string> $keys */

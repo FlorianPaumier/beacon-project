@@ -13,6 +13,7 @@ use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
  */
 final readonly class HtmlDefinition implements ComponentDefinition, Placeable
 {
+    // @mago-expect analysis:unhandled-thrown-type
     public function __construct(
         private ComponentKey $key,
         public string|\Closure $content = '',

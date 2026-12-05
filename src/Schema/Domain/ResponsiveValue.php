@@ -10,6 +10,7 @@ namespace Devgeek\BeaconAdmin\Schema\Domain;
  *
  * @api
  */
+// @mago-expect lint:cyclomatic-complexity
 final readonly class ResponsiveValue
 {
     /** @var array<string, int> by breakpoint value, narrowest first */
@@ -24,44 +25,14 @@ final readonly class ResponsiveValue
      *
      * @throws \InvalidArgumentException on an unknown breakpoint or a value below the minimum
      */
-    // @mago-expect lint:no-boolean-flag-parameter
     public function __construct(array $values = [], int $minimum = 1, bool $containers = false)
     {
-        $sorted = [];
-        $inContainer = [];
+        $sorted = self::pick($values, array_column(Breakpoint::cases(), column_key: 'value'), $minimum);
+        $inContainer = $containers ? self::pick($values, array_column(ContainerBreakpoint::cases(), column_key: 'value'), $minimum) : [];
+        $unknown = array_diff(array_map(strval(...), array_keys($values)), array_keys($sorted), array_keys($inContainer));
 
-        foreach (Breakpoint::cases() as $breakpoint) {
-            if (!\array_key_exists($breakpoint->value, $values)) {
-                continue;
-            }
-
-            $value = $values[$breakpoint->value];
-
-            if ($value < $minimum) {
-                throw new \InvalidArgumentException(\sprintf('The value for "%s" must be at least %d, %d given.', $breakpoint->value, $minimum, $value));
-            }
-
-            $sorted[$breakpoint->value] = $value;
-        }
-
-        foreach (ContainerBreakpoint::cases() as $breakpoint) {
-            if (!$containers || !\array_key_exists($breakpoint->value, $values)) {
-                continue;
-            }
-
-            $value = $values[$breakpoint->value];
-
-            if ($value < $minimum) {
-                throw new \InvalidArgumentException(\sprintf('The value for "%s" must be at least %d, %d given.', $breakpoint->value, $minimum, $value));
-            }
-
-            $inContainer[$breakpoint->value] = $value;
-        }
-
-        foreach (array_keys($values) as $name) {
-            if (!\array_key_exists((string) $name, $sorted) && !\array_key_exists((string) $name, $inContainer)) {
-                throw new \InvalidArgumentException(\sprintf('Unknown breakpoint "%s": use default, sm, md, lg, xl or 2xl%s.', (string) $name, $containers ? ', or @xs to @2xl for the container' : ''));
-            }
+        if ([] !== $unknown) {
+            throw new \InvalidArgumentException(\sprintf('Unknown breakpoint "%s": use default, sm, md, lg, xl or 2xl%s.', reset($unknown), $containers ? ', or @xs to @2xl for the container' : ''));
         }
 
         // A container value replaces the viewport values: mixing them would leave the winner unclear.
@@ -71,6 +42,35 @@ final readonly class ResponsiveValue
 
         $this->values = $sorted;
         $this->container = $inContainer;
+    }
+
+    /**
+     * The values of the named breakpoints, in the order given.
+     *
+     * @param array<array-key, int> $values
+     * @param list<string>          $names
+     *
+     * @return array<string, int>
+     *
+     * @throws \InvalidArgumentException on a value below the minimum
+     */
+    private static function pick(array $values, array $names, int $minimum): array
+    {
+        $picked = [];
+
+        foreach ($names as $name) {
+            if (!\array_key_exists($name, $values)) {
+                continue;
+            }
+
+            if ($values[$name] < $minimum) {
+                throw new \InvalidArgumentException(\sprintf('The value for "%s" must be at least %d, %d given.', $name, $minimum, $values[$name]));
+            }
+
+            $picked[$name] = $values[$name];
+        }
+
+        return $picked;
     }
 
     /**
@@ -94,7 +94,6 @@ final readonly class ResponsiveValue
      *
      * @throws \InvalidArgumentException
      */
-    // @mago-expect lint:no-boolean-flag-parameter
     public static function columns(int|array $value, bool $containers = false): self
     {
         if (\is_array($value)) {

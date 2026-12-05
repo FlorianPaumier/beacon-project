@@ -191,7 +191,7 @@ class Section extends ComponentBuilder implements DefinesComponent
      */
     public function beforeLabel(array $components): static
     {
-        return $this->setChildComponents(SectionDefinition::BEFORE_LABEL, $components);
+        return $this->setNamedChildComponents(SectionDefinition::BEFORE_LABEL, $components);
     }
 
     /**
@@ -203,7 +203,7 @@ class Section extends ComponentBuilder implements DefinesComponent
      */
     public function afterLabel(array $components): static
     {
-        return $this->setChildComponents(SectionDefinition::AFTER_LABEL, $components);
+        return $this->setNamedChildComponents(SectionDefinition::AFTER_LABEL, $components);
     }
 
     /**
@@ -215,7 +215,7 @@ class Section extends ComponentBuilder implements DefinesComponent
      */
     public function aboveContent(array $components): static
     {
-        return $this->setChildComponents(SectionDefinition::ABOVE_CONTENT, $components);
+        return $this->setNamedChildComponents(SectionDefinition::ABOVE_CONTENT, $components);
     }
 
     /**
@@ -227,7 +227,7 @@ class Section extends ComponentBuilder implements DefinesComponent
      */
     public function belowContent(array $components): static
     {
-        return $this->setChildComponents(SectionDefinition::BELOW_CONTENT, $components);
+        return $this->setNamedChildComponents(SectionDefinition::BELOW_CONTENT, $components);
     }
 
     public function getIcon(): ?Icon

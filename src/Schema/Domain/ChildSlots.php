@@ -15,10 +15,10 @@ use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
 final readonly class ChildSlots
 {
     /**
-     * @param list<ComponentDefinition>                $default
-     * @param list<ComponentDefinition>                $header
-     * @param list<ComponentDefinition>                $footer
-     * @param array<string, list<ComponentDefinition>> $named   by slot name; use with() to add one, it checks the name
+     * @param list<ComponentDefinition>                   $default
+     * @param list<ComponentDefinition>                   $header
+     * @param list<ComponentDefinition>                   $footer
+     * @param array<array-key, list<ComponentDefinition>> $named   by slot name; use with() to add one, it checks the name
      */
     public function __construct(
         public array $default = [],
@@ -59,7 +59,7 @@ final readonly class ChildSlots
     {
         self::assertName($name);
 
-        return new self($this->default, $this->header, $this->footer, [...$this->named, $name => $components]);
+        return new self($this->default, $this->header, $this->footer, array_replace($this->named, [$name => $components]));
     }
 
     /** @return list<ComponentDefinition> */

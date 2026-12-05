@@ -6,8 +6,8 @@ namespace Devgeek\BeaconAdmin\Schema\UI\Builder\Concerns;
 
 use Devgeek\BeaconAdmin\Schema\Domain\GridPlacement;
 use Devgeek\BeaconAdmin\Schema\Domain\ResponsiveValue;
-use Devgeek\BeaconAdmin\Shared\Domain\Alignment;
-use Devgeek\BeaconAdmin\Shared\Domain\Width;
+use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetAlignment;
+use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetWidth;
 
 /**
  * Where the component sits in its parent grid or flex row.
@@ -16,6 +16,9 @@ use Devgeek\BeaconAdmin\Shared\Domain\Width;
  */
 trait HasPlacement
 {
+    use CanSetAlignment;
+    use CanSetWidth;
+
     private ResponsiveValue $span;
 
     private bool $spanFull = false;
@@ -25,10 +28,6 @@ trait HasPlacement
     private ResponsiveValue $order;
 
     private bool $grow = true;
-
-    private ?Alignment $alignment = null;
-
-    private ?Width $width = null;
 
     /**
      * A number spans that many columns at every width; an array sets each breakpoint.
@@ -84,47 +83,6 @@ trait HasPlacement
         return $this;
     }
 
-    /** Aligns the component inside its cell or flex item. */
-    public function alignment(?Alignment $alignment): static
-    {
-        $this->alignment = $alignment;
-
-        return $this;
-    }
-
-    public function alignStart(): static
-    {
-        return $this->alignment(Alignment::Start);
-    }
-
-    public function alignCenter(): static
-    {
-        return $this->alignment(Alignment::Center);
-    }
-
-    public function alignEnd(): static
-    {
-        return $this->alignment(Alignment::End);
-    }
-
-    /** Limits the width of the component inside its cell or flex item. */
-    public function width(?Width $width): static
-    {
-        $this->width = $width;
-
-        return $this;
-    }
-
-    public function getAlignment(): ?Alignment
-    {
-        return $this->alignment;
-    }
-
-    public function getWidth(): ?Width
-    {
-        return $this->width;
-    }
-
     /** @throws \InvalidArgumentException */
     public function getPlacement(): GridPlacement
     {
@@ -136,6 +94,7 @@ trait HasPlacement
             grow: $this->grow,
             alignment: $this->alignment,
             width: $this->width,
+            verticalAlignment: $this->verticalAlignment,
         );
     }
 }

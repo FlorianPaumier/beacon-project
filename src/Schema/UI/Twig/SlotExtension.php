@@ -41,7 +41,9 @@ class SlotExtension extends AbstractExtension
             ChildSlots::assertName($name);
         }
 
+        // @mago-expect analysis:mixed-assignment
         $slots = $context['slots'] ?? [];
+        // @mago-expect analysis:mixed-assignment
         $markup = \is_array($slots) ? $slots[$name] ?? null : null;
 
         return $markup instanceof Markup ? $markup : new Markup('', 'UTF-8');
