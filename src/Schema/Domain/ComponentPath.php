@@ -41,6 +41,12 @@ final readonly class ComponentPath
         return new self('' === $this->value ? $key->value : $this->value.'.'.$key->value);
     }
 
+    /** The value of the HTML id: stable across requests. Twig escapes it. */
+    public function htmlId(): string
+    {
+        return 'bk-'.$this->value;
+    }
+
     public function equals(self $other): bool
     {
         return $this->value === $other->value;

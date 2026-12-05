@@ -1,5 +1,5 @@
 <section {{ attributes.defaults({class: 'bk-section'}) }}>
-    {% if title %}<h2>{{ title }}</h2>{% endif %}
+    {% if title %}<{{ headingTag }}>{{ title }}</{{ headingTag }}>{% endif %}
     {% if description %}<p class="bk-muted">{{ description }}</p>{% endif %}
     {% block content %}{% endblock %}
 </section>

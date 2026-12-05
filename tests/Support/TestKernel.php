@@ -59,6 +59,7 @@ class TestKernel extends Kernel
         $container->services()->alias('test.evaluator', \Devgeek\BeaconAdmin\Shared\Application\Port\ValueEvaluator::class)->public();
 
         $container->services()->set(NoteRenderer::class)->autoconfigure();
+        $container->services()->set(ButtonLeafRenderer::class)->autowire()->autoconfigure();
 
         $container->services()->set('logger', \Psr\Log\NullLogger::class);
     }

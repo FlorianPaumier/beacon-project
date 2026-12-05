@@ -60,4 +60,4 @@ FusedGroup::make([
 - Embedding another LiveComponent will be a `View` template that renders it with serializable props. The child will reload and authorize its own records.
 - Container queries and their fallback syntax are planned but unverified with the chosen Tailwind setup.
 - Rendering outside a grid cell (`liberatedFromContainerGrid()`) is deferred.
-- Built in 0.3: `Grid` and `Group` with `GridDefinition` and `GroupDefinition`. `Grid` takes a plain column count. Breakpoints, placement, `Fieldset`, `Flex`, `FusedGroup`, `Html`, `View` and `EmbeddedSchema` are not built.
+- Built in 0.3: `Grid` and `Group` with `GridDefinition` and `GroupDefinition`. `Grid` takes a plain column count. `GridRenderer` and `GroupRenderer` render them (a `bk-grid bk-cols` container; a `bk-group` wrapper with `display: contents`), each with an id from its absolute key. Breakpoints, placement, `Fieldset`, `Flex`, `FusedGroup`, `Html`, `View` and `EmbeddedSchema` are not built.

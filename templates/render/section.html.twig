@@ -1,0 +1,5 @@
+<twig:BeaconAdmin:Section :id="id" class="bk-component" :title="heading" :description="description" :headingTag="headingTag">
+    {% if header %}<div class="bk-section-header">{{ header|raw }}</div>{% endif %}
+    {% if columns > 1 %}<div class="bk-grid bk-cols" style="--bk-columns: {{ columns }}">{{ body|raw }}</div>{% else %}{{ body|raw }}{% endif %}
+    {% if footer %}<div class="bk-section-footer">{{ footer|raw }}</div>{% endif %}
+</twig:BeaconAdmin:Section>
