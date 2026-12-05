@@ -33,6 +33,9 @@
         "symfony/ux-twig-component": "^3.0",
         "twig/twig": "^3.23"
     },
+    "suggest": {
+        "phpunit/phpunit": "Needed to use the helpers of Devgeek\\BeaconAdmin\\Testing in your tests (development dependency)"
+    },
     "require-dev": {
         "brianium/paratest": "^7.8",
         "carthage-software/mago": "^1.62",

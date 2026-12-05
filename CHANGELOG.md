@@ -11,6 +11,7 @@ All notable changes to Beacon Admin are documented in this file.
 - Closure parameters that match several typed objects, or are `mixed`/untyped with no source, throw `UnresolvableParameter` instead of resolving to `null`; `beacon_admin.closure_services` entries must be existing classes or interfaces
 
 ### Added
+- Public test helpers in `Testing\UI`: `RendersDefinitions` (`renderDefinition()`, `assertRenderFails()`) and `AssertsSchemas` (component existence, visible/hidden, heading and text shown, unique keys) for a `KernelTestCase`; `TestingUI` Deptrac layer allowed PHPUnit
 - `ValueEvaluator`: closure values with parameters injected by type, then name; services only through `beacon_admin.closure_services`
 - Schema tree without rendering: component keys and paths, state paths, `Schema`, `Section`, `Grid` and `Group` builders and definitions, `KeyCollisionGuard` and `ComponentLocator`
 - Renderers for `Schema`, `Section`, `Grid` and `Group`: nested heading levels, `hidden`/`visible` evaluation and ids from absolute keys
