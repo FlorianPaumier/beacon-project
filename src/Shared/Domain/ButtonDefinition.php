@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Devgeek\BeaconAdmin\Shared\Domain;
 
+use Devgeek\BeaconAdmin\Shared\Domain\Contract\IconAlias;
+
 /**
  * What a button shows. Values that are closures are evaluated at render time.
  *
@@ -21,6 +23,9 @@ final readonly class ButtonDefinition
         public string|\Closure|null $url,
         public bool|\Closure $outlined,
         public bool|\Closure $disabled,
+        public Icon|IconAlias|\Closure|null $icon = null,
+        public IconPosition|\Closure $iconPosition = IconPosition::Before,
+        public bool|\Closure $hiddenLabel = false,
     ) {
     }
 }

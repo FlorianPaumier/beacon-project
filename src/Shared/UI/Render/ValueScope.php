@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Devgeek\BeaconAdmin\Shared\UI\Render;
 
 use Devgeek\BeaconAdmin\Shared\Application\Port\ValueEvaluator;
+use Devgeek\BeaconAdmin\Shared\Domain\Contract\IconAlias;
 use Devgeek\BeaconAdmin\Shared\Domain\EvaluationContext;
+use Devgeek\BeaconAdmin\Shared\Domain\Icon;
 use Devgeek\BeaconAdmin\Shared\Domain\Label;
 use Devgeek\BeaconAdmin\Shared\Domain\UnresolvableParameter;
 use Devgeek\BeaconAdmin\Shared\UI\Twig\LabelExtension;
@@ -15,6 +17,7 @@ use Devgeek\BeaconAdmin\Shared\UI\Twig\LabelExtension;
  *
  * @api
  */
+// @mago-expect lint:cyclomatic-complexity
 final readonly class ValueScope
 {
     public function __construct(
@@ -109,6 +112,34 @@ final readonly class ValueScope
         }
 
         return $url;
+    }
+
+    /**
+     * An Icon, an alias, or a string taken as an icon name. An alias is left for the caller to resolve.
+     *
+     * @throws InvalidDefinitionValue
+     * @throws UnresolvableParameter
+     * @throws \ReflectionException
+     * @throws \Throwable
+     */
+    public function icon(string $property, Icon|IconAlias|\Closure|null $value): Icon|IconAlias|null
+    {
+        // @mago-expect analysis:mixed-assignment
+        $evaluated = $this->evaluator->evaluate($value, $this->context);
+
+        if (null === $evaluated || $evaluated instanceof Icon || $evaluated instanceof IconAlias) {
+            return $evaluated;
+        }
+
+        if (!\is_string($evaluated)) {
+            throw InvalidDefinitionValue::returned($this->subject, $property, 'an Icon, an icon alias, an icon name or null', $evaluated);
+        }
+
+        try {
+            return Icon::named($evaluated);
+        } catch (\InvalidArgumentException $exception) {
+            throw new InvalidDefinitionValue(\sprintf('%s: "%s" %s', $this->subject, $property, lcfirst($exception->getMessage())), previous: $exception);
+        }
     }
 
     /**

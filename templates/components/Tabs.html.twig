@@ -1,5 +1,5 @@
 <div {{ attributes.defaults({class: 'bk-stack'}) }}>
-    <div class="bk-tabs" role="tablist" {{ stimulus_controller('@devgeek/beacon-admin/tabs') }} {{ stimulus_action('@devgeek/beacon-admin/tabs', 'move', 'keydown') }}>
+    <div class="bk-tabs" role="tablist" {{ stimulus_controller(constant('Devgeek\\BeaconAdmin\\Shared\\UI\\StimulusId::TABS')) }} {{ stimulus_action(constant('Devgeek\\BeaconAdmin\\Shared\\UI\\StimulusId::TABS'), 'move', 'keydown') }}>
         {% for tab in tabs %}
             <button class="bk-tab" type="button" role="tab" aria-selected="{{ tab.key == active ? 'true' : 'false' }}" tabindex="{{ tab.key == active ? 0 : -1 }}" {{ live_action('select', {key: tab.key}) }}>{{ tab.label }}</button>
         {% endfor %}

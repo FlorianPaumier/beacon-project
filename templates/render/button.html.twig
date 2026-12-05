@@ -1,1 +1,3 @@
-<twig:BeaconAdmin:Button :color="color" :size="size" :href="url" :outlined="outlined" :disabled="disabled">{{ label }}</twig:BeaconAdmin:Button>
+{% set text = iconOnly ? '' : label %}{% set accessible = iconOnly ? label : null %}
+{# The content block sees the component's own "label", so the text goes through another name. #}
+<twig:BeaconAdmin:Button :color="color" :size="size" :href="url" :outlined="outlined" :disabled="disabled" :icon="icon" :iconPosition="iconPosition" :iconOnly="iconOnly" :label="accessible">{{ text }}</twig:BeaconAdmin:Button>

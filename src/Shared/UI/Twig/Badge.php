@@ -11,4 +11,5 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 class Badge
 {
     use HasColor;
+    use HasIcon;
 }

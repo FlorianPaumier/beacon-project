@@ -19,6 +19,7 @@
     ],
     "require": {
         "php": ">=8.4",
+        "ext-intl": "*",
         "psr/container": "^2.0",
         "symfony/asset": "^7.4|^8.0",
         "symfony/asset-mapper": "^7.4|^8.0",
@@ -48,7 +49,11 @@
         "sensiolabs/typescript-bundle": "^0.2.2",
         "symfony/browser-kit": "^7.4|^8.0",
         "symfony/css-selector": "^7.4|^8.0",
-        "symfony/filesystem": "^7.4|^8.0"
+        "symfony/filesystem": "^7.4|^8.0",
+        "symfony/ux-icons": "^2.0"
+    },
+    "suggest": {
+        "symfony/ux-icons": "Renders icons (Beacon\\Icon, icon buttons). Without it icons are not drawn."
     },
     "config": {
         "sort-packages": true,

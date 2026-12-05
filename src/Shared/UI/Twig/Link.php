@@ -10,5 +10,7 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 #[AsTwigComponent('BeaconAdmin:Link', template: '@BeaconAdmin/components/Link.html.twig')]
 class Link
 {
+    use HasIcon;
+
     public string $href = '#';
 }

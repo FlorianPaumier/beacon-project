@@ -38,6 +38,19 @@ background:var(--bk-bg);color:var(--bk-text);font:14px/1.5 var(--bk-font-sans);-
 .bk-btn.bk-neutral{background:var(--bk-surface);border-color:var(--bk-control);color:var(--bk-text)}
 .bk-btn.bk-size-sm{height:var(--bk-h-sm);padding:0 12px;font-size:13px}
 .bk-btn.bk-icon-btn{width:var(--bk-h);padding:0}
+/* Icons: the size sets the box, the SVG follows the text color. */
+.bk-icon{display:inline-block;flex:none;width:20px;height:20px;vertical-align:middle}
+.bk-icon-xs{width:12px;height:12px}
+.bk-icon-sm{width:16px;height:16px}
+.bk-icon-md{width:20px;height:20px}
+.bk-icon-lg{width:24px;height:24px}
+.bk-icon-xl{width:32px;height:32px}
+.bk-icon-2xl{width:40px;height:40px}
+.bk-icon-img{object-fit:contain}
+.bk-badge:has(>.bk-icon)::before{display:none}
+.bk-btn-group{display:inline-flex}
+.bk-btn-group>.bk-btn:not(:first-child){border-top-left-radius:0;border-bottom-left-radius:0;margin-inline-start:-1px}
+.bk-btn-group>.bk-btn:not(:last-child){border-top-right-radius:0;border-bottom-right-radius:0}
 .bk-btn:disabled,.bk-btn[aria-disabled="true"]{background:var(--bk-raised);border-color:var(--bk-line);color:var(--bk-muted);cursor:not-allowed;filter:none}
 .bk a.bk-link{color:var(--bk-primary);font-weight:600;text-underline-offset:3px}
 .bk-badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:600;color:var(--c,var(--bk-muted));background:color-mix(in srgb,var(--c,var(--bk-muted)) 11%,var(--bk-surface))}

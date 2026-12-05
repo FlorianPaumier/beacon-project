@@ -8,11 +8,12 @@ use Devgeek\BeaconAdmin\Shared\Domain\ButtonDefinition;
 use Devgeek\BeaconAdmin\Shared\Domain\Color;
 use Devgeek\BeaconAdmin\Shared\Domain\Size;
 use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetColor;
+use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetIcon;
 use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetLabel;
 use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetSize;
 
 /**
- * Without icons, hiddenLabel() has no effect on a button yet.
+ * hiddenLabel() makes an icon-only button, and only has an effect together with an icon. The label stays as its accessible name.
  *
  * @api
  *
@@ -21,6 +22,7 @@ use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetSize;
 class Button extends ComponentBuilder
 {
     use CanSetColor;
+    use CanSetIcon;
     use CanSetLabel;
     use CanSetSize;
 
@@ -97,6 +99,9 @@ class Button extends ComponentBuilder
             url: $this->url,
             outlined: $this->outlined,
             disabled: $this->disabled,
+            icon: $this->getIcon(),
+            iconPosition: $this->getIconPosition(),
+            hiddenLabel: $this->isHiddenLabel(),
         );
     }
 }
