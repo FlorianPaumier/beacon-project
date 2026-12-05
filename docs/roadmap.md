@@ -1,6 +1,6 @@
 # Roadmap
 
-Phases 0 and 1 are built on `v0.3` (2026-12-05); the phases after them are not. Phases gate on exit criteria, not dates.
+Phase 0 is built on `v0.3` (2026-12-05); phase 1 is in progress, later phases are not built. Phases gate on exit criteria, not dates.
 
 Version 0.2 ships a presentational UI kit ahead of them ([design](superpowers/specs/2026-12-04-ui-kit-design.md)). Version 0.3 is phase 0.
 
