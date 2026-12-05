@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Devgeek\BeaconAdmin\Shared\UI\Builder;
 
+use Devgeek\BeaconAdmin\Shared\Domain\Ability;
+use Devgeek\BeaconAdmin\Shared\Domain\AbilityReference;
 use Devgeek\BeaconAdmin\Shared\Domain\Label;
 use Devgeek\BeaconAdmin\Shared\Domain\ModalDefinition;
 use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetLabel;
@@ -27,6 +29,10 @@ class Modal extends ComponentBuilder
 
     /** @var array<string, bool|float|int|string|null> */
     private array $templateContext = [];
+
+    private ?Ability $ability = null;
+
+    private ?string $subject = null;
 
     protected function __construct(
         private readonly string $name,
@@ -82,6 +88,34 @@ class Modal extends ComponentBuilder
         return $this;
     }
 
+    /**
+     * Require an ability, checked on the server each time the modal renders, opens or acts.
+     * The subject is an identifier string or null, never an object: it travels through the browser.
+     *
+     * @throws \InvalidArgumentException when the ability is not an enum case
+     */
+    public function authorize(?Ability $ability, ?string $subject = null): static
+    {
+        if (null !== $ability) {
+            AbilityReference::encode($ability);
+        }
+
+        $this->ability = $ability;
+        $this->subject = $subject;
+
+        return $this;
+    }
+
+    public function getAbility(): ?Ability
+    {
+        return $this->ability;
+    }
+
+    public function getSubject(): ?string
+    {
+        return $this->subject;
+    }
+
     public function getName(): string
     {
         return $this->name;
@@ -112,6 +146,8 @@ class Modal extends ComponentBuilder
             slideOver: $this->slideOver,
             template: $this->template,
             templateContext: $this->templateContext,
+            ability: $this->ability,
+            subject: $this->subject,
         );
     }
 }

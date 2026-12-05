@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Devgeek\BeaconAdmin\Shared\UI\Render;
 
+use Devgeek\BeaconAdmin\Shared\Domain\AbilityReference;
 use Devgeek\BeaconAdmin\Shared\Domain\EvaluationContext;
 use Devgeek\BeaconAdmin\Shared\Domain\ModalDefinition;
 use Twig\Environment;
@@ -28,7 +29,10 @@ final readonly class ModalRenderer implements DefinitionRenderer
         return $definition instanceof ModalDefinition;
     }
 
-    /** @throws \Throwable */
+    /**
+     * @throws \InvalidArgumentException
+     * @throws \Throwable
+     */
     #[\Override]
     public function render(object $definition, EvaluationContext $context): string
     {
@@ -45,6 +49,8 @@ final readonly class ModalRenderer implements DefinitionRenderer
             'slideOver' => $scope->bool('slideOver', $definition->slideOver),
             'template' => $definition->template,
             'templateContext' => $definition->templateContext,
+            'ability' => null === $definition->ability ? null : AbilityReference::encode($definition->ability),
+            'subject' => $definition->subject,
         ]);
     }
 }

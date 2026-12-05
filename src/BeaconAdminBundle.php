@@ -6,16 +6,23 @@ namespace Devgeek\BeaconAdmin;
 
 use Devgeek\BeaconAdmin\Panel\UI\Twig\ImageExtension;
 use Devgeek\BeaconAdmin\Panel\UI\Twig\ThemeExtension;
+use Devgeek\BeaconAdmin\Shared\Application\Port\Authorizer;
+use Devgeek\BeaconAdmin\Shared\Application\Port\HtmlSanitizer;
 use Devgeek\BeaconAdmin\Shared\Application\Port\ServiceArgumentResolver;
+use Devgeek\BeaconAdmin\Shared\Application\Port\UrlGenerator;
 use Devgeek\BeaconAdmin\Shared\Application\Port\ValueEvaluator;
 use Devgeek\BeaconAdmin\Shared\Infrastructure\ArgumentResolverChain;
 use Devgeek\BeaconAdmin\Shared\Infrastructure\LocatorServiceArgumentResolver;
+use Devgeek\BeaconAdmin\Shared\Infrastructure\SecurityAuthorizer;
+use Devgeek\BeaconAdmin\Shared\Infrastructure\SymfonyHtmlSanitizer;
+use Devgeek\BeaconAdmin\Shared\Infrastructure\SymfonyUrlGenerator;
 use Devgeek\BeaconAdmin\Shared\UI\Live\Toasts;
 use Devgeek\BeaconAdmin\Shared\UI\Render\DefinitionRenderer;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Resource\FileExistenceResource;
 use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ReferenceConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
@@ -161,6 +168,20 @@ class BeaconAdminBundle extends AbstractBundle
             ->set(ArgumentResolverChain::class)
             ->args([new ReferenceConfigurator(ServiceArgumentResolver::class)])
             ->alias(ValueEvaluator::class, ArgumentResolverChain::class);
+
+        // Security is optional at runtime: without a checker or a token, the Authorizer refuses everything.
+        $configurator->services()
+            ->set(SecurityAuthorizer::class)
+            ->args([
+                new Reference('security.authorization_checker', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            ])
+            ->alias(Authorizer::class, SecurityAuthorizer::class)
+            ->set(SymfonyHtmlSanitizer::class)
+            ->alias(HtmlSanitizer::class, SymfonyHtmlSanitizer::class)
+            ->set(SymfonyUrlGenerator::class)
+            ->args([new Reference('router')])
+            ->alias(UrlGenerator::class, SymfonyUrlGenerator::class);
 
         // Renderers of any context join bk_render() by implementing the interface.
         $container->registerForAutoconfiguration(DefinitionRenderer::class)->addTag('beacon_admin.definition_renderer');

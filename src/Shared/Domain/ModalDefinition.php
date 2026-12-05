@@ -6,7 +6,8 @@ namespace Devgeek\BeaconAdmin\Shared\Domain;
 
 /**
  * A dialog or slide-over. The label is the text of the button that opens it.
- * Values that are closures are evaluated at render time.
+ * Values that are closures are evaluated at render time. With an ability, the
+ * modal is shown and opened only when the Authorizer grants it for the subject.
  *
  * @api
  */
@@ -22,6 +23,8 @@ final readonly class ModalDefinition
         public bool|\Closure $slideOver,
         public ?string $template,
         public array $templateContext,
+        public ?Ability $ability = null,
+        public ?string $subject = null,
     ) {
     }
 }

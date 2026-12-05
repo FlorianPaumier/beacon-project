@@ -11,6 +11,10 @@ All notable changes to Beacon Admin are documented in this file.
 - Closure parameters that match several typed objects, or are `mixed`/untyped with no source, throw `UnresolvableParameter` instead of resolving to `null`; `beacon_admin.closure_services` entries must be existing classes or interfaces
 
 ### Added
+- `Authorizer` port with `Ability`, `RecordAbility` and a `SecurityAuthorizer` adapter over Symfony security; it refuses without a token, a checker or a granting voter
+- `HtmlSanitizer` port (`symfony/html-sanitizer`), `UrlGenerator` port (Symfony router), and the `bk_sanitize_html` and `bk_safe_url` Twig filters
+- `Modal::authorize()`: the modal's button and content show only when the ability is granted, and `show()` answers 403 otherwise; the ability cannot be written from the browser
+- Requires `symfony/security-core`, `symfony/html-sanitizer` and `symfony/routing`
 - `ValueEvaluator`: closure values with parameters injected by type, then name; services only through `beacon_admin.closure_services`
 - Schema tree without rendering: component keys and paths, state paths, `Schema`, `Section`, `Grid` and `Group` builders and definitions, `KeyCollisionGuard` and `ComponentLocator`
 - Renderers for `Schema`, `Section`, `Grid` and `Group`: nested heading levels, `hidden`/`visible` evaluation and ids from absolute keys
