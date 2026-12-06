@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 // ICU message format. Hosts override a key with a file of the same domain in their own translations/ directory.
 return [
+    'form.add_row' => 'Add row',
+    'form.remove_row' => 'Remove row',
+    'form.move_up' => 'Move up',
+    'form.move_down' => 'Move down',
     'modal.close' => 'Close',
     'toast.dismiss' => 'Dismiss',
     'toasts.count' => '{count, plural, =0 {No notifications} one {# notification} other {# notifications}}',
