@@ -1,0 +1,24 @@
+{% set modal = this.actionModal %}
+{% if modal %}
+    <dialog open id="bk-action-{{ modal.key }}" class="{{ modal.action.modal.slideOver ? 'bk-slideover' : 'bk-modal' }}"
+        aria-modal="true" aria-labelledby="bk-action-{{ modal.key }}-title"
+        {% if modal.description %}aria-describedby="bk-action-{{ modal.key }}-description"{% endif %}
+        {% if modal.action.modal.width %}data-bk-width="{{ modal.action.modal.width.value }}"{% endif %}
+        {{ stimulus_controller('@devgeek/beacon-admin/modal') }}
+        {{ stimulus_action('@devgeek/beacon-admin/modal', 'cancel', 'cancel') }}
+        {{ stimulus_action('@devgeek/beacon-admin/modal', 'backdrop', 'click') }}>
+        <h2 id="bk-action-{{ modal.key }}-title">{{ modal.heading|bk_label }}</h2>
+        {% if modal.description %}<p id="bk-action-{{ modal.key }}-description" class="bk-muted">{{ modal.description|bk_label }}</p>{% endif %}
+        <form class="bk-stack" data-model="*" {{ live_action('submitAction:prevent', {}, {}, 'submit') }}>
+            {% if modal.template %}{% include modal.template with modal.form only %}{% endif %}
+            <div class="bk-row">
+                {% if not modal.action.modal.readOnly %}
+                    <button class="bk-btn bk-color-{{ modal.action.color.value }}" type="submit">{{ 'action.confirm'|trans({}, 'beacon_admin') }}</button>
+                {% endif %}
+                <button class="bk-btn bk-neutral" type="button" {% if not modal.template or modal.action.modal.readOnly %}autofocus{% endif %} data-bk-close {{ live_action('closeAction') }}>
+                    {{ (modal.action.modal.readOnly ? 'action.close' : 'action.cancel')|trans({}, 'beacon_admin') }}
+                </button>
+            </div>
+        </form>
+    </dialog>
+{% endif %}

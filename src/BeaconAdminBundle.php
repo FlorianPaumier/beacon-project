@@ -177,7 +177,7 @@ class BeaconAdminBundle extends AbstractBundle
         ];
 
         // One file per context in config/services/, each returning a closure that registers that context's services.
-        foreach (['shared', 'panel', 'schema'] as $context) {
+        foreach (['shared', 'panel', 'schema', 'notification', 'action'] as $context) {
             // @mago-expect analysis:mixed-assignment
             $wire = require \dirname(__DIR__).'/config/services/'.$context.'.php';
             \assert($wire instanceof \Closure, description: 'A services file returns a closure');

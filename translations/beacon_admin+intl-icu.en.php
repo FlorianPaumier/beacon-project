@@ -8,6 +8,10 @@ return [
     'form.remove_row' => 'Remove row',
     'form.move_up' => 'Move up',
     'form.move_down' => 'Move down',
+    'action.confirm' => 'Confirm',
+    'action.cancel' => 'Cancel',
+    'action.close' => 'Close',
+
     'modal.close' => 'Close',
     'toast.dismiss' => 'Dismiss',
     'toasts.count' => '{count, plural, =0 {No notifications} one {# notification} other {# notifications}}',

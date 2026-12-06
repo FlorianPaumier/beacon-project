@@ -13,7 +13,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
  *
  * @extends Voter<string, mixed>
  *
- * grants "beacon.record.view" to "admin" for a null or "allowed" subject, and nothing else
+ * grants "beacon.record.view" to "admin" for a null or "allowed" subject, plus action test rows
  */
 final class GrantingVoter extends Voter
 {
@@ -28,6 +28,6 @@ final class GrantingVoter extends Voter
     {
         return 'beacon.record.view' === $attribute
             && 'admin' === $token->getUserIdentifier()
-            && (null === $subject || 'allowed' === $subject);
+            && (null === $subject || 'allowed' === $subject || $subject instanceof ActionRow);
     }
 }

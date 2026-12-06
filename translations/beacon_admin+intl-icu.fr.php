@@ -8,6 +8,10 @@ return [
     'form.remove_row' => 'Supprimer la ligne',
     'form.move_up' => 'Monter',
     'form.move_down' => 'Descendre',
+    'action.confirm' => 'Confirmer',
+    'action.cancel' => 'Annuler',
+    'action.close' => 'Fermer',
+
     'modal.close' => 'Fermer',
     'toast.dismiss' => 'Ignorer',
     'toasts.count' => '{count, plural, =0 {Aucune notification} one {# notification} other {# notifications}}',
