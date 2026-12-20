@@ -33,8 +33,16 @@ final class DefinitionRenderSecurityTest extends DefinitionTestCase
     #[DataProvider('badUrls')]
     public function testDangerousUrlsAreRefused(string $url): void
     {
-        $this->assertRenderFails(Button::make('go')->url($url)->toDefinition(), InvalidDefinitionValue::class, 'Button "go": "url"');
-        $this->assertRenderFails(Button::make('go')->url(static fn (): string => $url)->toDefinition(), InvalidDefinitionValue::class, '"url"');
+        $this->assertRenderFails(
+            Button::make('go')->url($url)->toDefinition(),
+            InvalidDefinitionValue::class,
+            'Button "go": "url"'
+        );
+        $this->assertRenderFails(
+            Button::make('go')->url(static fn (): string => $url)->toDefinition(),
+            InvalidDefinitionValue::class,
+            '"url"'
+        );
     }
 
     /** @return iterable<string, array{string, string}> */
@@ -78,7 +86,10 @@ final class DefinitionRenderSecurityTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testErrorWithoutContextNamesTheComponent(): void
     {
-        $definition = Button::make('x')->key('billing-save')->label(static fn (int $missing): string => (string) $missing)->toDefinition();
+        $definition = Button::make('x')
+            ->key('billing-save')
+            ->label(static fn (int $missing): string => (string) $missing)
+            ->toDefinition();
 
         $this->assertRenderFails($definition, UnresolvableParameter::class, 'of component "billing-save"');
     }

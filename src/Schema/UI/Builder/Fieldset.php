@@ -126,7 +126,7 @@ class Fieldset extends ComponentBuilder implements DefinesComponent
             slots: $this->compileChildSlots(),
             visibility: $this->toVisibility(),
             disablement: $this->toDisablement(),
-            placement: $this->getPlacement(),
+            placement: $this->getPlacement()
         );
     }
 }

@@ -24,7 +24,7 @@ final readonly class TabDefinition implements ComponentDefinition, Disableable
         private ChildSlots $slots = new ChildSlots(),
         private Visibility $visibility = new Visibility(),
         public ?ResponsiveValue $columns = null,
-        private Disablement $disablement = new Disablement(),
+        private Disablement $disablement = new Disablement()
     ) {
     }
 

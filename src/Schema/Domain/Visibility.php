@@ -29,7 +29,7 @@ final readonly class Visibility
         public array $whenTruthy = [],
         public array $whenFalsy = [],
         public bool $hiddenWhenAllChildrenHidden = false,
-        public ?ClientCondition $browser = null,
+        public ?ClientCondition $browser = null
     ) {
     }
 }

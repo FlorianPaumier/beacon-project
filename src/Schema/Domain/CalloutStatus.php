@@ -20,7 +20,7 @@ enum CalloutStatus: string
             self::Info => Color::Info,
             self::Success => Color::Success,
             self::Warning => Color::Warning,
-            self::Danger => Color::Danger,
+            self::Danger => Color::Danger
         };
     }
 }

@@ -88,7 +88,7 @@ class Modal
     public ?string $subject = null;
 
     public function __construct(
-        private readonly Authorizer $authorizer,
+        private readonly Authorizer $authorizer
     ) {
     }
 
@@ -101,7 +101,11 @@ class Modal
     /** An identifier safe in an id attribute, from the modal name. */
     public function getDomId(): string
     {
-        return 'bk-modal-'.trim((string) preg_replace(pattern: '/[^A-Za-z0-9_-]+/', replacement: '-', subject: $this->name), characters: '-');
+        return 'bk-modal-'
+        .trim(
+            (string) preg_replace(pattern: '/[^A-Za-z0-9_-]+/', replacement: '-', subject: $this->name),
+            characters: '-'
+        );
     }
 
     /** True without an ability; false when the ability is unknown, forged or refused. */

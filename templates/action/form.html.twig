@@ -1,0 +1,11 @@
+<form class="bk-stack" data-model="*" {{ live_action('submitAction:prevent', {}, {}, 'submit') }}>
+    {% if modal.template %}{% include modal.template with modal.form only %}{% endif %}
+    <div class="bk-row">
+        {% if not modal.action.modal.readOnly %}
+            <button class="bk-btn bk-color-{{ modal.action.color.value }}" type="submit">{{ 'action.confirm'|trans({}, 'beacon_admin') }}</button>
+        {% endif %}
+        <button class="bk-btn bk-neutral" type="button" {% if not modal.template or modal.action.modal.readOnly %}autofocus{% endif %} data-bk-close {{ live_action('closeAction') }}>
+            {{ (modal.action.modal.readOnly ? 'action.close' : 'action.cancel')|trans({}, 'beacon_admin') }}
+        </button>
+    </div>
+</form>

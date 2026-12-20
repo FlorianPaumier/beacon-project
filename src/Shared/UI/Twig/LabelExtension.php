@@ -13,7 +13,7 @@ use Twig\TwigFilter;
 class LabelExtension extends AbstractExtension
 {
     public function __construct(
-        private readonly TranslatorInterface $translator,
+        private readonly TranslatorInterface $translator
     ) {
     }
 

@@ -14,7 +14,7 @@ use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
 final readonly class ComponentPath
 {
     private function __construct(
-        public string $value,
+        public string $value
     ) {
     }
 
@@ -48,7 +48,9 @@ final readonly class ComponentPath
      */
     public function base(ComponentDefinition $component): self
     {
-        return $component instanceof KeyInheritance && !$component->inheritsKey() ? $this : $this->child($component->key());
+        return $component instanceof KeyInheritance && !$component->inheritsKey()
+            ? $this
+            : $this->child($component->key());
     }
 
     /** The value of the HTML id: stable across requests. Twig escapes it. */

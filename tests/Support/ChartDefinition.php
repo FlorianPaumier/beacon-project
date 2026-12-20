@@ -17,7 +17,7 @@ final readonly class ChartDefinition implements ComponentDefinition
         private ComponentKey $key,
         public string|\Closure|null $heading = null,
         private ChildSlots $slots = new ChildSlots(),
-        private Visibility $visibility = new Visibility(),
+        private Visibility $visibility = new Visibility()
     ) {
     }
 

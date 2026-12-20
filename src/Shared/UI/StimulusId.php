@@ -12,6 +12,7 @@ namespace Devgeek\BeaconAdmin\Shared\UI;
  */
 final readonly class StimulusId
 {
+    public const string PANEL = '@devgeek/beacon-admin/panel';
     public const string MODAL = '@devgeek/beacon-admin/modal';
     public const string TABS = '@devgeek/beacon-admin/tabs';
     public const string COPY = '@devgeek/beacon-admin/copy';

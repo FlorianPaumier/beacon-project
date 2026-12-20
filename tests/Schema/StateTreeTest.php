@@ -46,11 +46,15 @@ final class StateTreeTest extends TestCase
     /** @throws \Throwable */
     public function testReplacingTheRootNeedsAnArray(): void
     {
-        static::assertSame(['a' => 1], (new StateTree())->with(StatePath::root(), ['a' => 1])->toArray());
+        static::assertSame(
+            ['a' => 1],
+            new StateTree()->with(StatePath::root(), ['a' => 1])
+                ->toArray()
+        );
 
         $this->expectException(\InvalidArgumentException::class);
 
-        (new StateTree())->with(StatePath::root(), 'scalar');
+        new StateTree()->with(StatePath::root(), 'scalar');
     }
 
     /** @throws \Throwable */
@@ -58,6 +62,6 @@ final class StateTreeTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        (new StateTree())->get(StatePath::parse('price'));
+        new StateTree()->get(StatePath::parse('price'));
     }
 }

@@ -76,8 +76,17 @@ final class SchemaHostTest extends KernelTestCase
     public function testMountFillsTheStateFromTheSourceThenTheDefaults(): void
     {
         static::assertSame(
-            ['name' => 'Grace', 'slug' => 'edit:', 'frozen' => 'from the record', 'tags' => [], 'show' => '', 'comment' => 'hidden by default', 'price' => 10, 'perk' => 'gift'],
-            $this->data($this->page()),
+            [
+                'name' => 'Grace',
+                'slug' => 'edit:',
+                'frozen' => 'from the record',
+                'tags' => [],
+                'show' => '',
+                'comment' => 'hidden by default',
+                'price' => 10,
+                'perk' => 'gift',
+            ],
+            $this->data($this->page())
         );
     }
 
@@ -107,7 +116,10 @@ final class SchemaHostTest extends KernelTestCase
         yield 'unknown root' => ['state', ['evil' => 1]];
         yield 'unknown leaf' => ['state.data.evil', 'x'];
         yield 'unknown nested' => ['state.evil.deeper', 'x'];
-        yield 'a whole forged tree' => ['state', ['data' => ['name' => 'x'], 'template' => 'frozen.html.twig', 'class' => 'Evil']];
+        yield 'a whole forged tree' => [
+            'state',
+            ['data' => ['name' => 'x'], 'template' => 'frozen.html.twig', 'class' => 'Evil'],
+        ];
         yield 'a container as scalar' => ['state', ['data' => 'x']];
     }
 
@@ -139,7 +151,7 @@ final class SchemaHostTest extends KernelTestCase
 
         static::assertSame(
             ['name' => 'Grace', 'slug' => 'edit:', 'tags' => [], 'show' => ''],
-            $this->saved($page),
+            $this->saved($page)
         );
 
         $page->set('state.data.show', 'yes');
@@ -147,7 +159,11 @@ final class SchemaHostTest extends KernelTestCase
 
         static::assertArrayHasKey('comment', $this->saved($page));
         static::assertArrayHasKey('perk', $this->saved($page), 'A field shown by a state rule is submitted.');
-        static::assertArrayNotHasKey('price', $this->saved($page), 'A field under a disabled container is never submitted.');
+        static::assertArrayNotHasKey(
+            'price',
+            $this->saved($page),
+            'A field under a disabled container is never submitted.'
+        );
     }
 
     /** @throws \Throwable */
@@ -188,14 +204,19 @@ final class SchemaHostTest extends KernelTestCase
 
         $page->set('state.data.show', 'yes');
         static::assertStringContainsString('Shown with show', (string) $page->render());
-        static::assertStringNotContainsString('Shown on edit', (string) $this->createLiveComponent('SchemaPage', ['operation' => 'create'])->render());
+        static::assertStringNotContainsString(
+            'Shown on edit',
+            (string) $this->createLiveComponent('SchemaPage', ['operation' => 'create'])->render()
+        );
     }
 
     /** @throws \Throwable */
     public function testHooksSeeTheOperationOfTheSchema(): void
     {
         static::assertSame('edit:', $this->field($this->page(), 'slug'));
-        static::assertSame('create:', $this->field($this->createLiveComponent('SchemaPage', ['operation' => 'create']), 'slug'));
+        static::assertSame('create:', $this->field($this->createLiveComponent('SchemaPage', [
+            'operation' => 'create',
+        ]), 'slug'));
     }
 
     /** @throws \Throwable */
@@ -273,8 +294,7 @@ final class SchemaHostTest extends KernelTestCase
         static::assertIsArray($saved);
         static::assertArrayHasKey('data', $saved);
         // @mago-expect analysis:mixed-assignment
-        // @mago-expect analysis:possibly-undefined-string-array-index
-        $data = $saved['data'];
+        $data = $saved['data'] ?? null;
         static::assertIsArray($data);
 
         return $data;

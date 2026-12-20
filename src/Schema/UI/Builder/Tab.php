@@ -123,7 +123,7 @@ class Tab extends ComponentBuilder implements DefinesComponent
             slots: $this->compileChildSlots(),
             visibility: $this->toVisibility(),
             disablement: $this->toDisablement(),
-            columns: $this->columns,
+            columns: $this->columns
         );
     }
 }

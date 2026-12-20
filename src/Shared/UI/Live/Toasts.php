@@ -31,7 +31,7 @@ class Toasts
 
     /** @param int $max visible toasts, set by "beacon_admin.toasts.max" */
     public function __construct(
-        private readonly int $max = 3,
+        private readonly int $max = 3
     ) {
     }
 

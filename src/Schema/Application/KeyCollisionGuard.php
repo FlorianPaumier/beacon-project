@@ -15,7 +15,7 @@ use Devgeek\BeaconAdmin\Schema\Domain\SchemaDefinition;
 final readonly class KeyCollisionGuard
 {
     public function __construct(
-        private ComponentWalker $walker = new ComponentWalker(),
+        private ComponentWalker $walker = new ComponentWalker()
     ) {
     }
 

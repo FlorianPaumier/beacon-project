@@ -36,7 +36,12 @@ final readonly class PlacementStyle
         }
 
         foreach ($value->container as $breakpoint => $number) {
-            $declarations[] = \sprintf('--bk-%s-c-%s: %d', $name, ContainerBreakpoint::from($breakpoint)->suffix(), $number);
+            $declarations[] = \sprintf(
+                '--bk-%s-c-%s: %d',
+                $name,
+                ContainerBreakpoint::from($breakpoint)->suffix(),
+                $number
+            );
         }
 
         return implode('; ', $declarations);
@@ -45,24 +50,34 @@ final readonly class PlacementStyle
     /** Whether any breakpoint asks for more than one column. */
     public static function isMultiple(ResponsiveValue $columns): bool
     {
-        return [] !== array_filter([...$columns->values, ...$columns->container], static fn (int $count): bool => $count > 1);
+        return
+            [] !== array_filter(
+                [...$columns->values, ...$columns->container],
+                static fn (int $count): bool => $count > 1
+            )
+        ;
     }
 
     /** Class modifiers from the closed alignment and width scales, each with a leading space. */
     public static function modifiers(?Alignment $alignment, ?Width $width, ?VerticalAlignment $vertical): string
     {
-        return (null === $alignment ? '' : ' bk-align-'.$alignment->value)
+        return
+            (null === $alignment ? '' : ' bk-align-'.$alignment->value)
             .(null === $vertical ? '' : ' bk-valign-'.$vertical->value)
-            .(null === $width ? '' : ' bk-width-'.$width->value);
+            .(null === $width ? '' : ' bk-width-'.$width->value)
+        ;
     }
 
     /** @throws \ValueError */
     public static function cell(GridPlacement $placement): string
     {
-        return implode('; ', array_filter([
-            self::responsive('span', $placement->span),
-            self::responsive('start', $placement->start),
-            self::responsive('order', $placement->order),
-        ], static fn (string $part): bool => '' !== $part));
+        return implode('; ', array_filter(
+            [
+                self::responsive('span', $placement->span),
+                self::responsive('start', $placement->start),
+                self::responsive('order', $placement->order),
+            ],
+            static fn (string $part): bool => '' !== $part
+        ));
     }
 }

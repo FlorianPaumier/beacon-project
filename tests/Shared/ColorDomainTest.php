@@ -99,7 +99,7 @@ final class ColorDomainTest extends TestCase
     /** @throws \Throwable */
     public function testSingleSeedGivesElevenOrderedShades(): void
     {
-        $palette = (new PaletteGenerator())->generate(PaletteSeed::fromColor('#6366f1'));
+        $palette = new PaletteGenerator()->generate(PaletteSeed::fromColor('#6366f1'));
 
         static::assertSame(Palette::SHADES, array_keys($palette->shades));
 
@@ -116,7 +116,7 @@ final class ColorDomainTest extends TestCase
     public function testGeneratedPaletteKeepsTheHueOfTheSeed(): void
     {
         $seed = CssColor::parse('#6366f1');
-        $palette = (new PaletteGenerator())->generate(PaletteSeed::fromColor('#6366f1'));
+        $palette = new PaletteGenerator()->generate(PaletteSeed::fromColor('#6366f1'));
 
         static::assertEqualsWithDelta($seed->toOklch()[2], $palette->shade(500)->toOklch()[2], 5.0);
     }
@@ -125,7 +125,7 @@ final class ColorDomainTest extends TestCase
     public function testExplicitShadesAreKeptAsGiven(): void
     {
         $shades = array_combine(Palette::SHADES, array_fill(0, count: 11, value: '#123456'));
-        $palette = (new PaletteGenerator())->generate(PaletteSeed::fromShades($shades));
+        $palette = new PaletteGenerator()->generate(PaletteSeed::fromShades($shades));
 
         static::assertSame('#123456', $palette->shade(300)->toHex());
     }
@@ -141,7 +141,7 @@ final class ColorDomainTest extends TestCase
     /** @throws \Throwable */
     public function testUnknownShadeIsRefused(): void
     {
-        $palette = (new PaletteGenerator())->generate(PaletteSeed::fromColor('#6366f1'));
+        $palette = new PaletteGenerator()->generate(PaletteSeed::fromColor('#6366f1'));
 
         $this->expectException(\InvalidArgumentException::class);
 
@@ -196,8 +196,8 @@ final class ColorDomainTest extends TestCase
         static::assertTrue($registry->has('brand'));
         static::assertFalse($registry->has('pink'));
         static::assertEquals(
-            (new PaletteGenerator())->generate(PaletteSeed::fromColor('#aa0000')),
-            $registry->palette('danger'),
+            new PaletteGenerator()->generate(PaletteSeed::fromColor('#aa0000')),
+            $registry->palette('danger')
         );
     }
 

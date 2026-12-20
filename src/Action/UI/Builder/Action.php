@@ -19,8 +19,10 @@ use Devgeek\BeaconAdmin\Shared\UI\Builder\Concerns\CanSetLabel;
 
 /**
  * @api
+ *
  * @phpstan-consistent-constructor
  */
+// @mago-expect lint:too-many-properties
 class Action extends ComponentBuilder implements DefinesComponent
 {
     use CanSetLabel;
@@ -45,6 +47,7 @@ class Action extends ComponentBuilder implements DefinesComponent
     /** @var list<DefinesComponent> */
     private array $components = [];
 
+    /** @throws \InvalidArgumentException */
     public static function make(string $name): static
     {
         $builder = new static();
@@ -67,6 +70,7 @@ class Action extends ComponentBuilder implements DefinesComponent
         return $this;
     }
 
+    /** @throws \ValueError */
     public function color(Color|string $color): static
     {
         $this->color = \is_string($color) ? Color::from($color) : $color;
@@ -179,12 +183,19 @@ class Action extends ComponentBuilder implements DefinesComponent
         return 'action';
     }
 
+    /** @throws \LogicException */
     #[\Override]
     public function toDefinition(?ComponentKey $fallbackKey = null): ActionDefinition
     {
         $key = $this->getKey() ?? $fallbackKey ?? throw new \LogicException('An action must have a name.');
-        $ability = $this->ability ?? throw new \LogicException(\sprintf('Action "%s" must declare an ability.', $key->value));
-        $handler = $this->handler ?? throw new \LogicException(\sprintf('Action "%s" must declare a handler.', $key->value));
+        $ability = $this->ability ?? throw new \LogicException(\sprintf(
+            'Action "%s" must declare an ability.',
+            $key->value
+        ));
+        $handler = $this->handler ?? throw new \LogicException(\sprintf(
+            'Action "%s" must declare a handler.',
+            $key->value
+        ));
 
         return new ActionDefinition(
             $key,
@@ -196,13 +207,23 @@ class Action extends ComponentBuilder implements DefinesComponent
             $this->disabled,
             $this->recordRequired,
             $this->modalDefinition(),
-            $this->successNotification,
+            $this->successNotification
         );
     }
 
+    /**
+     * @throws \Devgeek\BeaconAdmin\Schema\Domain\DuplicateComponentKey
+     * @throws \InvalidArgumentException
+     */
+    // @mago-expect lint:halstead
     private function modalDefinition(): ?ModalDefinition
     {
-        if (!$this->confirmation && null === $this->modalHeading && null === $this->modalDescription && [] === $this->components) {
+        if (
+            !$this->confirmation
+            && null === $this->modalHeading
+            && null === $this->modalDescription
+            && [] === $this->components
+        ) {
             return null;
         }
 
@@ -214,7 +235,7 @@ class Action extends ComponentBuilder implements DefinesComponent
             template: $this->template,
             width: $this->modalWidth,
             slideOver: $this->slideOver,
-            readOnly: $this->readOnly,
+            readOnly: $this->readOnly
         );
     }
 }

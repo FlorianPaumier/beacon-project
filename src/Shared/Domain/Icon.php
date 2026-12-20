@@ -17,7 +17,7 @@ final readonly class Icon
     private function __construct(
         public string $name,
         public ?string $url = null,
-        public string $alt = '',
+        public string $alt = ''
     ) {
     }
 
@@ -25,7 +25,10 @@ final readonly class Icon
     public static function named(string $name): self
     {
         if (1 !== preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*\z/', $name)) {
-            throw new \InvalidArgumentException(\sprintf('Invalid icon name "%s": expected "set:name", such as "heroicons:pencil".', $name));
+            throw new \InvalidArgumentException(\sprintf(
+                'Invalid icon name "%s": expected "set:name", such as "heroicons:pencil".',
+                $name
+            ));
         }
 
         return new self($name);

@@ -1,6 +1,6 @@
 # 0001: LiveComponent as state engine
 
-Status: accepted. The Phase 0 spikes were skipped: the maintainer judged them doable, so nothing here is prototyped.
+Status: accepted and verified through the Phase 2 action host.
 
 ## Context
 
@@ -17,4 +17,4 @@ Since 0.2, the UI kit also ships small self-contained live components (Modal, Ta
 - Only serializable state survives a request; schemas are rebuilt each time.
 - Components need stable keys so the server can find them again.
 - Every `LiveAction` is a public endpoint: authorize on each call.
-- Fails if the spike shows repeaters or modal actions cannot be addressed reliably.
+- An opened action keeps a server-owned record key. The host reloads and reauthorizes it on submit, including after reordering. [Action host tests](../../../tests/Action/ActionHostTest.php)

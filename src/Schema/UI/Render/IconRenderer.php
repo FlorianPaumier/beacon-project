@@ -21,7 +21,7 @@ final readonly class IconRenderer implements DefinitionRenderer
     public function __construct(
         private Environment $twig,
         private DefinitionValues $values,
-        private ComponentRendering $rendering,
+        private ComponentRendering $rendering
     ) {
     }
 

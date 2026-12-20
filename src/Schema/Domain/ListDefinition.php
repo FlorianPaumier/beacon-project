@@ -19,7 +19,7 @@ final readonly class ListDefinition implements ComponentDefinition
         private ComponentKey $key,
         public array $items = [],
         private ChildSlots $slots = new ChildSlots(),
-        private Visibility $visibility = new Visibility(),
+        private Visibility $visibility = new Visibility()
     ) {
     }
 

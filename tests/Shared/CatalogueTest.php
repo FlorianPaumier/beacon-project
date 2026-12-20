@@ -110,17 +110,41 @@ final class CatalogueTest extends KernelTestCase
         $translator = static::getContainer()->get('translator');
         static::assertInstanceOf(LocaleAwareInterface::class, $translator);
 
-        static::assertStringContainsString('aria-label="Loading"', $twig->createTemplate('<twig:BeaconAdmin:Spinner />')->render());
-        static::assertStringContainsString('aria-label="Custom"', $twig->createTemplate('<twig:BeaconAdmin:Spinner label="Custom" />')->render());
-        static::assertStringContainsString('aria-label="Progress"', $twig->createTemplate('<twig:BeaconAdmin:Progress :value="3" />')->render());
-        static::assertStringContainsString('aria-label="Pagination"', $twig->createTemplate('<twig:BeaconAdmin:Pagination :pages="2" />')->render());
-        static::assertStringContainsString('aria-label="Page 2"', $twig->createTemplate('<twig:BeaconAdmin:Pagination :pages="2" />')->render());
+        static::assertStringContainsString(
+            'aria-label="Loading"',
+            $twig->createTemplate('<twig:BeaconAdmin:Spinner />')->render()
+        );
+        static::assertStringContainsString(
+            'aria-label="Custom"',
+            $twig->createTemplate('<twig:BeaconAdmin:Spinner label="Custom" />')->render()
+        );
+        static::assertStringContainsString(
+            'aria-label="Progress"',
+            $twig->createTemplate('<twig:BeaconAdmin:Progress :value="3" />')->render()
+        );
+        static::assertStringContainsString(
+            'aria-label="Pagination"',
+            $twig->createTemplate('<twig:BeaconAdmin:Pagination :pages="2" />')->render()
+        );
+        static::assertStringContainsString(
+            'aria-label="Page 2"',
+            $twig->createTemplate('<twig:BeaconAdmin:Pagination :pages="2" />')->render()
+        );
 
         $translator->setLocale('fr');
 
-        static::assertStringContainsString('aria-label="Chargement"', $twig->createTemplate('<twig:BeaconAdmin:Spinner />')->render());
-        static::assertStringContainsString('aria-label="Progression"', $twig->createTemplate('<twig:BeaconAdmin:Progress :value="3" />')->render());
-        static::assertStringContainsString('aria-label="Page 2"', $twig->createTemplate('<twig:BeaconAdmin:Pagination :pages="2" />')->render());
+        static::assertStringContainsString(
+            'aria-label="Chargement"',
+            $twig->createTemplate('<twig:BeaconAdmin:Spinner />')->render()
+        );
+        static::assertStringContainsString(
+            'aria-label="Progression"',
+            $twig->createTemplate('<twig:BeaconAdmin:Progress :value="3" />')->render()
+        );
+        static::assertStringContainsString(
+            'aria-label="Page 2"',
+            $twig->createTemplate('<twig:BeaconAdmin:Pagination :pages="2" />')->render()
+        );
     }
 
     /** @throws \Throwable */
@@ -131,7 +155,10 @@ final class CatalogueTest extends KernelTestCase
 
         static::assertStringStartsWith(':root{', $css);
         static::assertStringContainsString('--bk-brand-500:#', $css);
-        static::assertStringContainsString('.bk-color-brand{--c:var(--bk-brand-600);--bk-color-50:var(--bk-brand-50);', $css);
+        static::assertStringContainsString(
+            '.bk-color-brand{--c:var(--bk-brand-600);--bk-color-50:var(--bk-brand-50);',
+            $css
+        );
         // A built-in color keeps its own --c from base.css.
         static::assertStringContainsString('.bk-color-danger{--bk-color-50:', $css);
         // 11 variables, 11 mappings and the accent.

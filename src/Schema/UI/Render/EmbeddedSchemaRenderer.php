@@ -19,7 +19,7 @@ final readonly class EmbeddedSchemaRenderer implements DefinitionRenderer
 {
     public function __construct(
         private Environment $twig,
-        private ComponentRendering $rendering,
+        private ComponentRendering $rendering
     ) {
     }
 
@@ -50,7 +50,13 @@ final readonly class EmbeddedSchemaRenderer implements DefinitionRenderer
             'id' => $path->htmlId(),
             'style' => $multiple ? PlacementStyle::responsive('columns', $columns) : null,
             'container' => null !== $columns && $multiple && [] !== $columns->container,
-            'body' => $this->rendering->children($definition->slots()->default, $path, $this->rendering->level(), $context, columns: $columns),
+            'body' => $this->rendering->children(
+                $definition->slots()->default,
+                $path,
+                $this->rendering->level(),
+                $context,
+                columns: $columns
+            ),
         ]);
     }
 }

@@ -9,6 +9,7 @@ use Devgeek\BeaconAdmin\Shared\Domain\Color;
 
 /**
  * @api
+ *
  * @phpstan-consistent-constructor
  */
 class Notification

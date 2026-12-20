@@ -15,13 +15,18 @@ final readonly class SectionStyle
         public bool $compact = false,
         public bool $contained = false,
         public bool $divided = false,
-        public bool $secondary = false,
+        public bool $secondary = false
     ) {
     }
 
     /** @return list<string> the modifiers, such as "compact" for "bk-section--compact" */
     public function modifiers(): array
     {
-        return array_keys(array_filter(['compact' => $this->compact, 'contained' => $this->contained, 'divided' => $this->divided, 'secondary' => $this->secondary]));
+        return array_keys(array_filter([
+            'compact' => $this->compact,
+            'contained' => $this->contained,
+            'divided' => $this->divided,
+            'secondary' => $this->secondary,
+        ]));
     }
 }

@@ -18,7 +18,7 @@ final class DomainClassesTest extends TestCase
         $source = \dirname(__DIR__, levels: 2).'/src/';
         $files = new \RegexIterator(
             new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($source)),
-            pattern: '#/src/[^/]+/Domain/(.*/)?[^./][^/]*\.php$#',
+            pattern: '#/src/[^/]+/Domain/(.*/)?[^./][^/]*\.php$#'
         );
         $checked = 0;
 

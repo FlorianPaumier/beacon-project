@@ -15,7 +15,6 @@ use Devgeek\BeaconAdmin\Shared\Domain\Label;
 final readonly class FusedGroupDefinition implements ComponentDefinition, Disableable, Placeable
 {
     // @mago-expect lint:excessive-parameter-list
-    // @mago-expect analysis:unhandled-thrown-type
     public function __construct(
         private ComponentKey $key,
         public Label|\Closure|null $label = null,
@@ -24,7 +23,7 @@ final readonly class FusedGroupDefinition implements ComponentDefinition, Disabl
         private ChildSlots $slots = new ChildSlots(),
         private Visibility $visibility = new Visibility(),
         private Disablement $disablement = new Disablement(),
-        private GridPlacement $placement = new GridPlacement(),
+        private GridPlacement $placement = new GridPlacement()
     ) {
     }
 

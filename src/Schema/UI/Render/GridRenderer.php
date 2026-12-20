@@ -14,7 +14,7 @@ final readonly class GridRenderer implements DefinitionRenderer
 {
     public function __construct(
         private Environment $twig,
-        private ComponentRendering $rendering,
+        private ComponentRendering $rendering
     ) {
     }
 
@@ -42,7 +42,13 @@ final readonly class GridRenderer implements DefinitionRenderer
             'id' => $path->htmlId(),
             'style' => PlacementStyle::responsive('columns', $definition->columns),
             'container' => [] !== $definition->columns->container,
-            'body' => $this->rendering->children([...$definition->slots()->header, ...$definition->slots()->default, ...$definition->slots()->footer], $path, $this->rendering->level(), $context, columns: $definition->columns),
+            'body' => $this->rendering->children(
+                [...$definition->slots()->header, ...$definition->slots()->default, ...$definition->slots()->footer],
+                $path,
+                $this->rendering->level(),
+                $context,
+                columns: $definition->columns
+            ),
         ]);
     }
 }

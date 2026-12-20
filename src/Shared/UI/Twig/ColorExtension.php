@@ -14,7 +14,7 @@ use Twig\TwigFunction;
 class ColorExtension extends AbstractExtension
 {
     public function __construct(
-        private readonly ColorRegistry $colors,
+        private readonly ColorRegistry $colors
     ) {
     }
 

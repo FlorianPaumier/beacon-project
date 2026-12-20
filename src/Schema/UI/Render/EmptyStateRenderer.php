@@ -17,7 +17,7 @@ final readonly class EmptyStateRenderer implements DefinitionRenderer
     public function __construct(
         private Environment $twig,
         private DefinitionValues $values,
-        private ComponentRendering $rendering,
+        private ComponentRendering $rendering
     ) {
     }
 
@@ -51,11 +51,20 @@ final readonly class EmptyStateRenderer implements DefinitionRenderer
 
         return $this->twig->render('@BeaconAdmin/render/empty-state.html.twig', [
             'id' => $path->htmlId(),
-            'classes' => trim('bk-component'.($definition->compact ? ' bk-empty-compact' : '').($definition->contained ? '' : ' bk-empty-plain')),
+            'classes' => trim(
+                'bk-component'
+                .($definition->compact ? ' bk-empty-compact' : '')
+                .($definition->contained ? '' : ' bk-empty-plain')
+            ),
             'icon' => $definition->icon,
             'heading' => $heading,
             'description' => $scope->label('description', $definition->description),
-            'footer' => $this->rendering->fragment($this->rendering->children($definition->slots()->footer, $path, $this->rendering->level(), $context)),
+            'footer' => $this->rendering->fragment($this->rendering->children(
+                $definition->slots()->footer,
+                $path,
+                $this->rendering->level(),
+                $context
+            )),
         ]);
     }
 }

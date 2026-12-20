@@ -11,7 +11,7 @@ final readonly class NotificationMessage
 {
     public function __construct(
         public string $title,
-        public Color $color = Color::Info,
+        public Color $color = Color::Info
     ) {
     }
 }

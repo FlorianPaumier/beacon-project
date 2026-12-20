@@ -32,8 +32,14 @@ final class VisibilityBuilderTest extends TestCase
             ->toDefinition()
             ->visibility();
 
-        static::assertSame(['view'], array_map(static fn (Operation $operation): string => $operation->value, $visibility->hiddenOn));
-        static::assertSame(['create', 'edit'], array_map(static fn (Operation $operation): string => $operation->value, $visibility->visibleOn));
+        static::assertSame(
+            ['view'],
+            array_map(static fn (Operation $operation): string => $operation->value, $visibility->hiddenOn)
+        );
+        static::assertSame(
+            ['create', 'edit'],
+            array_map(static fn (Operation $operation): string => $operation->value, $visibility->visibleOn)
+        );
         static::assertSame(['a', 'b'], $visibility->whenTruthy);
         static::assertSame(['c'], $visibility->whenFalsy);
         static::assertTrue($visibility->hiddenWhenAllChildrenHidden);
@@ -77,8 +83,24 @@ final class VisibilityBuilderTest extends TestCase
     /** @throws \Throwable */
     public function testFalseAndZeroAreRealEqualsValues(): void
     {
-        static::assertSame([false], Group::make()->visibleInBrowserWhen('on', equals: false)->toDefinition()->visibility()->browser?->values);
-        static::assertSame([0], Group::make()->visibleInBrowserWhen('n', equals: 0)->toDefinition()->visibility()->browser?->values);
+        static::assertSame(
+            [false],
+            Group::make()
+                ->visibleInBrowserWhen('on', equals: false)
+                ->toDefinition()
+                ->visibility()
+                ->browser
+                ?->values
+        );
+        static::assertSame(
+            [0],
+            Group::make()
+                ->visibleInBrowserWhen('n', equals: 0)
+                ->toDefinition()
+                ->visibility()
+                ->browser
+                ?->values
+        );
     }
 
     /** @throws \Throwable */
@@ -93,7 +115,14 @@ final class VisibilityBuilderTest extends TestCase
     /** @throws \Throwable */
     public function testLayoutsCanBeDisabled(): void
     {
-        foreach ([Group::make()->disabled()->disabledOn(Operation::edit()), Section::make('S')->disabled()->disabledOn(Operation::edit()), Grid::make()->disabled()->disabledOn(Operation::edit()), Flex::make()->disabled()->disabledOn(Operation::edit()), Fieldset::make('F')->disabled()->disabledOn(Operation::edit()), FusedGroup::make()->disabled()->disabledOn(Operation::edit())] as $builder) {
+        foreach ([
+            Group::make()->disabled()->disabledOn(Operation::edit()),
+            Section::make('S')->disabled()->disabledOn(Operation::edit()),
+            Grid::make()->disabled()->disabledOn(Operation::edit()),
+            Flex::make()->disabled()->disabledOn(Operation::edit()),
+            Fieldset::make('F')->disabled()->disabledOn(Operation::edit()),
+            FusedGroup::make()->disabled()->disabledOn(Operation::edit()),
+        ] as $builder) {
             $disablement = $this->disablement($builder);
 
             static::assertTrue($disablement->disabled);

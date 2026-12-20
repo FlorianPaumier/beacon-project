@@ -20,7 +20,11 @@ final class StimulusControllersTest extends TestCase
     private static function declared(): array
     {
         // @mago-expect analysis:mixed-assignment
-        $package = json_decode((string) file_get_contents(__DIR__.'/../../assets/package.json'), associative: true, flags: \JSON_THROW_ON_ERROR);
+        $package = json_decode(
+            (string) file_get_contents(__DIR__.'/../../assets/package.json'),
+            associative: true,
+            flags: \JSON_THROW_ON_ERROR
+        );
         static::assertIsArray($package);
 
         /** @var array{symfony: array{controllers: array<string, array{main: string, fetch: string, enabled: bool}>}} $typed */
@@ -57,7 +61,7 @@ final class StimulusControllersTest extends TestCase
     /** @throws \Throwable */
     public function testStimulusIdsMatchTheDeclaredControllers(): void
     {
-        $ids = (new \ReflectionClass(StimulusId::class))->getConstants();
+        $ids = new \ReflectionClass(StimulusId::class)->getConstants();
 
         static::assertNotEmpty($ids);
 
@@ -73,7 +77,10 @@ final class StimulusControllersTest extends TestCase
     public function testTemplatesOnlyUseDeclaredControllers(): void
     {
         $used = 0;
-        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(__DIR__.'/../../templates', \FilesystemIterator::SKIP_DOTS));
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(
+            __DIR__.'/../../templates',
+            \FilesystemIterator::SKIP_DOTS
+        ));
 
         /** @var \SplFileInfo $file */
         foreach ($files as $file) {

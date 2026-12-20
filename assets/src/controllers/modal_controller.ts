@@ -28,9 +28,26 @@ export default class extends Controller<HTMLDialogElement> {
         }
 
         open.push(this.element);
+        this.element.addEventListener('keydown', this.wrapTab);
     }
 
+    // Native dialogs can send Tab to the browser toolbar at either boundary.
+    private readonly wrapTab = (event: KeyboardEvent) => {
+        if (event.key !== 'Tab' || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (open.at(-1) !== this.element) return;
+        const targets = [...this.element.querySelectorAll<HTMLElement>(
+            'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable="true"]'
+        )].filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && !el.closest('[inert]') &&
+            el.getClientRects().length && getComputedStyle(el).visibility === 'visible');
+        const first = targets[0];
+        const last = targets.at(-1);
+        if (!first || !last || document.activeElement !== (event.shiftKey ? first : last)) return;
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+    };
+
     disconnect() {
+        this.element.removeEventListener('keydown', this.wrapTab);
         const position = open.indexOf(this.element);
 
         if (position >= 0) {

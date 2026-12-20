@@ -32,9 +32,13 @@ final readonly class TabsDefinition implements ComponentDefinition, Disableable
         public bool $persistTab = false,
         public ?string $queryParam = null,
         private Disablement $disablement = new Disablement(),
+        public bool $wizard = false
     ) {
         if (null !== $queryParam && 1 !== preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,31}\z/', $queryParam)) {
-            throw new \InvalidArgumentException(\sprintf('Invalid query parameter "%s": start with a letter, then use letters, digits, "-" or "_", at most 32 characters.', $queryParam));
+            throw new \InvalidArgumentException(\sprintf(
+                'Invalid query parameter "%s": start with a letter, then use letters, digits, "-" or "_", at most 32 characters.',
+                $queryParam
+            ));
         }
     }
 

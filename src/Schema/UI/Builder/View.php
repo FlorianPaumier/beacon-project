@@ -80,7 +80,7 @@ class View extends ComponentBuilder implements DefinesComponent
             template: $this->template,
             data: $this->data,
             slots: $this->compileChildSlots(),
-            visibility: $this->toVisibility(),
+            visibility: $this->toVisibility()
         );
     }
 }

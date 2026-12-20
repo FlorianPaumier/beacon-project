@@ -17,7 +17,7 @@ final readonly class ButtonLeaf implements ComponentDefinition
     public function __construct(
         public ButtonDefinition $button,
         private string $key,
-        private Visibility $visibility = new Visibility(),
+        private Visibility $visibility = new Visibility()
     ) {
     }
 

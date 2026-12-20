@@ -18,7 +18,7 @@ final readonly class PlacedComponent
         public ComponentDefinition $definition,
         public ComponentPath $path,
         public ?StatePath $statePath,
-        public array $ancestors = [],
+        public array $ancestors = []
     ) {
     }
 }

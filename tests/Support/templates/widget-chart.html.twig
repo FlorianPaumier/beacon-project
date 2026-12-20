@@ -1,0 +1,6 @@
+<table>
+    <caption>{{ label }}</caption>
+    {% for name, points in chart.datasets %}
+        <tr><th scope="row">{{ name }}</th>{% for point in points %}<td>{{ point }}</td>{% endfor %}</tr>
+    {% endfor %}
+</table>

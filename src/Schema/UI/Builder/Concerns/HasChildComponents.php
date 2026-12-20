@@ -28,7 +28,11 @@ trait HasChildComponents
         $definitions = [];
 
         foreach ($components as $offset => $component) {
-            $key = $component->getKey() ?? new ComponentKey(\sprintf('%s-%d', $component->getKeyPrefix(), $firstPosition + $offset));
+            $key = $component->getKey() ?? new ComponentKey(\sprintf(
+                '%s-%d',
+                $component->getKeyPrefix(),
+                $firstPosition + $offset
+            ));
             $definitions[] = $component->toDefinition($key);
         }
 
@@ -80,7 +84,7 @@ trait HasChildComponents
         $slots = new ChildSlots(
             default: self::compileComponents($default),
             header: self::compileComponents($header, \count($default)),
-            footer: self::compileComponents($footer, \count($default) + \count($header)),
+            footer: self::compileComponents($footer, \count($default) + \count($header))
         );
         $position = \count($default) + \count($header) + \count($footer);
 

@@ -33,7 +33,7 @@ use Devgeek\BeaconAdmin\Shared\Domain\EvaluationContext;
 final readonly class ResolveVisibility
 {
     public function __construct(
-        private ValueEvaluator $evaluator,
+        private ValueEvaluator $evaluator
     ) {
     }
 
@@ -46,9 +46,11 @@ final readonly class ResolveVisibility
     {
         $visibility = $definition->visibility();
 
-        return $this->isHiddenByValues($visibility, $context)
+        return
+            $this->isHiddenByValues($visibility, $context)
             || $this->isHiddenByRules($visibility, $context)
-            || $this->isHiddenByChildren($definition, $context);
+            || $this->isHiddenByChildren($definition, $context)
+        ;
     }
 
     /**
@@ -58,7 +60,10 @@ final readonly class ResolveVisibility
      */
     public function isHiddenByValues(Visibility $visibility, EvaluationContext $context): bool
     {
-        return $this->flag('hidden', $visibility->hidden, $context) || !$this->flag('visible', $visibility->visible, $context);
+        return
+            $this->flag('hidden', $visibility->hidden, $context)
+            || !$this->flag('visible', $visibility->visible, $context)
+        ;
     }
 
     /**
@@ -149,8 +154,11 @@ final readonly class ResolveVisibility
      *
      * @throws \Throwable
      */
-    public function isDisabledWithin(array $ancestors, ComponentDefinition $definition, EvaluationContext $context): bool
-    {
+    public function isDisabledWithin(
+        array $ancestors,
+        ComponentDefinition $definition,
+        EvaluationContext $context
+    ): bool {
         foreach ([...$ancestors, $definition] as $component) {
             if ($this->isDisabled($component, $context)) {
                 return true;
@@ -168,7 +176,10 @@ final readonly class ResolveVisibility
      */
     public function isDisabled(ComponentDefinition $definition, EvaluationContext $context): bool
     {
-        if ($definition instanceof HoldsState && $this->flag('disabled', $definition->statePolicy()->disabled, $context)) {
+        if (
+            $definition instanceof HoldsState
+            && $this->flag('disabled', $definition->statePolicy()->disabled, $context)
+        ) {
             return true;
         }
 
@@ -178,12 +189,18 @@ final readonly class ResolveVisibility
 
         $disablement = $definition->disablement();
 
-        return $this->flag('disabled', $disablement->disabled, $context) || $this->isDisabledByRules($disablement, $context);
+        return
+            $this->flag('disabled', $disablement->disabled, $context)
+            || $this->isDisabledByRules($disablement, $context)
+        ;
     }
 
     /** The context the rules read: the state, the operation if any and the key of the component. */
-    public static function context(StateReader $state, ?Operation $operation = null, ?ComponentKey $key = null): EvaluationContext
-    {
+    public static function context(
+        StateReader $state,
+        ?Operation $operation = null,
+        ?ComponentKey $key = null
+    ): EvaluationContext {
         $context = EvaluationContext::empty($key)->withTyped($state);
 
         return null === $operation ? $context : $context->withTyped($operation);
@@ -223,15 +240,35 @@ final readonly class ResolveVisibility
      * @throws \Throwable
      */
     // @mago-expect lint:excessive-parameter-list
-    private function pass(array $children, ComponentPath $parent, bool $hiddenAbove, bool $disabledAbove, EvaluationContext $context, array &$hidden, array &$disabled, array &$known): bool
-    {
+    private function pass(
+        array $children,
+        ComponentPath $parent,
+        bool $hiddenAbove,
+        bool $disabledAbove,
+        EvaluationContext $context,
+        array &$hidden,
+        array &$disabled,
+        array &$known
+    ): bool {
         $allHidden = true;
 
         foreach ($children as $child) {
             $path = $parent->child($child->key());
-            $isHidden = $hiddenAbove || $this->isHiddenByValues($child->visibility(), $context) || $this->isHiddenByRules($child->visibility(), $context);
+            $isHidden =
+                $hiddenAbove
+                || $this->isHiddenByValues($child->visibility(), $context)
+                || $this->isHiddenByRules($child->visibility(), $context);
             $isDisabled = $disabledAbove || (!$isHidden && $this->isDisabled($child, $context));
-            $childrenHidden = $this->pass($child->slots()->all(), $parent->base($child), $isHidden, $isDisabled, $context, $hidden, $disabled, $known);
+            $childrenHidden = $this->pass(
+                $child->slots()->all(),
+                $parent->base($child),
+                $isHidden,
+                $isDisabled,
+                $context,
+                $hidden,
+                $disabled,
+                $known
+            );
 
             if (!$isHidden && $child->visibility()->hiddenWhenAllChildrenHidden && $childrenHidden) {
                 $isHidden = true;
@@ -258,7 +295,13 @@ final readonly class ResolveVisibility
         // @mago-expect analysis:mixed-assignment
         $result = $this->evaluator->evaluate($value, $context);
 
-        return \is_bool($result) ? $result : throw new \UnexpectedValueException(\sprintf('"%s" must be a bool, %s given.', $property, get_debug_type($result)));
+        return \is_bool($result)
+            ? $result
+            : throw new \UnexpectedValueException(\sprintf(
+                '"%s" must be a bool, %s given.',
+                $property,
+                get_debug_type($result)
+            ));
     }
 
     /** @throws \LogicException */
@@ -266,7 +309,9 @@ final readonly class ResolveVisibility
     {
         $reader = $context->typed(StateReader::class);
 
-        return $reader instanceof StateReader ? $reader : throw new \LogicException('A condition on state needs a StateReader in the evaluation context.');
+        return $reader instanceof StateReader
+            ? $reader
+            : throw new \LogicException('A condition on state needs a StateReader in the evaluation context.');
     }
 
     /** @throws \InvalidArgumentException */

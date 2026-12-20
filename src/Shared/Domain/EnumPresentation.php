@@ -28,9 +28,9 @@ final readonly class EnumPresentation
         return new EnumCasePresentation(
             value: $case->value,
             label: self::text($label) ?? Label::literal(Humanizer::humanize($case->name)),
-            color: \is_string($color) ? (Color::tryFrom($color) ?? Color::Gray) : $color,
+            color: \is_string($color) ? Color::tryFrom($color) ?? Color::Gray : $color,
             icon: null === $icon ? null : Icon::from($icon),
-            description: self::text($description),
+            description: self::text($description)
         );
     }
 

@@ -18,7 +18,7 @@ final readonly class CalloutRenderer implements DefinitionRenderer
     public function __construct(
         private Environment $twig,
         private DefinitionValues $values,
-        private ComponentRendering $rendering,
+        private ComponentRendering $rendering
     ) {
     }
 
@@ -45,7 +45,9 @@ final readonly class CalloutRenderer implements DefinitionRenderer
 
         $scope = $this->values->scope($subject, $context);
         $status = $scope->enum('status', CalloutStatus::class, $definition->status);
-        $color = null === $definition->color ? $status->color() : $scope->enum('color', Color::class, $definition->color);
+        $color = null === $definition->color
+            ? $status->color()
+            : $scope->enum('color', Color::class, $definition->color);
         $slots = $definition->slots();
         $level = $this->rendering->level();
 
@@ -57,7 +59,12 @@ final readonly class CalloutRenderer implements DefinitionRenderer
             'role' => $definition->role?->value,
             'heading' => $scope->label('heading', $definition->heading),
             'description' => $scope->label('description', $definition->description),
-            'controls' => $this->rendering->fragment($this->rendering->children($slots->header, $path, $level, $context)),
+            'controls' => $this->rendering->fragment($this->rendering->children(
+                $slots->header,
+                $path,
+                $level,
+                $context
+            )),
             'footer' => $this->rendering->fragment($this->rendering->children($slots->footer, $path, $level, $context)),
         ]);
     }

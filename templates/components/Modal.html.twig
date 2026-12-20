@@ -9,7 +9,7 @@
             {{ stimulus_action('@devgeek/beacon-admin/modal', 'backdrop', 'click') }}>
             <div class="bk-row" style="justify-content:space-between">
                 <h2>{{ title }}</h2>
-                {% if closeButton %}<button class="bk-btn bk-neutral bk-size-sm" type="button" aria-label="Close" data-bk-close {{ live_action('close') }}>×</button>
+                {% if closeButton %}<button class="bk-btn bk-neutral bk-size-sm" type="button" aria-label="{{ 'ui.close'|trans({}, 'beacon_admin') }}" data-bk-close {{ live_action('close') }}>×</button>
                 {% else %}<button type="button" hidden data-bk-close {{ live_action('close') }}></button>{% endif %}
             </div>
             {% if description %}<p id="{{ this.domId }}-description" class="bk-muted">{{ description }}</p>{% endif %}

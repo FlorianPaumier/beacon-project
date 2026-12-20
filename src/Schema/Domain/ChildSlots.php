@@ -24,7 +24,7 @@ final readonly class ChildSlots
         public array $default = [],
         public array $header = [],
         public array $footer = [],
-        public array $named = [],
+        public array $named = []
     ) {
     }
 
@@ -38,13 +38,20 @@ final readonly class ChildSlots
         $fixed = ChildSlot::tryFrom($name);
 
         if (null !== $fixed) {
-            throw new \InvalidArgumentException(\sprintf('"%s" is a fixed slot: use ChildSlot::%s.', $name, $fixed->name));
+            throw new \InvalidArgumentException(\sprintf(
+                '"%s" is a fixed slot: use ChildSlot::%s.',
+                $name,
+                $fixed->name
+            ));
         }
 
         try {
             new ComponentKey($name);
         } catch (\InvalidArgumentException $exception) {
-            throw new \InvalidArgumentException(\sprintf('Invalid slot name "%s": use letters, digits, "-" or "_".', $name), previous: $exception);
+            throw new \InvalidArgumentException(
+                \sprintf('Invalid slot name "%s": use letters, digits, "-" or "_".', $name),
+                previous: $exception
+            );
         }
     }
 
@@ -59,7 +66,9 @@ final readonly class ChildSlots
     {
         self::assertName($name);
 
-        return new self($this->default, $this->header, $this->footer, array_replace($this->named, [$name => $components]));
+        return new self($this->default, $this->header, $this->footer, array_replace($this->named, [
+            $name => $components,
+        ]));
     }
 
     /** @return list<ComponentDefinition> */
@@ -68,7 +77,7 @@ final readonly class ChildSlots
         return match ($slot) {
             ChildSlot::Default => $this->default,
             ChildSlot::Header => $this->header,
-            ChildSlot::Footer => $this->footer,
+            ChildSlot::Footer => $this->footer
         };
     }
 
@@ -101,6 +110,11 @@ final readonly class ChildSlots
      */
     public function all(): array
     {
-        return [...$this->default, ...$this->header, ...$this->footer, ...array_merge([], ...array_values($this->named))];
+        return [
+            ...$this->default,
+            ...$this->header,
+            ...$this->footer,
+            ...array_merge([], ...array_values($this->named)),
+        ];
     }
 }

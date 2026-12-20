@@ -91,13 +91,18 @@ trait CanBeHidden
      *
      * @throws \InvalidArgumentException
      */
-    public function visibleInBrowserWhen(string $path, string|int|float|bool|null $equals = null, ?array $in = null): static
-    {
+    public function visibleInBrowserWhen(
+        string $path,
+        string|int|float|bool|null $equals = null,
+        ?array $in = null
+    ): static {
         if ((null === $equals) === (null === $in)) {
             throw new \InvalidArgumentException('visibleInBrowserWhen() takes exactly one of equals or in.');
         }
 
-        $this->browserCondition = null === $equals ? ClientCondition::in($path, $in ?? []) : ClientCondition::equals($path, $equals);
+        $this->browserCondition = null === $equals
+            ? ClientCondition::in($path, $in ?? [])
+            : ClientCondition::equals($path, $equals);
 
         return $this;
     }
@@ -154,7 +159,7 @@ trait CanBeHidden
             whenTruthy: $this->whenTruthy,
             whenFalsy: $this->whenFalsy,
             hiddenWhenAllChildrenHidden: $this->hiddenWhenAllChildrenHidden,
-            browser: $this->browserCondition,
+            browser: $this->browserCondition
         );
     }
 }

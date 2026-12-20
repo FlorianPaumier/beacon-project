@@ -14,7 +14,7 @@ final readonly class StateTree
 {
     /** @param array<array-key, mixed> $data */
     public function __construct(
-        private array $data = [],
+        private array $data = []
     ) {
     }
 
@@ -72,7 +72,11 @@ final readonly class StateTree
         $segments = self::segments($path);
 
         if ([] === $segments) {
-            return new self(\is_array($value) ? $value : throw new \InvalidArgumentException('The root of the state must be an array.'));
+            return new self(
+                \is_array($value)
+                    ? $value
+                    : throw new \InvalidArgumentException('The root of the state must be an array.')
+            );
         }
 
         return new self(self::set($this->data, $segments, $value));
@@ -97,7 +101,11 @@ final readonly class StateTree
      */
     private static function segments(StatePath $path): array
     {
-        return $path->isAbsolute ? $path->segments() : throw new \InvalidArgumentException('A state tree needs an absolute path: resolve it against its container first.');
+        return $path->isAbsolute
+            ? $path->segments()
+            : throw new \InvalidArgumentException(
+                'A state tree needs an absolute path: resolve it against its container first.'
+            );
     }
 
     /**

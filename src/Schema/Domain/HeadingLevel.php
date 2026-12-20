@@ -16,7 +16,7 @@ final readonly class HeadingLevel
     private const int LAST = 6;
 
     private function __construct(
-        public int $value,
+        public int $value
     ) {
     }
 
@@ -29,7 +29,11 @@ final readonly class HeadingLevel
     public static function of(int $level): self
     {
         if ($level < self::FIRST) {
-            throw new \InvalidArgumentException(\sprintf('Invalid heading level %d: it starts at %d.', $level, self::FIRST));
+            throw new \InvalidArgumentException(\sprintf(
+                'Invalid heading level %d: it starts at %d.',
+                $level,
+                self::FIRST
+            ));
         }
 
         return new self($level);

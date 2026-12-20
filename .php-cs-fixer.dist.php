@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 $finder = PhpCsFixer\Finder::create()
     ->in(__DIR__)
-    ->exclude(['vendor', 'specs', 'assets/dist', 'var'])
+    ->exclude(['vendor', 'specs', 'assets/dist', 'var', 'sandbox'])
     ->notPath('tests/Fixtures/TestApp/config/reference.php')
     ->notName('*.twig')
 ;

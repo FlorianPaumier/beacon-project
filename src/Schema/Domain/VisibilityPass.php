@@ -24,7 +24,7 @@ final readonly class VisibilityPass
     public function __construct(
         private array $hidden = [],
         private array $disabled = [],
-        array $known = [],
+        array $known = []
     ) {
         $this->known = $known + $hidden + $disabled;
     }
@@ -44,6 +44,8 @@ final readonly class VisibilityPass
     /** @throws \OutOfBoundsException */
     private function known(ComponentPath $path): string
     {
-        return \array_key_exists($path->value, $this->known) ? $path->value : throw new \OutOfBoundsException(\sprintf('No component "%s" in this visibility pass.', $path->value));
+        return \array_key_exists($path->value, $this->known)
+            ? $path->value
+            : throw new \OutOfBoundsException(\sprintf('No component "%s" in this visibility pass.', $path->value));
     }
 }

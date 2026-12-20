@@ -85,7 +85,7 @@ class EmbeddedSchema extends ComponentBuilder implements DefinesComponent
             slots: new ChildSlots(default: $schema->components),
             visibility: $this->toVisibility(),
             placement: $this->getPlacement(),
-            columns: $this->columns,
+            columns: $this->columns
         );
     }
 }

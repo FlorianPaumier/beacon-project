@@ -1,0 +1,24 @@
+{% set value = row[column.key] ?? null %}
+{% set cell = column.cell(value, app.request.locale|default('en')) %}
+{% if column.kind == 'image' and (not cell.empty or cell.fallback) %}
+    <img class="{{ cell.avatar|default(false) ? 'bk-avatar' : 'bk-thumbnail' }}" src="{{ (cell.empty ? cell.fallback : value)|bk_safe_url }}" alt="{{ column.label }}" width="40" height="40" loading="lazy">
+{% elseif cell.empty %}
+    —
+{% elseif column.kind == 'view' %}
+    {% include cell.template with {row: row, value: value, cell: cell} only %}
+{% elseif column.kind == 'progress' %}
+    {{ component('BeaconAdmin:Progress', {value: value|round, label: column.label}) }}
+{% elseif column.kind == 'icon' %}
+    <span role="img" aria-label="{{ cell.tooltip ?? cell.text }}">{{ cell.icon }}</span>
+{% else %}
+    {% set text = cell.text is same as(false) ? '0' : cell.text ~ '' %}
+    {% set content = cell.limit is defined and text|length > cell.limit ? text|slice(0, cell.limit) ~ '…' : text %}
+    {% set tone = cell.color.value ?? 'primary' %}
+    {% set style = cell.color is defined ? 'bk-text-colored bk-color-' ~ tone : '' %}
+    {% include '@BeaconAdmin/render/text.html.twig' with {
+        id: id, content: content, tooltip: cell.tooltip ?? null, copyable: cell.copyable ?? false,
+        copy_text: text, copy_duration: 2000, color: tone, badge: column.kind == 'badge',
+        classes: style, inner_classes: style
+    } only %}
+{% endif %}
+{% if cell.description|default(null) %}<div class="bk-muted">{{ cell.description }}</div>{% endif %}

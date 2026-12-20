@@ -70,7 +70,6 @@ trait SchemaHost
 
     abstract protected function schemaEvaluator(): ValueEvaluator;
 
-    // @mago-expect analysis:overly-wide-return-type
     protected function schemaOperation(): ?Operation
     {
         return null;
@@ -106,7 +105,11 @@ trait SchemaHost
         $this->builtSchemas = [];
 
         try {
-            $this->state = (new AcceptState($this->visibility(), $this->schemaOperation()))($this->stateDeclarations(), $this->state, $this->baselineState())->toArray();
+            $this->state = new AcceptState($this->visibility(), $this->schemaOperation())(
+                $this->stateDeclarations(),
+                $this->state,
+                $this->baselineState()
+            )->toArray();
         } catch (UnknownStatePath $exception) {
             throw new BadRequestHttpException('The submitted state does not match the schema.', $exception);
         }
@@ -149,15 +152,27 @@ trait SchemaHost
         $store = StateStore::from($this->schemaState());
         $visibility = $this->visibility();
         $operation = $this->schemaOperation();
-        $context = static fn (StateDeclaration $declaration): EvaluationContext => ResolveVisibility::context($store->within($declaration->path), $operation, $declaration->definition->key());
+        $context = static fn (StateDeclaration $declaration): EvaluationContext => ResolveVisibility::context(
+            $store->within($declaration->path),
+            $operation,
+            $declaration->definition->key()
+        );
 
-        return (new DehydrateState($this->hookInvoker()))(
+        return new DehydrateState($this->hookInvoker())(
             $this->stateDeclarations(),
             $this->schemaState(),
             /** @throws \Throwable */
-            static fn (StateDeclaration $declaration): bool => $visibility->isHiddenWithin($declaration->ancestors, $declaration->definition, $context($declaration)),
+            static fn (StateDeclaration $declaration): bool => $visibility->isHiddenWithin(
+                $declaration->ancestors,
+                $declaration->definition,
+                $context($declaration)
+            ),
             /** @throws \Throwable */
-            static fn (StateDeclaration $declaration): bool => $visibility->isDisabledWithin($declaration->ancestors, $declaration->definition, $context($declaration)),
+            static fn (StateDeclaration $declaration): bool => $visibility->isDisabledWithin(
+                $declaration->ancestors,
+                $declaration->definition,
+                $context($declaration)
+            )
         );
     }
 
@@ -171,7 +186,9 @@ trait SchemaHost
      */
     protected function locateComponent(string $schema, string $key): ComponentDefinition
     {
-        $found = $this->builtSchema($schema)->locator->findWhere(static fn (PlacedComponent $placed): bool => $placed->path->value === $key);
+        $found = $this->builtSchema($schema)->locator->findWhere(
+            static fn (PlacedComponent $placed): bool => $placed->path->value === $key
+        );
 
         if ([] === $found) {
             throw new NotFoundHttpException('This component does not exist.');
@@ -179,7 +196,11 @@ trait SchemaHost
 
         $placed = $found[0];
         $store = StateStore::from($this->schemaState());
-        $context = ResolveVisibility::context(null === $placed->statePath ? $store : $store->within($placed->statePath), $this->schemaOperation(), $placed->definition->key());
+        $context = ResolveVisibility::context(
+            null === $placed->statePath ? $store : $store->within($placed->statePath),
+            $this->schemaOperation(),
+            $placed->definition->key()
+        );
         $visibility = $this->visibility();
 
         if ($visibility->isHiddenWithin($placed->ancestors, $placed->definition, $context)) {
@@ -212,10 +233,8 @@ trait SchemaHost
         $factory = $factories[$name];
         $operation = $this->schemaOperation();
 
-        return $this->builtSchemas[$name] = (new BuildSchema())(
-            // @mago-expect analysis:unhandled-thrown-type
-            // @mago-expect analysis:unhandled-thrown-type
-            static fn (): SchemaDefinition => $factory(Schema::make()->operation($operation))->toDefinition(),
+        return $this->builtSchemas[$name] = new BuildSchema()(
+            static fn (): SchemaDefinition => $factory(Schema::make()->operation($operation))->toDefinition()
         );
     }
 
@@ -238,7 +257,7 @@ trait SchemaHost
     /** @throws \Throwable */
     private function baselineState(): StateTree
     {
-        return (new HydrateState($this->hookInvoker()))($this->stateDeclarations(), new StateTree($this->stateSource()));
+        return new HydrateState($this->hookInvoker())($this->stateDeclarations(), new StateTree($this->stateSource()));
     }
 
     /**
@@ -262,7 +281,10 @@ trait SchemaHost
 
         return $this->schemaEvaluator()->evaluate(
             $hook,
-            ResolveVisibility::context($store, $this->schemaOperation())->withNamed('state', $value instanceof StateStore ? null : $value),
+            ResolveVisibility::context($store, $this->schemaOperation())->withNamed(
+                'state',
+                $value instanceof StateStore ? null : $value
+            )
         );
     }
 

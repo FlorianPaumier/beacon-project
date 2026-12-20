@@ -21,7 +21,11 @@ final class CustomComponentTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testACustomBuilderCompilesToItsOwnDefinition(): void
     {
-        $chart = Chart::make('sales')->heading('Sales')->hidden()->childComponents([Text::make('x')->key('x')])->childComponents([Text::make('f')->key('f')], ChildSlot::Footer);
+        $chart = Chart::make('sales')
+            ->heading('Sales')
+            ->hidden()
+            ->childComponents([Text::make('x')->key('x')])
+            ->childComponents([Text::make('f')->key('f')], ChildSlot::Footer);
         $definition = $chart->toDefinition();
 
         static::assertInstanceOf(ChartDefinition::class, $definition);
@@ -35,7 +39,9 @@ final class CustomComponentTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testTheFallbackKeyIsUsedWhenNoKeyIsSetAndThePrefixOtherwise(): void
     {
-        $definition = Schema::make()->components([Group::make()->key('g'), BareComponent::make()])->toDefinition();
+        $definition = Schema::make()
+            ->components([Group::make()->key('g'), BareComponent::make()])
+            ->toDefinition();
 
         static::assertSame('component-1', ($definition->components[1] ?? null)?->key()->value);
         static::assertSame('component', BareComponent::make()->toDefinition()->key()->value);
@@ -44,11 +50,14 @@ final class CustomComponentTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testTheHostRendererRendersTheTemplateWithValuesAndSlots(): void
     {
-        $html = $this->render(Chart::make('sales')
-            ->heading(static fn (string $period): string => 'Sales '.$period)
-            ->childComponents([Text::make('Body')->key('body')])
-            ->childComponents([Text::make('Foot')->key('foot')], ChildSlot::Footer)
-            ->toDefinition(), EvaluationContext::empty()->withNamed('period', 'Q1'));
+        $html = $this->render(
+            Chart::make('sales')
+                ->heading(static fn (string $period): string => 'Sales '.$period)
+                ->childComponents([Text::make('Body')->key('body')])
+                ->childComponents([Text::make('Foot')->key('foot')], ChildSlot::Footer)
+                ->toDefinition(),
+            EvaluationContext::empty()->withNamed('period', 'Q1')
+        );
 
         static::assertStringContainsString('<div class="chart" id="bk-sales">', $html);
         static::assertStringContainsString('<h3>Sales Q1</h3>', $html);
@@ -59,7 +68,12 @@ final class CustomComponentTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testValuesAreEscapedAndSlotsAreNotDoubleEscaped(): void
     {
-        $html = $this->render(Chart::make('c')->heading('<script>alert(1)</script>')->childComponents([Text::make('<i>x</i>')->key('t')])->toDefinition());
+        $html = $this->render(
+            Chart::make('c')
+                ->heading('<script>alert(1)</script>')
+                ->childComponents([Text::make('<i>x</i>')->key('t')])
+                ->toDefinition()
+        );
 
         static::assertStringNotContainsString('<script>', $html);
         static::assertStringContainsString('&lt;script&gt;', $html);
@@ -82,7 +96,11 @@ final class CustomComponentTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testACustomComponentIsFoundInsideASchema(): void
     {
-        $html = $this->render(Schema::make()->components([Group::make()->key('g')->schema([Chart::make('c')->heading('H')])])->toDefinition());
+        $html = $this->render(
+            Schema::make()
+                ->components([Group::make()->key('g')->schema([Chart::make('c')->heading('H')])])
+                ->toDefinition()
+        );
 
         static::assertStringContainsString('id="bk-g.c"', $html);
     }

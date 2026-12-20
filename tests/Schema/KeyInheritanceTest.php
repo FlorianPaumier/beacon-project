@@ -23,14 +23,19 @@ final class KeyInheritanceTest extends DefinitionTestCase
     /** @throws \Throwable */
     private function tree(): SchemaDefinition
     {
-        return Schema::make()->components([
-            Section::make('Billing')->key('billing')->schema([
-                Group::make()->key('wrapper')->nonInheritableKey()->schema([
-                    StateInput::make('city'),
-                    Group::make()->key('inner')->schema([StateInput::make('zip')]),
+        return Schema::make()
+            ->components([
+                Section::make('Billing')->key('billing')->schema([
+                    Group::make()
+                        ->key('wrapper')
+                        ->nonInheritableKey()
+                        ->schema([
+                            StateInput::make('city'),
+                            Group::make()->key('inner')->schema([StateInput::make('zip')]),
+                        ]),
                 ]),
-            ]),
-        ])->toDefinition();
+            ])
+            ->toDefinition();
     }
 
     /** @throws \Throwable */
@@ -47,11 +52,13 @@ final class KeyInheritanceTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testByDefaultAKeyIsInherited(): void
     {
-        $definition = Schema::make()->components([
-            Group::make()->key('wrapper')->schema([StateInput::make('city')]),
-        ])->toDefinition();
+        $definition = Schema::make()
+            ->components([
+                Group::make()->key('wrapper')->schema([StateInput::make('city')]),
+            ])
+            ->toDefinition();
 
-        static::assertNotNull((new ComponentLocator($definition))->find('wrapper.city'));
+        static::assertNotNull(new ComponentLocator($definition)->find('wrapper.city'));
     }
 
     /** @throws \Throwable */
@@ -59,41 +66,62 @@ final class KeyInheritanceTest extends DefinitionTestCase
     {
         $definition = Keys::unchecked([
             StateInput::make('city'),
-            Group::make()->key('wrapper')->nonInheritableKey()->schema([StateInput::make('city')]),
+            Group::make()
+                ->key('wrapper')
+                ->nonInheritableKey()
+                ->schema([StateInput::make('city')]),
         ]);
 
         $this->expectException(DuplicateComponentKey::class);
-        (new KeyCollisionGuard())->assertUnique($definition);
+        new KeyCollisionGuard()->assertUnique($definition);
     }
 
     /** @throws \Throwable */
     public function testFindsByPredicate(): void
     {
         $locator = new ComponentLocator($this->tree());
-        $inputs = $locator->findWhere(static fn (PlacedComponent $placed): bool => $placed->definition instanceof \Devgeek\BeaconAdmin\Tests\Support\StateField);
+        $inputs = $locator->findWhere(
+            static fn (PlacedComponent $placed): bool => (
+                $placed->definition instanceof \Devgeek\BeaconAdmin\Tests\Support\StateField
+            )
+        );
 
-        static::assertSame(['billing.city', 'billing.inner.zip'], array_map(static fn (PlacedComponent $placed): string => $placed->path->value, $inputs));
+        static::assertSame(
+            ['billing.city', 'billing.inner.zip'],
+            array_map(static fn (PlacedComponent $placed): string => $placed->path->value, $inputs)
+        );
         $ancestors = [];
 
         foreach ($inputs as $placed) {
-            $ancestors[$placed->path->value] = implode('>', array_map(static fn (ComponentDefinition $ancestor): string => $ancestor->key()->value, $placed->ancestors));
+            $ancestors[$placed->path->value] = implode('>', array_map(
+                static fn (ComponentDefinition $ancestor): string => $ancestor->key()->value,
+                $placed->ancestors
+            ));
         }
 
-        static::assertSame(['billing.city' => 'billing>wrapper', 'billing.inner.zip' => 'billing>wrapper>inner'], $ancestors);
+        static::assertSame(
+            ['billing.city' => 'billing>wrapper', 'billing.inner.zip' => 'billing>wrapper>inner'],
+            $ancestors
+        );
         static::assertSame([], $locator->findWhere(static fn (): bool => false));
     }
 
     /** @throws \Throwable */
     public function testRenderedIdsAreTheKeysTheLocatorFinds(): void
     {
-        $definition = Schema::make()->components([
-            Section::make('Billing')->key('billing')->schema([
-                Group::make()->key('wrapper')->nonInheritableKey()->schema([
-                    Text::make('City')->key('city'),
-                    Group::make()->key('inner')->schema([Text::make('Zip')->key('zip')]),
+        $definition = Schema::make()
+            ->components([
+                Section::make('Billing')->key('billing')->schema([
+                    Group::make()
+                        ->key('wrapper')
+                        ->nonInheritableKey()
+                        ->schema([
+                            Text::make('City')->key('city'),
+                            Group::make()->key('inner')->schema([Text::make('Zip')->key('zip')]),
+                        ]),
                 ]),
-            ]),
-        ])->toDefinition();
+            ])
+            ->toDefinition();
         $html = $this->render($definition);
         $locator = new ComponentLocator($definition);
 

@@ -16,7 +16,9 @@ final class EvaluationResolutionTest extends TestCase
     /** @throws \Throwable */
     public function testAmbiguousTypeWithoutNameThrowsAndSaysSo(): void
     {
-        $context = EvaluationContext::empty(new ComponentKey('billing'))->withTyped(new \ArrayObject())->withTyped(new \ArrayIterator());
+        $context = EvaluationContext::empty(new ComponentKey('billing'))
+            ->withTyped(new \ArrayObject())
+            ->withTyped(new \ArrayIterator());
 
         $this->expectException(UnresolvableParameter::class);
         $this->expectExceptionMessageIsOrContains('type is ambiguous');
@@ -28,22 +30,30 @@ final class EvaluationResolutionTest extends TestCase
     public function testExactTypeIsNotAmbiguous(): void
     {
         $exact = new \ArrayObject();
-        $context = EvaluationContext::empty()->withTyped($exact)->withTyped(new \ArrayIterator());
+        $context = EvaluationContext::empty()
+            ->withTyped($exact)
+            ->withTyped(new \ArrayIterator());
 
-        static::assertSame($exact, $this->chain()->evaluate(static fn (\ArrayObject $items): object => $items, $context));
+        static::assertSame($exact, $this->chain()->evaluate(
+            static fn (\ArrayObject $items): object => $items,
+            $context
+        ));
     }
 
     /** @throws \Throwable */
     public function testNullableClassTypeFallsBackToNull(): void
     {
-        static::assertNull($this->chain()->evaluate(static fn (?\DateTimeInterface $at): ?object => $at, EvaluationContext::empty()));
+        static::assertNull($this->chain()->evaluate(
+            static fn (?\DateTimeInterface $at): ?object => $at,
+            EvaluationContext::empty()
+        ));
     }
 
     private function chain(?object $service = null): ArgumentResolverChain
     {
         return new ArgumentResolverChain(new class($service) implements ServiceArgumentResolver {
             public function __construct(
-                private readonly ?object $service,
+                private readonly ?object $service
             ) {
             }
 

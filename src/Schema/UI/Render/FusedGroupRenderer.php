@@ -17,7 +17,7 @@ final readonly class FusedGroupRenderer implements DefinitionRenderer
     public function __construct(
         private Environment $twig,
         private DefinitionValues $values,
-        private ComponentRendering $rendering,
+        private ComponentRendering $rendering
     ) {
     }
 
@@ -54,7 +54,13 @@ final readonly class FusedGroupRenderer implements DefinitionRenderer
             'help' => '' === $help ? null : $help,
             'style' => PlacementStyle::responsive('columns', $columns),
             'container' => [] !== $columns->container,
-            'body' => $this->rendering->children([...$slots->header, ...$slots->default, ...$slots->footer], $path, $this->rendering->level(), $context, columns: $columns),
+            'body' => $this->rendering->children(
+                [...$slots->header, ...$slots->default, ...$slots->footer],
+                $path,
+                $this->rendering->level(),
+                $context,
+                columns: $columns
+            ),
         ]);
     }
 }

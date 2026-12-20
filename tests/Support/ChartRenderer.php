@@ -38,6 +38,10 @@ final class ChartRenderer extends TemplateRenderer
     #[\Override]
     protected function values(ComponentDefinition $definition, ValueScope $scope, EvaluationContext $context): array
     {
-        return ['heading' => $definition instanceof ChartDefinition ? $scope->nullableString('heading', $definition->heading) : null];
+        return [
+            'heading' => $definition instanceof ChartDefinition
+                ? $scope->nullableString('heading', $definition->heading)
+                : null,
+        ];
     }
 }

@@ -28,16 +28,28 @@ final readonly class ResponsiveValue
     public function __construct(array $values = [], int $minimum = 1, bool $containers = false)
     {
         $sorted = self::pick($values, array_column(Breakpoint::cases(), column_key: 'value'), $minimum);
-        $inContainer = $containers ? self::pick($values, array_column(ContainerBreakpoint::cases(), column_key: 'value'), $minimum) : [];
-        $unknown = array_diff(array_map(strval(...), array_keys($values)), array_keys($sorted), array_keys($inContainer));
+        $inContainer = $containers
+            ? self::pick($values, array_column(ContainerBreakpoint::cases(), column_key: 'value'), $minimum)
+            : [];
+        $unknown = array_diff(
+            array_map(strval(...), array_keys($values)),
+            array_keys($sorted),
+            array_keys($inContainer)
+        );
 
         if ([] !== $unknown) {
-            throw new \InvalidArgumentException(\sprintf('Unknown breakpoint "%s": use default, sm, md, lg, xl or 2xl%s.', reset($unknown), $containers ? ', or @xs to @2xl for the container' : ''));
+            throw new \InvalidArgumentException(\sprintf(
+                'Unknown breakpoint "%s": use default, sm, md, lg, xl or 2xl%s.',
+                reset($unknown),
+                $containers ? ', or @xs to @2xl for the container' : ''
+            ));
         }
 
         // A container value replaces the viewport values: mixing them would leave the winner unclear.
         if ([] !== $inContainer && [] !== array_diff_key($sorted, [Breakpoint::Default->value => true])) {
-            throw new \InvalidArgumentException('Container breakpoints cannot be mixed with sm to 2xl: use "default" and the "@" breakpoints.');
+            throw new \InvalidArgumentException(
+                'Container breakpoints cannot be mixed with sm to 2xl: use "default" and the "@" breakpoints.'
+            );
         }
 
         $this->values = $sorted;
@@ -64,7 +76,12 @@ final readonly class ResponsiveValue
             }
 
             if ($values[$name] < $minimum) {
-                throw new \InvalidArgumentException(\sprintf('The value for "%s" must be at least %d, %d given.', $name, $minimum, $values[$name]));
+                throw new \InvalidArgumentException(\sprintf(
+                    'The value for "%s" must be at least %d, %d given.',
+                    $name,
+                    $minimum,
+                    $values[$name]
+                ));
             }
 
             $picked[$name] = $values[$name];
@@ -100,7 +117,11 @@ final readonly class ResponsiveValue
             return new self($value, containers: $containers);
         }
 
-        return new self(1 === $value ? [Breakpoint::Default->value => 1] : [Breakpoint::Default->value => 1, Breakpoint::Large->value => $value]);
+        return new self(
+            1 === $value
+                ? [Breakpoint::Default->value => 1]
+                : [Breakpoint::Default->value => 1, Breakpoint::Large->value => $value]
+        );
     }
 
     public function isEmpty(): bool

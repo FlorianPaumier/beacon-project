@@ -1,0 +1,11 @@
+{% set item = this.view %}
+<div {{ attributes }} {% if item.seconds %}data-poll="delay({{ item.seconds * 1000 }})|$render"{% endif %}>
+    {% if item.failed %}
+        <p role="status">{{ 'widget.unavailable'|trans({}, 'beacon_admin') }}</p>
+        <button class="bk-btn bk-neutral" type="button" data-action="live#$render">{{ 'form.retry'|trans({}, 'beacon_admin') }}</button>
+    {% elseif item.kind == 'interactive' %}
+        {% include '@BeaconAdmin/table/table.html.twig' with {table:item.table} %}
+    {% else %}
+        {% include '@BeaconAdmin/widget/content.html.twig' with {panel:item.panel,menu:item.menu,page:null} %}
+    {% endif %}
+</div>

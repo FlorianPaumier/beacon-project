@@ -23,8 +23,9 @@ final readonly class ColorRegistry
     ];
 
     /** @param array<string, Palette> $palettes */
-    private function __construct(private array $palettes)
-    {
+    private function __construct(
+        private array $palettes
+    ) {
     }
 
     /**
@@ -44,13 +45,19 @@ final readonly class ColorRegistry
         foreach ($configured as $name => $value) {
             // The name ends up in a CSS selector and a variable name.
             if (1 !== preg_match('/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\z/', $name)) {
-                throw new \InvalidArgumentException(\sprintf('Invalid color name "%s": use lowercase letters, digits and "-".', $name));
+                throw new \InvalidArgumentException(\sprintf(
+                    'Invalid color name "%s": use lowercase letters, digits and "-".',
+                    $name
+                ));
             }
 
             try {
                 $palettes[$name] = $generator->generate(PaletteSeed::from($value));
             } catch (\InvalidArgumentException $exception) {
-                throw new \InvalidArgumentException(\sprintf('Color "%s": %s', $name, $exception->getMessage()), previous: $exception);
+                throw new \InvalidArgumentException(
+                    \sprintf('Color "%s": %s', $name, $exception->getMessage()),
+                    previous: $exception
+                );
             }
         }
 

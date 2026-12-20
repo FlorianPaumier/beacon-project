@@ -92,7 +92,7 @@ final class EnumPresentationTest extends TestCase
     {
         static::assertEquals(
             [1 => Label::literal('Open'), 2 => Label::literal('In progress')],
-            EnumPresentation::options(PlainStatus::class),
+            EnumPresentation::options(PlainStatus::class)
         );
         static::assertCount(3, EnumPresentation::cases(InvoiceStatus::class));
     }

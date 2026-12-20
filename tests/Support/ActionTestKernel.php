@@ -13,6 +13,11 @@ class ActionTestKernel extends SecurityTestKernel
     protected function configureContainer(ContainerConfigurator $container): void
     {
         parent::configureContainer($container);
+        $container->extension('framework', [
+            'form' => true,
+            'csrf_protection' => true,
+            'validation' => ['enabled' => true],
+        ]);
         $container->services()->set(ActionPage::class)->autowire()->autoconfigure();
     }
 }

@@ -17,7 +17,12 @@ final class ButtonExtrasTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testDefinitionCarriesTooltipAndBadge(): void
     {
-        $definition = Button::make('inbox')->tooltip('Open')->badge(3)->badgeColor('danger')->badgeTooltip('Unread')->toDefinition();
+        $definition = Button::make('inbox')
+            ->tooltip('Open')
+            ->badge(3)
+            ->badgeColor('danger')
+            ->badgeTooltip('Unread')
+            ->toDefinition();
 
         static::assertEquals(Label::literal('Open'), $definition->tooltip);
         static::assertSame(3, $definition->badge);
@@ -43,7 +48,14 @@ final class ButtonExtrasTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testDisabledButtonWithTooltipStaysFocusable(): void
     {
-        $html = $this->render(Button::make('save')->label('Save')->tooltip('Not allowed')->url('/x')->disabled()->toDefinition());
+        $html = $this->render(
+            Button::make('save')
+                ->label('Save')
+                ->tooltip('Not allowed')
+                ->url('/x')
+                ->disabled()
+                ->toDefinition()
+        );
 
         static::assertStringContainsString('tabindex="0" aria-describedby="bk-button-save-tooltip"', $html);
         static::assertStringContainsString('aria-disabled="true"', $html);
@@ -53,7 +65,12 @@ final class ButtonExtrasTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testNoTooltipMeansNoWrapper(): void
     {
-        $html = $this->render(Button::make('save')->label('Save')->tooltip(static fn (): string => '')->toDefinition());
+        $html = $this->render(
+            Button::make('save')
+                ->label('Save')
+                ->tooltip(static fn (): string => '')
+                ->toDefinition()
+        );
 
         static::assertStringNotContainsString('role="tooltip"', $html);
         static::assertStringNotContainsString('bk-has-tooltip', $html);
@@ -66,7 +83,15 @@ final class ButtonExtrasTest extends DefinitionTestCase
         static::assertStringContainsString('bk-badge bk-color-primary', $number);
         static::assertStringContainsString('>0</span>', $number);
 
-        $text = $this->render(Button::make('inbox')->label('Inbox')->color('info')->badge('New')->badgeColor('danger')->badgeTooltip('Unread')->toDefinition());
+        $text = $this->render(
+            Button::make('inbox')
+                ->label('Inbox')
+                ->color('info')
+                ->badge('New')
+                ->badgeColor('danger')
+                ->badgeTooltip('Unread')
+                ->toDefinition()
+        );
         static::assertStringContainsString('bk-badge bk-color-danger', $text);
         static::assertStringContainsString('>New</span>', $text);
         static::assertStringContainsString('title="Unread"', $text);
@@ -84,15 +109,30 @@ final class ButtonExtrasTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testBlankOrNullBadgeIsOmitted(): void
     {
-        static::assertStringNotContainsString('bk-badge', $this->render(Button::make('b')->label('B')->badge(static fn (): null => null)->toDefinition()));
-        static::assertStringNotContainsString('bk-badge', $this->render(Button::make('b')->label('B')->badge('')->toDefinition()));
+        static::assertStringNotContainsString(
+            'bk-badge',
+            $this->render(
+                Button::make('b')
+                    ->label('B')
+                    ->badge(static fn (): null => null)
+                    ->toDefinition()
+            )
+        );
+        static::assertStringNotContainsString(
+            'bk-badge',
+            $this->render(Button::make('b')->label('B')->badge('')->toDefinition())
+        );
     }
 
     /** @throws \Throwable */
     public function testClosuresSeeTheContext(): void
     {
         $context = EvaluationContext::empty()->withNamed('count', 7);
-        $definition = Button::make('b')->label('B')->badge(static fn (int $count): int => $count)->tooltip(static fn (int $count): string => $count.' unread')->toDefinition();
+        $definition = Button::make('b')
+            ->label('B')
+            ->badge(static fn (int $count): int => $count)
+            ->tooltip(static fn (int $count): string => $count.' unread')
+            ->toDefinition();
 
         $html = $this->render($definition, $context);
 
@@ -103,13 +143,26 @@ final class ButtonExtrasTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testWrongBadgeTypeNamesTheComponent(): void
     {
-        $this->assertRenderFails(Button::make('b')->badge(static fn (): float => 1.5)->toDefinition(), InvalidDefinitionValue::class, 'Button "b": "badge" must be a Label, a string, a number or null, got float.');
+        $this->assertRenderFails(
+            Button::make('b')
+                ->badge(static fn (): float => 1.5)
+                ->toDefinition(),
+            InvalidDefinitionValue::class,
+            'Button "b": "badge" must be a Label, a string, a number or null, got float.'
+        );
     }
 
     /** @throws \Throwable */
     public function testWrongBadgeColorIsRefused(): void
     {
-        $this->assertRenderFails(Button::make('b')->badge(1)->badgeColor(static fn (): string => 'mauve')->toDefinition(), InvalidDefinitionValue::class, 'Button "b": "badgeColor"');
+        $this->assertRenderFails(
+            Button::make('b')
+                ->badge(1)
+                ->badgeColor(static fn (): string => 'mauve')
+                ->toDefinition(),
+            InvalidDefinitionValue::class,
+            'Button "b": "badgeColor"'
+        );
     }
 
     /** @throws \Throwable */

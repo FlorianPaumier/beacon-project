@@ -19,12 +19,15 @@ final class CalloutRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testCalloutRendersStatusHeadingDescriptionControlsAndFooter(): void
     {
-        $html = $this->render(Callout::make('Trial ends')->key('trial')
-            ->description('Upgrade now')
-            ->status(CalloutStatus::Warning)
-            ->controls([Text::make('Dismiss')->key('dismiss')])
-            ->footer([Text::make('Fine print')->key('fine')])
-            ->toDefinition());
+        $html = $this->render(
+            Callout::make('Trial ends')
+                ->key('trial')
+                ->description('Upgrade now')
+                ->status(CalloutStatus::Warning)
+                ->controls([Text::make('Dismiss')->key('dismiss')])
+                ->footer([Text::make('Fine print')->key('fine')])
+                ->toDefinition()
+        );
 
         static::assertStringContainsString('bk-color-warning', $html);
         static::assertStringContainsString('id="bk-trial"', $html);
@@ -37,7 +40,9 @@ final class CalloutRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testACustomCalloutColorReplacesTheStatusColor(): void
     {
-        $html = $this->render(Callout::make('x')->key('c')->status(CalloutStatus::Danger)->color('gray')->toDefinition());
+        $html = $this->render(
+            Callout::make('x')->key('c')->status(CalloutStatus::Danger)->color('gray')->toDefinition()
+        );
 
         static::assertStringContainsString('bk-color-gray', $html);
         static::assertStringNotContainsString('bk-color-danger', $html);
@@ -47,8 +52,12 @@ final class CalloutRenderTest extends DefinitionTestCase
     public function testCalloutValuesAreEscapedAndClosuresUseTheContext(): void
     {
         $html = $this->render(
-            Callout::make(static fn (string $who): string => $who)->key('c')->description(self::XSS)->status(static fn (): string => 'success')->toDefinition(),
-            EvaluationContext::empty()->withNamed('who', '<b>Ada</b>'),
+            Callout::make(static fn (string $who): string => $who)
+                ->key('c')
+                ->description(self::XSS)
+                ->status(static fn (): string => 'success')
+                ->toDefinition(),
+            EvaluationContext::empty()->withNamed('who', '<b>Ada</b>')
         );
 
         static::assertStringNotContainsString('<script>', $html);
@@ -72,18 +81,28 @@ final class CalloutRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testACalloutRefusesAnUnknownStatus(): void
     {
-        $this->assertRenderFails(Callout::make('x')->key('c')->status(static fn (): string => 'meh')->toDefinition(), InvalidDefinitionValue::class, 'Callout "c": "status"');
+        $this->assertRenderFails(
+            Callout::make('x')
+                ->key('c')
+                ->status(static fn (): string => 'meh')
+                ->toDefinition(),
+            InvalidDefinitionValue::class,
+            'Callout "c": "status"'
+        );
     }
 
     /** @throws \Throwable */
     public function testEmptyStateRendersHeadingDescriptionAndFooter(): void
     {
-        $html = $this->render(EmptyState::make('No projects')->key('none')
-            ->description('Create one')
-            ->compact()
-            ->contained(false)
-            ->footer([Text::make('Go')->key('go')])
-            ->toDefinition());
+        $html = $this->render(
+            EmptyState::make('No projects')
+                ->key('none')
+                ->description('Create one')
+                ->compact()
+                ->contained(false)
+                ->footer([Text::make('Go')->key('go')])
+                ->toDefinition()
+        );
 
         static::assertStringContainsString('<h3>No projects</h3>', $html);
         static::assertStringContainsString('Create one', $html);
@@ -99,8 +118,16 @@ final class CalloutRenderTest extends DefinitionTestCase
 
         static::assertStringNotContainsString('<script>', $html);
         static::assertStringContainsString('&lt;script&gt;', $html);
-        $this->assertRenderFails(EmptyState::make('')->key('blank')->toDefinition(), InvalidDefinitionValue::class, 'Empty state "blank": "heading"');
-        $this->assertRenderFails(EmptyState::make(static fn (): null => null)->key('nil')->toDefinition(), InvalidDefinitionValue::class, 'Empty state "nil": "heading"');
+        $this->assertRenderFails(
+            EmptyState::make('')->key('blank')->toDefinition(),
+            InvalidDefinitionValue::class,
+            'Empty state "blank": "heading"'
+        );
+        $this->assertRenderFails(
+            EmptyState::make(static fn (): null => null)->key('nil')->toDefinition(),
+            InvalidDefinitionValue::class,
+            'Empty state "nil": "heading"'
+        );
         static::assertSame('', $this->render(EmptyState::make('x')->key('gone')->visible(false)->toDefinition()));
     }
 }

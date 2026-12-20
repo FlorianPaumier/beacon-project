@@ -14,7 +14,8 @@ interface ModalForm
 
     /**
      * @param array<string, mixed> $input
-     * @return array<string, mixed> Presentation data for the form template.
+     *
+     * @return array<string, mixed> presentation data for the form template
      */
     public function renderData(array $input = []): array;
 

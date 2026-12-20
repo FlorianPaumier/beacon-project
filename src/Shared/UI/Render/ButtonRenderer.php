@@ -17,7 +17,7 @@ final readonly class ButtonRenderer implements DefinitionRenderer
     public function __construct(
         private Environment $twig,
         private DefinitionValues $values,
-        private IconResolver $icons,
+        private IconResolver $icons
     ) {
     }
 
@@ -53,10 +53,17 @@ final readonly class ButtonRenderer implements DefinitionRenderer
             'url' => $scope->url('url', $definition->url),
             'outlined' => $scope->bool('outlined', $definition->outlined),
             'disabled' => $scope->bool('disabled', $definition->disabled),
-            'id' => 'bk-button-'.preg_replace(pattern: '/[^A-Za-z0-9_-]/', replacement: '-', subject: $definition->key->value ?? $definition->name),
+            'id' => 'bk-button-'
+                    .preg_replace(
+                        pattern: '/[^A-Za-z0-9_-]/',
+                        replacement: '-',
+                        subject: $definition->key->value ?? $definition->name
+                    ),
             'tooltip' => '' === $tooltip ? null : $tooltip,
             'badge' => $badge,
-            'badgeColor' => null === $definition->badgeColor ? null : $scope->enum('badgeColor', Color::class, $definition->badgeColor),
+            'badgeColor' => null === $definition->badgeColor
+                ? null
+                : $scope->enum('badgeColor', Color::class, $definition->badgeColor),
             'badgeTooltip' => '' === $badgeTooltip ? null : $badgeTooltip,
         ]);
     }

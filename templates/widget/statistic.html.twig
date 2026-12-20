@@ -1,0 +1,15 @@
+{% set formatted = stat.formatted(app.request.locale) ?? '—' %}
+{% if stat.page and menu[stat.page] is defined %}
+    <a class="bk-link" href="{{ path(panel.route, {page:stat.page}) }}">{{ formatted }}</a>
+{% else %}
+    {{ formatted }}
+{% endif %}
+{% set trend = stat.trend(app.request.locale) %}
+{% if trend is not null %}<small class="bk-muted">{{ trend }} {{ stat.period }}</small>{% endif %}
+{% if stat.history|length > 1 %}
+    {% set floor = min(stat.history) %}
+    {% set scale = max(stat.history) - floor %}
+    <svg viewBox="0 0 100 24" role="img" aria-label="{{ stat.history|join(', ') }}" width="100" height="24">
+        <polyline fill="none" stroke="currentColor" stroke-width="1.5" points="{% for point in stat.history %}{{ loop.index0 * 100 / (loop.length - 1) }},{{ scale ? 22 - (point - floor) * 20 / scale : 12 }} {% endfor %}"/>
+    </svg>
+{% endif %}

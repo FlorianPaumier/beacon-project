@@ -37,7 +37,7 @@ class Button extends ComponentBuilder
     private bool|\Closure $disabled = false;
 
     protected function __construct(
-        private readonly string $name,
+        private readonly string $name
     ) {
         parent::__construct();
     }
@@ -110,7 +110,7 @@ class Button extends ComponentBuilder
             tooltip: $this->getTooltip(),
             badge: $this->getBadge(),
             badgeColor: $this->getBadgeColor(),
-            badgeTooltip: $this->getBadgeTooltip(),
+            badgeTooltip: $this->getBadgeTooltip()
         );
     }
 }

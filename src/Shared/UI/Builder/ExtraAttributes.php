@@ -20,7 +20,10 @@ final class ExtraAttributes
 
     public static function isAllowed(string $name): bool
     {
-        return \in_array($name, self::NAMES, strict: true) || 1 === preg_match('/^(?:data|aria)-[a-z0-9][a-z0-9_.-]*\z/', $name);
+        return
+            \in_array($name, self::NAMES, strict: true)
+            || 1 === preg_match('/^(?:data|aria)-[a-z0-9][a-z0-9_.-]*\z/', $name)
+        ;
     }
 
     /**
@@ -37,7 +40,10 @@ final class ExtraAttributes
         // @mago-expect analysis:mixed-assignment
         foreach ($attributes as $name => $value) {
             if (!\is_string($name) || !self::isAllowed($name)) {
-                throw new \InvalidArgumentException(\sprintf('The attribute "%s" is not allowed: use class, id, role, title, tabindex, lang, dir, hidden, or a data-* or aria-* name.', $name));
+                throw new \InvalidArgumentException(\sprintf(
+                    'The attribute "%s" is not allowed: use class, id, role, title, tabindex, lang, dir, hidden, or a data-* or aria-* name.',
+                    $name
+                ));
             }
 
             if (null === $value || false === $value) {
@@ -45,7 +51,11 @@ final class ExtraAttributes
             }
 
             if (!\is_scalar($value)) {
-                throw new \InvalidArgumentException(\sprintf('The attribute "%s" needs a scalar value, got %s.', $name, get_debug_type($value)));
+                throw new \InvalidArgumentException(\sprintf(
+                    'The attribute "%s" needs a scalar value, got %s.',
+                    $name,
+                    get_debug_type($value)
+                ));
             }
 
             $valid[$name] = true === $value ? true : (string) $value;

@@ -4,22 +4,28 @@ declare(strict_types=1);
 
 namespace Devgeek\BeaconAdmin;
 
+use Closure;
 use Devgeek\BeaconAdmin\Shared\Domain\ColorRegistry;
 use Devgeek\BeaconAdmin\Shared\Domain\IconRegistry;
 use Devgeek\BeaconAdmin\Shared\Domain\SharedIconAlias;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Resource\FileExistenceResource;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
-// @mago-expect lint:cyclomatic-complexity
+// @mago-expect lint:cyclomatic-complexity,kan-defect
 class BeaconAdminBundle extends AbstractBundle
 {
     private const array THEMES = [
-        'light' => '@devgeek/beacon-admin/styles/themes/light.css',
-        'dark' => '@devgeek/beacon-admin/styles/themes/dark.css',
-        'monokai' => '@devgeek/beacon-admin/styles/themes/monokai.css',
+        'light' => '@devgeek/beacon-admin/dist/styles/themes/light.css',
+        'dark' => '@devgeek/beacon-admin/dist/styles/themes/dark.css',
+        'monokai' => '@devgeek/beacon-admin/dist/styles/themes/monokai.css',
     ];
 
     /** Image key to file name under "images/". */
@@ -48,7 +54,9 @@ class BeaconAdminBundle extends AbstractBundle
         $root = $definition->rootNode()->children();
 
         $images = $root->arrayNode('images')
-            ->info('Image key to asset path or URL. Unset keys use assets/beacon/images/ in the application when the file is there, else the bundled image.')
+            ->info(
+                'Image key to asset path or URL. Unset keys use assets/beacon/images/ in the application when the file is there, else the bundled image.'
+            )
             ->addDefaultsIfNotSet()
             ->children();
 
@@ -59,54 +67,65 @@ class BeaconAdminBundle extends AbstractBundle
         $root->arrayNode('toasts')
             ->addDefaultsIfNotSet()
             ->children()
-                ->integerNode('max')
-                    ->info('Number of toasts visible at once. The oldest one is dropped first.')
-                    ->defaultValue(3)
-                    ->min(1)
-                ->end()
+            ->integerNode('max')
+            ->info('Number of toasts visible at once. The oldest one is dropped first.')
+            ->defaultValue(3)
+            ->min(1)
             ->end()
-        ->end();
+            ->end()
+            ->end();
 
         $root->arrayNode('icons')
             ->info('Icon alias key to icon name, such as shared.modal.close: "lucide:x". Names are "set:name".')
             ->useAttributeAsKey('alias')
             ->normalizeKeys(false)
-            ->scalarPrototype()->cannotBeEmpty()->end()
-        ->end();
+            ->scalarPrototype()
+            ->cannotBeEmpty()
+            ->end()
+            ->end();
 
         $root->arrayNode('colors')
-            ->info('Color name to one color (hex, rgb() or oklch()) that a palette is generated from, or to all eleven shades (50 to 950). Added to the built-in primary, gray, info, success, warning and danger.')
+            ->info(
+                'Color name to one color (hex, rgb() or oklch()) that a palette is generated from, or to all eleven shades
+                (50 to 950). Added to the built-in primary, gray, info, success, warning and danger.'
+            )
             ->useAttributeAsKey('name')
             ->normalizeKeys(false)
-            ->variablePrototype()->end()
-        ->end();
+            ->variablePrototype()
+            ->end()
+            ->end();
 
         $root->arrayNode('closure_services')
             ->info('Service ids, usually types, that closures may receive by parameter type. Nothing else is injected.')
-            ->scalarPrototype()->cannotBeEmpty()->end()
-        ->end();
+            ->scalarPrototype()
+            ->cannotBeEmpty()
+            ->end()
+            ->end();
 
-        $root
-                ->arrayNode('theme')
-                    ->addDefaultsIfNotSet()
-                    ->children()
-                        ->scalarNode('default')
-                            ->info('Name of the default theme. A fixed value: %env()% is not supported.')
-                            ->defaultValue('light')
-                            ->cannotBeEmpty()
-                        ->end()
-                        ->arrayNode('stylesheets')
-                            ->info('Theme name to asset path. Added to the built-in light, dark and monokai themes; same name replaces.')
-                            ->useAttributeAsKey('name')
-                            ->normalizeKeys(false)
-                            ->scalarPrototype()->cannotBeEmpty()->end()
-                        ->end()
-                    ->end()
-                ->end()
+        $root->arrayNode('theme')
+            ->addDefaultsIfNotSet()
+            ->children()
+            ->scalarNode('default')
+            ->info('Name of the default theme. A fixed value: %env()% is not supported.')
+            ->defaultValue('light')
+            ->cannotBeEmpty()
+            ->end()
+            ->arrayNode('stylesheets')
+            ->info(
+                'Theme name to asset path. Added to the built-in light, dark and monokai themes; same name replaces.'
+            )
+            ->useAttributeAsKey('name')
+            ->normalizeKeys(false)
+            ->scalarPrototype()
+            ->cannotBeEmpty()
+            ->end()
+            ->end()
+            ->end()
+            ->end()
             ->end();
     }
 
-    /** @throws \Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException */
+    /** @throws ParameterNotFoundException */
     #[\Override]
     public function prependExtension(ContainerConfigurator $configurator, ContainerBuilder $container): void
     {
@@ -131,24 +150,63 @@ class BeaconAdminBundle extends AbstractBundle
      * @param array<array-key, mixed> $config
      *
      * @throws \InvalidArgumentException
-     * @throws \Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException
+     * @throws ParameterNotFoundException
      */
     #[\Override]
     public function loadExtension(array $config, ContainerConfigurator $configurator, ContainerBuilder $container): void
     {
-        /** @var array{theme: array{default: string, stylesheets?: array<array-key, string>}, images: array<string, string>, toasts: array{max: int}, icons?: array<string, string>, colors?: array<string, string|array<array-key, string>>, closure_services?: list<string>} $config */
+        /** @var array{
+         *     theme: array{
+         *      default: string,
+         *      stylesheets?: array<array-key, string>
+         *     },
+         *     images: array<string, string>,
+         *     toasts: array{max: int},
+         *     icons?: array<string, string>,
+         *     colors?: array<string, string|array<array-key, string>>,
+         *     closure_services?: list<string>
+         *    } $config */
         $default = $config['theme']['default'];
         $stylesheets = array_replace(self::THEMES, $config['theme']['stylesheets'] ?? []);
 
         // Names end up in a CSS attribute selector.
         foreach (array_keys($stylesheets) as $name) {
             if (1 !== preg_match('/^[a-z][a-z0-9_-]*\z/', (string) $name)) {
-                throw new \InvalidArgumentException(\sprintf('Invalid theme name "%s": use lowercase letters, digits, "-" or "_".', $name));
+                throw new \InvalidArgumentException(\sprintf(
+                    'Invalid theme name "%s": use lowercase letters, digits, "-" or "_".',
+                    $name
+                ));
             }
         }
 
         if (!\array_key_exists($default, $stylesheets)) {
-            throw new \InvalidArgumentException(\sprintf('Unknown default theme "%s": add it under "beacon_admin.theme.stylesheets".', $default));
+            throw new \InvalidArgumentException(\sprintf(
+                'Unknown default theme "%s": add it under "beacon_admin.theme.stylesheets".',
+                $default
+            ));
+        }
+
+        if (class_exists(Command::class)) {
+            foreach ([Panel\UI\InstallCommand::class, Panel\UI\DoctorCommand::class] as $command) {
+                $configurator->services()->set($command)->args(['%kernel.project_dir%'])->tag('console.command');
+            }
+            foreach (['beacon:panels' => false, 'beacon:resources' => true] as $commandName => $resources) {
+                $configurator->services()
+                    ->set($commandName, Resource\UI\InspectCommand::class)
+                    ->args([
+                        new Reference(
+                            Panel\UI\Panels::class,
+                            ContainerInterface::NULL_ON_INVALID_REFERENCE
+                        ),
+                        $resources,
+                    ])
+                    ->tag('console.command', ['command' => $commandName]);
+            }
+        }
+
+        $bundles = $container->hasParameter('kernel.bundles') ? $container->getParameter('kernel.bundles') : [];
+        if (\is_array($bundles) && \array_key_exists('MakerBundle', $bundles)) {
+            $this->applyConfiguration($configurator, $bundles);
         }
 
         $icons = $config['icons'] ?? [];
@@ -162,7 +220,10 @@ class BeaconAdminBundle extends AbstractBundle
 
         foreach ($closureServices as $id) {
             if (!class_exists($id) && !interface_exists($id)) {
-                throw new \InvalidArgumentException(\sprintf('Invalid "beacon_admin.closure_services" entry "%s": it must be an existing class or interface name.', $id));
+                throw new \InvalidArgumentException(\sprintf(
+                    'Invalid "beacon_admin.closure_services" entry "%s": it must be an existing class or interface name.',
+                    $id
+                ));
             }
         }
 
@@ -177,7 +238,7 @@ class BeaconAdminBundle extends AbstractBundle
         ];
 
         // One file per context in config/services/, each returning a closure that registers that context's services.
-        foreach (['shared', 'panel', 'schema', 'notification', 'action'] as $context) {
+        foreach (['shared', 'panel', 'schema', 'notification', 'action', 'form', 'infolist'] as $context) {
             // @mago-expect analysis:mixed-assignment
             $wire = require \dirname(__DIR__).'/config/services/'.$context.'.php';
             \assert($wire instanceof \Closure, description: 'A services file returns a closure');
@@ -186,11 +247,40 @@ class BeaconAdminBundle extends AbstractBundle
     }
 
     /**
+     * @param array<array-key, mixed> $bundles
+     */
+    private function applyConfiguration(ContainerConfigurator $configurator, array $bundles = []): void
+    {
+        foreach ([
+            Resource\UI\MakeResource::class,
+            Resource\UI\MakePanel::class,
+            Resource\UI\MakePage::class,
+        ] as $maker) {
+            $configurator->services()->set($maker)->tag('maker.command');
+        }
+        if (
+            \array_key_exists('DoctrineBundle', $bundles)
+            && interface_exists(EntityManagerInterface::class)
+        ) {
+            $configurator->services()
+                ->set(Resource\Infrastructure\DoctrineResourceMetadata::class)
+                ->args([new Reference('doctrine.orm.entity_manager')]);
+            $configurator->services()
+                ->get(Resource\UI\MakeResource::class)
+                ->args([
+                    new Reference(
+                        Resource\Infrastructure\DoctrineResourceMetadata::class
+                    ),
+                ]);
+        }
+    }
+
+    /**
      * @param array<string, string> $configured
      *
      * @return array<string, string> image key to asset path or URL
      *
-     * @throws \Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException
+     * @throws ParameterNotFoundException
      */
     private function images(array $configured, ContainerBuilder $container): array
     {
@@ -203,9 +293,13 @@ class BeaconAdminBundle extends AbstractBundle
             // Only presence is watched: the debug container rebuilds when the file appears or disappears.
             // ContainerBuilder::fileExists() without content tracking would miss a removal.
             $container->addResource(new FileExistenceResource($mirrored));
-            $images[$key] = $configured[$key] ?? (is_file($mirrored)
-                ? 'beacon/images/'.$file
-                : '@devgeek/beacon-admin/images/'.$file);
+            $images[$key] =
+                $configured[$key]
+                ?? (
+                    is_file($mirrored)
+                        ? 'beacon/images/'.$file
+                        : '@devgeek/beacon-admin/images/'.$file
+                );
         }
 
         return $images;

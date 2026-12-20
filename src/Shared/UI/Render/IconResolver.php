@@ -16,7 +16,7 @@ use Devgeek\BeaconAdmin\Shared\Domain\IconRegistry;
 final readonly class IconResolver
 {
     public function __construct(
-        private IconRegistry $registry,
+        private IconRegistry $registry
     ) {
     }
 

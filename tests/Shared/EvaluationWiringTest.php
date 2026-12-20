@@ -29,7 +29,10 @@ final class EvaluationWiringTest extends KernelTestCase
 
         static::assertInstanceOf(
             TranslatorInterface::class,
-            $evaluator->evaluate(static fn (TranslatorInterface $translator): object => $translator, EvaluationContext::empty()),
+            $evaluator->evaluate(
+                static fn (TranslatorInterface $translator): object => $translator,
+                EvaluationContext::empty()
+            )
         );
 
         $this->expectException(UnresolvableParameter::class);
@@ -44,6 +47,8 @@ final class EvaluationWiringTest extends KernelTestCase
         $template = $twig->createTemplate('{{ label|bk_label }}');
 
         static::assertSame('&lt;b&gt;', $template->render(['label' => Label::literal('<b>')]));
-        static::assertSame('Hello Ada', $template->render(['label' => Label::trans('Hello %name%', ['%name%' => 'Ada'])]));
+        static::assertSame('Hello Ada', $template->render(['label' => Label::trans('Hello %name%', [
+            '%name%' => 'Ada',
+        ])]));
     }
 }

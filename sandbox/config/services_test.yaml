@@ -1,0 +1,8 @@
+services:
+    App\Language:
+        autoconfigure: true
+        arguments: [['en', 'fr', 'ar-EG', 'ar_EG']]
+    Devgeek\BeaconAdmin\Auth\Application\Accounts:
+        class: Devgeek\BeaconAdmin\Auth\Infrastructure\SqliteAccounts
+        factory: ['App\TestAccounts', create]
+        arguments: ['@PDO']

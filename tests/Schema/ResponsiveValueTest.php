@@ -41,7 +41,7 @@ final class ResponsiveValueTest extends TestCase
 
         static::assertSame(1, $value->at(Breakpoint::Small));
         static::assertSame(2, $value->at(Breakpoint::Large));
-        static::assertNull((new ResponsiveValue(['md' => 2]))->at(Breakpoint::Default));
+        static::assertNull(new ResponsiveValue(['md' => 2])->at(Breakpoint::Default));
     }
 
     /** @throws \Throwable */
@@ -51,7 +51,7 @@ final class ResponsiveValueTest extends TestCase
         static::assertSame(['default' => 1], ResponsiveValue::columns(1)->values);
         static::assertSame(['default' => 1, 'sm' => 2], ResponsiveValue::columns(['default' => 1, 'sm' => 2])->values);
         static::assertSame(['default' => 3], ResponsiveValue::of(3)->values);
-        static::assertTrue((new ResponsiveValue())->isEmpty());
+        static::assertTrue(new ResponsiveValue()->isEmpty());
     }
 
     /** @throws \Throwable */
@@ -81,28 +81,35 @@ final class ResponsiveValueTest extends TestCase
     /** @throws \Throwable */
     public function testPlacementKnowsWhetherItNeedsACell(): void
     {
-        static::assertFalse((new GridPlacement())->isPlaced());
-        static::assertTrue((new GridPlacement(full: true))->isPlaced());
-        static::assertTrue((new GridPlacement(span: ResponsiveValue::of(2)))->isPlaced());
-        static::assertTrue((new GridPlacement(order: ResponsiveValue::of(0, minimum: 0)))->isPlaced());
-        static::assertFalse((new GridPlacement(grow: false))->isPlaced());
+        static::assertFalse(new GridPlacement()->isPlaced());
+        static::assertTrue(new GridPlacement(full: true)->isPlaced());
+        static::assertTrue(new GridPlacement(span: ResponsiveValue::of(2))->isPlaced());
+        static::assertTrue(new GridPlacement(order: ResponsiveValue::of(0, minimum: 0))->isPlaced());
+        static::assertFalse(new GridPlacement(grow: false)->isPlaced());
     }
 
     /** @throws \Throwable */
     public function testStyleHoldsOnlyPropertiesAndNumbers(): void
     {
-        static::assertSame('--bk-columns: 1; --bk-columns-lg: 3', PlacementStyle::responsive('columns', ResponsiveValue::columns(3)));
+        static::assertSame('--bk-columns: 1; --bk-columns-lg: 3', PlacementStyle::responsive(
+            'columns',
+            ResponsiveValue::columns(3)
+        ));
         static::assertSame('', PlacementStyle::cell(new GridPlacement()));
         static::assertSame(
             '--bk-span-lg: 2; --bk-start: 1; --bk-order-md: 0',
-            PlacementStyle::cell(new GridPlacement(span: ResponsiveValue::of(['lg' => 2]), start: ResponsiveValue::of(1), order: ResponsiveValue::of(['md' => 0], minimum: 0))),
+            PlacementStyle::cell(new GridPlacement(
+                span: ResponsiveValue::of(['lg' => 2]),
+                start: ResponsiveValue::of(1),
+                order: ResponsiveValue::of(['md' => 0], minimum: 0)
+            ))
         );
     }
 
     /** @throws \Throwable */
     public function testSectionStyleListsItsModifiers(): void
     {
-        static::assertSame([], (new SectionStyle())->modifiers());
-        static::assertSame(['compact', 'secondary'], (new SectionStyle(compact: true, secondary: true))->modifiers());
+        static::assertSame([], new SectionStyle()->modifiers());
+        static::assertSame(['compact', 'secondary'], new SectionStyle(compact: true, secondary: true)->modifiers());
     }
 }

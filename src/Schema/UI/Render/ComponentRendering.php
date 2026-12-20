@@ -35,7 +35,7 @@ final readonly class ComponentRendering
         private DefinitionExtension $registry,
         private RenderTrail $trail,
         private Environment $twig,
-        private ResolveVisibility $visibility,
+        private ResolveVisibility $visibility
     ) {
     }
 
@@ -55,7 +55,10 @@ final readonly class ComponentRendering
             return true;
         }
 
-        return $this->visibility->isHiddenByRules($visibility, $context) || $this->visibility->isHiddenByChildren($definition, $context);
+        return
+            $this->visibility->isHiddenByRules($visibility, $context)
+            || $this->visibility->isHiddenByChildren($definition, $context)
+        ;
     }
 
     /**
@@ -68,7 +71,10 @@ final readonly class ComponentRendering
     {
         $disablement = $definition->disablement();
 
-        return $this->values->scope($subject, $context)->bool('disabled', $disablement->disabled) || $this->visibility->isDisabledByRules($disablement, $context);
+        return
+            $this->values->scope($subject, $context)->bool('disabled', $disablement->disabled)
+            || $this->visibility->isDisabledByRules($disablement, $context)
+        ;
     }
 
     /** The absolute key of a component rendered at the current position. */
@@ -137,15 +143,29 @@ final readonly class ComponentRendering
      * @throws \Throwable
      */
     // @mago-expect lint:excessive-parameter-list
-    public function children(array $children, ComponentPath $parent, HeadingLevel $level, EvaluationContext $context, bool $flex = false, ?ResponsiveValue $columns = null): string
-    {
-        $previous = $this->trail->enter($parent, $level, null !== $columns && PlacementStyle::isMultiple($columns) ? $columns : null);
+    public function children(
+        array $children,
+        ComponentPath $parent,
+        HeadingLevel $level,
+        EvaluationContext $context,
+        bool $flex = false,
+        ?ResponsiveValue $columns = null
+    ): string {
+        $previous = $this->trail->enter(
+            $parent,
+            $level,
+            null !== $columns && PlacementStyle::isMultiple($columns) ? $columns : null
+        );
         $html = '';
 
         try {
             foreach ($children as $child) {
                 // The descendants of a child with a state path sit in it, as in ComponentWalker.
-                $rendered = $this->within($child instanceof ComponentDefinition ? $child->statePath() : null, /** @throws \Throwable */ fn (): string => $this->registry->render($child, $context));
+                $rendered = $this->within(
+                    $child instanceof ComponentDefinition ? $child->statePath() : null,
+                    /** @throws \Throwable */
+                    fn (): string => $this->registry->render($child, $context)
+                );
                 $html .= $this->wrap($child, $this->decorate($child, $rendered, $context), $flex, $context);
             }
         } finally {
@@ -169,7 +189,9 @@ final readonly class ComponentRendering
             return $html;
         }
 
-        $disabled = $child instanceof Disableable && $this->isDisabled($child, \sprintf('Component "%s"', $this->path($child)->value), $context);
+        $disabled =
+            $child instanceof Disableable
+            && $this->isDisabled($child, \sprintf('Component "%s"', $this->path($child)->value), $context);
 
         $browser = $child->visibility()->browser;
 
@@ -177,7 +199,11 @@ final readonly class ComponentRendering
             return $html;
         }
 
-        return $this->twig->render('@BeaconAdmin/render/conditional.html.twig', ['body' => $html, 'disabled' => $disabled, 'rule' => $browser?->resolve($this->trail->container())->toArray()]);
+        return $this->twig->render('@BeaconAdmin/render/conditional.html.twig', [
+            'body' => $html,
+            'disabled' => $disabled,
+            'rule' => $browser?->resolve($this->trail->container())->toArray(),
+        ]);
     }
 
     /** @throws \Throwable */
@@ -195,9 +221,13 @@ final readonly class ComponentRendering
         if (null !== $placement) {
             $scope = $this->values->scope(\sprintf('Placement in "%s"', $this->trail->parent()->value), $context);
             $modifiers = PlacementStyle::modifiers(
-                null === $placement->alignment ? null : $scope->enum('alignment', Alignment::class, $placement->alignment),
+                null === $placement->alignment
+                    ? null
+                    : $scope->enum('alignment', Alignment::class, $placement->alignment),
                 null === $placement->width ? null : $scope->enum('width', Width::class, $placement->width),
-                null === $placement->verticalAlignment ? null : $scope->enum('verticalAlignment', VerticalAlignment::class, $placement->verticalAlignment),
+                null === $placement->verticalAlignment
+                    ? null
+                    : $scope->enum('verticalAlignment', VerticalAlignment::class, $placement->verticalAlignment)
             );
         }
 

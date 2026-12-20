@@ -12,7 +12,7 @@ class LocatorServiceArgumentResolver implements ServiceArgumentResolver
 {
     /** @param ContainerInterface $services holds only the services that opted in, by type */
     public function __construct(
-        private readonly ContainerInterface $services,
+        private readonly ContainerInterface $services
     ) {
     }
 

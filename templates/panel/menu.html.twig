@@ -1,0 +1,22 @@
+<nav class="bk-stack" aria-label="{{ 'ui.navigation'|trans({}, 'beacon_admin') }}">
+    {% for group,items in panel.menu.sections(menu) %}
+        {% if group is not same as('') %}
+            <details open data-bk-pref="group-{{ group }}" {{ stimulus_action('@devgeek/beacon-admin/panel','save','toggle') }}>
+                <summary>{{ group }}</summary>
+        {% endif %}
+        {% for item in items %}
+            <div class="bk-nav-branch">
+                {% include '@BeaconAdmin/panel/item.html.twig' %}
+                {% for key,parent in panel.menu.parents %}
+                    {% if parent == item.key and menu[key] is defined and key not in panel.menu.hidden %}
+                        {% include '@BeaconAdmin/panel/item.html.twig' with {item: menu[key]} %}
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% endfor %}
+        {% if group is not same as('') %}</details>{% endif %}
+    {% endfor %}
+    {% for label,url in panel.menu.links %}
+        <a class="bk-nav" href="{{ url|bk_safe_url }}">{{ label }} ↗</a>
+    {% endfor %}
+</nav>

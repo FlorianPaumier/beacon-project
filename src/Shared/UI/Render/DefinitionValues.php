@@ -17,7 +17,7 @@ final readonly class DefinitionValues
 {
     public function __construct(
         private ValueEvaluator $evaluator,
-        private LabelExtension $labels,
+        private LabelExtension $labels
     ) {
     }
 

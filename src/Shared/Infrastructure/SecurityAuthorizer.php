@@ -20,7 +20,7 @@ class SecurityAuthorizer implements Authorizer
 {
     public function __construct(
         private readonly ?AuthorizationCheckerInterface $checker = null,
-        private readonly ?TokenStorageInterface $tokens = null,
+        private readonly ?TokenStorageInterface $tokens = null
     ) {
     }
 

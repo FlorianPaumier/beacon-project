@@ -38,7 +38,7 @@ class TestKernel extends Kernel
     #[\Override]
     public function getProjectDir(): string
     {
-        return sys_get_temp_dir().'/beacon-admin-kit-'.(int) getmypid();
+        return sys_get_temp_dir().'/beacon-admin-kit-'.(int) getmypid().'-'.hash('xxh128', static::class);
     }
 
     /** @throws \Symfony\Component\DependencyInjection\Exception\InvalidArgumentException */
@@ -57,8 +57,12 @@ class TestKernel extends Kernel
             $container->extension('beacon_admin', ['toasts' => ['max' => 1]]);
         }
 
-        $container->extension('beacon_admin', ['closure_services' => [\Symfony\Contracts\Translation\TranslatorInterface::class]]);
-        $container->services()->alias('test.evaluator', \Devgeek\BeaconAdmin\Shared\Application\Port\ValueEvaluator::class)->public();
+        $container->extension('beacon_admin', ['closure_services' => [
+            \Symfony\Contracts\Translation\TranslatorInterface::class,
+        ]]);
+        $container->services()
+            ->alias('test.evaluator', \Devgeek\BeaconAdmin\Shared\Application\Port\ValueEvaluator::class)
+            ->public();
 
         $container->services()->set(NoteRenderer::class)->autoconfigure();
         $container->services()->set(ButtonLeafRenderer::class)->autowire()->autoconfigure();

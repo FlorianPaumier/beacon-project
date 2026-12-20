@@ -19,7 +19,7 @@ final class ViewRenderer extends TemplateRenderer
         Environment $twig,
         DefinitionValues $values,
         ComponentRendering $rendering,
-        private readonly ValueEvaluator $evaluator,
+        private readonly ValueEvaluator $evaluator
     ) {
         parent::__construct($twig, $values, $rendering);
     }

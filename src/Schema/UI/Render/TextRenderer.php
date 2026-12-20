@@ -24,7 +24,7 @@ final readonly class TextRenderer implements DefinitionRenderer
         private Environment $twig,
         private DefinitionValues $values,
         private ComponentRendering $rendering,
-        private ValueEvaluator $evaluator,
+        private ValueEvaluator $evaluator
     ) {
     }
 
@@ -89,8 +89,13 @@ final readonly class TextRenderer implements DefinitionRenderer
      *
      * @throws \Throwable
      */
-    private function copy(TextDefinition $definition, ValueScope $scope, string $content, string $subject, EvaluationContext $context): array
-    {
+    private function copy(
+        TextDefinition $definition,
+        ValueScope $scope,
+        string $content,
+        string $subject,
+        EvaluationContext $context
+    ): array {
         $copyable = $scope->bool('copyable', $definition->copyable) && '' !== $content;
 
         if (!$copyable) {
@@ -101,7 +106,9 @@ final readonly class TextRenderer implements DefinitionRenderer
 
         return [
             'copyable' => true,
-            'copy_text' => null === $definition->copyableState ? $content : $this->state($subject, $definition->copyableState, $context),
+            'copy_text' => null === $definition->copyableState
+                ? $content
+                : $this->state($subject, $definition->copyableState, $context),
             'copy_message' => '' === $message ? null : $message,
             'copy_duration' => $this->duration($subject, $definition->copyMessageDuration, $context),
         ];
@@ -132,6 +139,11 @@ final readonly class TextRenderer implements DefinitionRenderer
 
         return \is_int($duration) && $duration >= 1
             ? $duration
-            : throw InvalidDefinitionValue::returned($subject, 'copyMessageDuration', 'a whole number of milliseconds, at least 1', $duration);
+            : throw InvalidDefinitionValue::returned(
+                $subject,
+                'copyMessageDuration',
+                'a whole number of milliseconds, at least 1',
+                $duration
+            );
     }
 }

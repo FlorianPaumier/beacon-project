@@ -1,5 +1,5 @@
 #!/bin/sh
-# Type-checks assets/src, then compiles it into assets/dist. Development and CI only.
+# Compile controllers and standalone theme stylesheets for distribution.
 set -e
 cd "$(dirname "$0")/.."
 bun install --frozen-lockfile
@@ -12,3 +12,4 @@ rm -rf var/typescript assets/dist
 php tools/console.php typescript:build
 mkdir -p assets/dist
 cp -R var/typescript/assets/src/. assets/dist/
+sh tools/build-themes.sh

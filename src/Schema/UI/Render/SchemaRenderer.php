@@ -17,7 +17,7 @@ final readonly class SchemaRenderer implements DefinitionRenderer
     public function __construct(
         private Environment $twig,
         private ComponentRendering $rendering,
-        private KeyCollisionGuard $guard = new KeyCollisionGuard(),
+        private KeyCollisionGuard $guard = new KeyCollisionGuard()
     ) {
     }
 
@@ -38,7 +38,16 @@ final readonly class SchemaRenderer implements DefinitionRenderer
         $this->guard->assertUnique($definition);
 
         return $this->twig->render('@BeaconAdmin/render/schema.html.twig', [
-            'body' => $this->rendering->within($definition->statePath, /** @throws \Throwable */ fn (): string => $this->rendering->children($definition->components, ComponentPath::root(), $definition->headingLevel, $context)),
+            'body' => $this->rendering->within(
+                $definition->statePath,
+                /** @throws \Throwable */
+                fn (): string => $this->rendering->children(
+                    $definition->components,
+                    ComponentPath::root(),
+                    $definition->headingLevel,
+                    $context
+                )
+            ),
         ]);
     }
 }

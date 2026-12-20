@@ -37,7 +37,7 @@ class SchemaPage
     public string $operation = 'edit';
 
     public function __construct(
-        private readonly ValueEvaluator $evaluator,
+        private readonly ValueEvaluator $evaluator
     ) {
     }
 
@@ -60,27 +60,37 @@ class SchemaPage
     protected function schemas(): array
     {
         return [
-            // @mago-expect analysis:unhandled-thrown-type
-            'product' => static fn (Schema $schema): Schema => $schema->statePath('data')->components([
-                // @mago-expect analysis:unhandled-thrown-type
-                StateInput::make('name')->default('Ada'),
-                StateInput::make('slug')->afterStateHydrated(
-                    static function (?string $state, StateWriter $writer, Operation $operation): void {
-                        $writer->set('.', $operation->value.':'.strtolower((string) $state));
-                    },
-                ),
-                StateInput::make('frozen')->default('kept')->disabled(),
-                StateInput::make('tags')->default([]),
-                StateInput::make('show')->default(''),
-                Group::make()->key('extra')->hidden(static fn (StateReader $state): bool => $state->blank('/data.show'))->schema([
-                    StateInput::make('comment')->default('hidden by default'),
+            'product' => static fn (Schema $schema): Schema => $schema->statePath('data')
+                ->components([
+                    StateInput::make('name')->default('Ada'),
+                    StateInput::make('slug')->afterStateHydrated(
+                        static function (?string $state, StateWriter $writer, Operation $operation): void {
+                            $writer->set('.', $operation->value.':'.strtolower((string) $state));
+                        }
+                    ),
+                    StateInput::make('frozen')->default('kept')->disabled(),
+                    StateInput::make('tags')->default([]),
+                    StateInput::make('show')->default(''),
+                    Group::make()
+                        ->key('extra')
+                        ->hidden(static fn (StateReader $state): bool => $state->blank('/data.show'))
+                        ->schema([
+                            StateInput::make('comment')->default('hidden by default'),
+                        ]),
+                    Section::make('Pricing')
+                        ->key('pricing')
+                        ->disabled()
+                        ->schema([StateInput::make('price')->default(10)]),
+                    Group::make()
+                        ->key('vip')
+                        ->whenTruthy('/data.show')
+                        ->schema([StateInput::make('perk')->default('gift')]),
                 ]),
-                Section::make('Pricing')->key('pricing')->disabled()->schema([StateInput::make('price')->default(10)]),
-                Group::make()->key('vip')->whenTruthy('/data.show')->schema([StateInput::make('perk')->default('gift')]),
-            ]),
             'layout' => static fn (Schema $schema): Schema => $schema->components([
-                // @mago-expect analysis:unhandled-thrown-type
-                Group::make()->key('banner')->whenTruthy('/data.show')->schema([Text::make('Shown with show')->key('note')]),
+                Group::make()
+                    ->key('banner')
+                    ->whenTruthy('/data.show')
+                    ->schema([Text::make('Shown with show')->key('note')]),
                 Text::make('Shown on edit')->key('edit-note')->visibleOn(Operation::edit()),
             ]),
         ];
@@ -93,7 +103,6 @@ class SchemaPage
     }
 
     /** @throws \InvalidArgumentException */
-    // @mago-expect analysis:overly-wide-return-type
     protected function schemaOperation(): ?Operation
     {
         return new Operation($this->operation);

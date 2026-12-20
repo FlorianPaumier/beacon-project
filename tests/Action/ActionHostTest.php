@@ -27,25 +27,57 @@ final class ActionHostTest extends KernelTestCase
         parent::tearDown();
     }
 
+    /** @throws \Throwable */
     public function testConfirmationRendersAndRunsOnlyOnSubmit(): void
     {
         PersistentTokenStorage::signIn('admin');
 
         $page = $this->createLiveComponent('ActionPage');
-        self::assertStringContainsString('Archive', $page->render()->toString());
+        static::assertStringContainsString('Archive', $page->render()->toString());
 
         $page->call('openAction', ['name' => 'archive']);
         $html = $page->render()->toString();
 
-        self::assertStringContainsString('Archive entry', $html);
-        self::assertStringContainsString('submit->live#action:prevent', $html);
-        self::assertStringNotContainsString('Entry archived', $html);
+        static::assertStringContainsString('Archive entry', $html);
+        static::assertStringContainsString('submit->live#action:prevent', $html);
+        static::assertStringNotContainsString('Entry archived', $html);
 
         $page->call('submitAction');
         $html = $page->render()->toString();
 
-        self::assertStringContainsString('Entry archived', $html);
-        self::assertStringNotContainsString('<dialog', $html);
+        static::assertStringContainsString('Entry archived', $html);
+        static::assertStringNotContainsString('<dialog', $html);
+    }
+
+    public function testModalInitialDataRequiresFieldNames(): void
+    {
+        PersistentTokenStorage::signIn('admin');
+        $page = $this->createLiveComponent('ActionPage');
+        $this->expectException(\UnexpectedValueException::class);
+        $this->expectExceptionMessageIsOrContains('Action fillForm() must return data keyed by field name.');
+        $page->call('openAction', ['name' => 'positionalEmail']);
+    }
+
+    /** @throws \Throwable */
+    public function testCompiledActionFormRetainsInputOnValidationFailure(): void
+    {
+        PersistentTokenStorage::signIn('admin');
+        $page = $this->createLiveComponent('ActionPage');
+        $page->call('openAction', ['name' => 'editEmail']);
+        $html = $page->render()->toString();
+        static::assertStringContainsString('name="actionData[email]"', $html);
+        static::assertStringContainsString('value="original@example.test"', $html);
+        static::assertStringContainsString('name="actionData[_token]"', $html);
+
+        $page->set('actionData.email', 'invalid');
+        $page->call('submitAction');
+        $html = $page->render()->toString();
+        static::assertStringContainsString('value="invalid"', $html);
+        static::assertStringContainsString('This value is not a valid email address.', $html);
+
+        $page->set('actionData.email', 'changed@example.test');
+        $page->call('submitAction');
+        static::assertStringContainsString('Archived row changed@example.test', $page->render()->toString());
     }
 
     public function testAuthorizationIsRecheckedAtSubmit(): void
@@ -59,29 +91,31 @@ final class ActionHostTest extends KernelTestCase
         $page->call('submitAction');
     }
 
+    /** @throws \Throwable */
     public function testForbiddenTriggerAndOpenAreRefused(): void
     {
         PersistentTokenStorage::signIn('visitor');
         $page = $this->createLiveComponent('ActionPage');
 
-        self::assertStringNotContainsString('Archive', $page->render()->toString());
+        static::assertStringNotContainsString('Archive', $page->render()->toString());
         $this->expectException(AccessDeniedHttpException::class);
         $page->call('openAction', ['name' => 'archive']);
     }
 
+    /** @throws \Throwable */
     public function testModalUsesTheSameRecordAfterRowsAreReordered(): void
     {
         PersistentTokenStorage::signIn('admin');
 
         $page = $this->createLiveComponent('ActionPage');
         $page->call('openAction', ['name' => 'archiveRow', 'recordKey' => 'second']);
-        self::assertStringContainsString('Archive second', $page->render()->toString());
+        static::assertStringContainsString('Archive second', $page->render()->toString());
 
         $page->call('reorder');
-        self::assertStringContainsString('Archive second', $page->render()->toString());
+        static::assertStringContainsString('Archive second', $page->render()->toString());
 
         $page->call('submitAction');
-        self::assertStringContainsString('Archived row second', $page->render()->toString());
+        static::assertStringContainsString('Archived row second', $page->render()->toString());
     }
 
     public function testARecordActionRequiresARecordKey(): void

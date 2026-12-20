@@ -11,5 +11,5 @@
         "noUncheckedIndexedAccess": true,
         "isolatedModules": true
     },
-    "include": ["assets/src/**/*.ts"]
+    "include": ["assets/src/**/*.ts", "assets/types/**/*.d.ts"]
 }

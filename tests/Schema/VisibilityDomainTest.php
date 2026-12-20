@@ -36,8 +36,14 @@ final class VisibilityDomainTest extends TestCase
     /** @throws \Throwable */
     public function testClientConditionsAreDataForTheBrowser(): void
     {
-        static::assertSame(['path' => 'type', 'comparison' => 'equals', 'values' => ['other']], ClientCondition::equals('type', 'other')->toArray());
-        static::assertSame(['path' => 'data.type', 'comparison' => 'in', 'values' => ['a', 'b']], ClientCondition::in('data.type', ['a', 'b'])->toArray());
+        static::assertSame(
+            ['path' => 'type', 'comparison' => 'equals', 'values' => ['other']],
+            ClientCondition::equals('type', 'other')->toArray()
+        );
+        static::assertSame(
+            ['path' => 'data.type', 'comparison' => 'in', 'values' => ['a', 'b']],
+            ClientCondition::in('data.type', ['a', 'b'])->toArray()
+        );
         static::assertSame(ClientComparison::Truthy, ClientCondition::truthy('is_company')->comparison);
         static::assertSame(ClientComparison::Falsy, ClientCondition::falsy('is_company')->comparison);
         static::assertSame([], ClientCondition::truthy('is_company')->values);

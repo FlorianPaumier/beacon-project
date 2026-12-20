@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Devgeek\BeaconAdmin\Tests\Shared;
 
+use Devgeek\BeaconAdmin\Shared\Domain\Contract\SizeAwareIcon;
 use Devgeek\BeaconAdmin\Shared\Domain\Icon;
 use Devgeek\BeaconAdmin\Shared\Domain\IconPosition;
+use Devgeek\BeaconAdmin\Shared\Domain\IconSize;
 use Devgeek\BeaconAdmin\Shared\Domain\Label;
 use Devgeek\BeaconAdmin\Shared\Domain\SharedIconAlias;
 use Devgeek\BeaconAdmin\Shared\UI\Builder\Badge;
@@ -23,6 +25,40 @@ final class IconRenderTest extends KernelTestCase
     protected static function getKernelClass(): string
     {
         return TestKernel::class;
+    }
+
+    /** @throws \Throwable */
+    public function testIconProviderReceivesTheRenderedSizeOncePerComponent(): void
+    {
+        $provider = new class implements SizeAwareIcon {
+            public int $calls = 0;
+
+            /** @throws \InvalidArgumentException */
+            #[\Override]
+            public function getIconForSize(IconSize $size): Icon|string
+            {
+                ++$this->calls;
+
+                return IconSize::Small === $size ? 'heroicons:check' : Icon::image('/img/'.$size->value.'.svg');
+            }
+        };
+        $html = $this->twig('<twig:BeaconAdmin:Icon :icon="provider" size="sm" /><twig:BeaconAdmin:Icon :icon="provider" />', [
+            'provider' => $provider,
+        ]);
+        static::assertStringContainsString('<svg', $html);
+        static::assertStringContainsString('bk-icon-sm', $html);
+        static::assertStringContainsString('src="/img/md.svg"', $html);
+        static::assertSame(2, $provider->calls);
+    }
+
+    /** @throws \Throwable */
+    public function testSizeAwareImageCannotBypassUrlValidation(): void
+    {
+        $provider = self::createStub(SizeAwareIcon::class);
+        $provider->method('getIconForSize')->willReturn(Icon::image('javascript:alert(1)'));
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('An image icon must use');
+        $this->twig('<twig:BeaconAdmin:Icon :icon="provider" />', ['provider' => $provider]);
     }
 
     /** @throws \Throwable */
@@ -116,7 +152,9 @@ final class IconRenderTest extends KernelTestCase
     public function testButtonWithIconBeforeAndAfterTheLabel(): void
     {
         $before = $this->twig('<twig:BeaconAdmin:Button icon="heroicons:plus">Add</twig:BeaconAdmin:Button>');
-        $after = $this->twig('<twig:BeaconAdmin:Button icon="heroicons:plus" iconPosition="after">Add</twig:BeaconAdmin:Button>');
+        $after = $this->twig(
+            '<twig:BeaconAdmin:Button icon="heroicons:plus" iconPosition="after">Add</twig:BeaconAdmin:Button>'
+        );
 
         static::assertMatchesRegularExpression('#<button[^>]*><svg.*</svg>\s*Add</button>#s', $before);
         static::assertMatchesRegularExpression('#<button[^>]*>Add\s*<svg.*</svg>\s*</button>#s', $after);
@@ -126,7 +164,9 @@ final class IconRenderTest extends KernelTestCase
     /** @throws \Throwable */
     public function testIconOnlyButtonHasAnAccessibleName(): void
     {
-        $html = $this->twig('<twig:BeaconAdmin:Button icon="heroicons:trash" :iconOnly="true" :label="name">ignored</twig:BeaconAdmin:Button>', ['name' => 'Delete "x"']);
+        $html = $this->twig('<twig:BeaconAdmin:Button icon="heroicons:trash" :iconOnly="true" :label="name">ignored</twig:BeaconAdmin:Button>', [
+            'name' => 'Delete "x"',
+        ]);
 
         static::assertStringContainsString('aria-label="Delete &quot;x&quot;"', $html);
         static::assertStringContainsString('bk-icon-btn', $html);
@@ -154,7 +194,9 @@ final class IconRenderTest extends KernelTestCase
     /** @throws \Throwable */
     public function testIconButtonComponent(): void
     {
-        $html = $this->twig('<twig:BeaconAdmin:IconButton icon="heroicons:pencil" label="Edit" data-action="live#action" />');
+        $html = $this->twig(
+            '<twig:BeaconAdmin:IconButton icon="heroicons:pencil" label="Edit" data-action="live#action" />'
+        );
 
         static::assertStringContainsString('aria-label="Edit"', $html);
         static::assertStringContainsString('data-action="live#action"', $html);
@@ -174,7 +216,9 @@ final class IconRenderTest extends KernelTestCase
     public function testIconLinkAndBadge(): void
     {
         $link = $this->twig('<twig:BeaconAdmin:Link href="/a" icon="heroicons:plus">A</twig:BeaconAdmin:Link>');
-        $badge = $this->twig('<twig:BeaconAdmin:Badge icon="heroicons:check" iconPosition="after">Ok</twig:BeaconAdmin:Badge>');
+        $badge = $this->twig(
+            '<twig:BeaconAdmin:Badge icon="heroicons:check" iconPosition="after">Ok</twig:BeaconAdmin:Badge>'
+        );
         $iconOnlyBadge = $this->twig('<twig:BeaconAdmin:Badge icon="heroicons:check" :iconOnly="true" label="Done" />');
 
         static::assertStringContainsString('<svg', $link);
@@ -186,7 +230,9 @@ final class IconRenderTest extends KernelTestCase
     /** @throws \Throwable */
     public function testButtonGroup(): void
     {
-        $html = $this->twig('<twig:BeaconAdmin:ButtonGroup label="Sort"><twig:BeaconAdmin:Button>A</twig:BeaconAdmin:Button></twig:BeaconAdmin:ButtonGroup>');
+        $html = $this->twig(
+            '<twig:BeaconAdmin:ButtonGroup label="Sort"><twig:BeaconAdmin:Button>A</twig:BeaconAdmin:Button></twig:BeaconAdmin:ButtonGroup>'
+        );
 
         static::assertStringContainsString('role="group" aria-label="Sort"', $html);
         static::assertStringContainsString('bk-btn-group', $html);
@@ -195,7 +241,9 @@ final class IconRenderTest extends KernelTestCase
     /** @throws \Throwable */
     public function testBuilderIconRendersThroughTheDefinition(): void
     {
-        $html = $this->render(Button::make('add')->label('Add')->icon('heroicons:plus', IconPosition::After)->toDefinition());
+        $html = $this->render(
+            Button::make('add')->label('Add')->icon('heroicons:plus', IconPosition::After)->toDefinition()
+        );
 
         static::assertMatchesRegularExpression('#<button[^>]*>Add\s*<svg#', $html);
     }
@@ -203,7 +251,9 @@ final class IconRenderTest extends KernelTestCase
     /** @throws \Throwable */
     public function testBuilderIconOnlyButtonKeepsTheLabelAsAriaLabel(): void
     {
-        $html = $this->render(Button::make('del')->label('Delete <all>')->icon('heroicons:trash')->hiddenLabel()->toDefinition());
+        $html = $this->render(
+            Button::make('del')->label('Delete <all>')->icon('heroicons:trash')->hiddenLabel()->toDefinition()
+        );
 
         static::assertStringContainsString('aria-label="Delete &lt;all&gt;"', $html);
         static::assertStringNotContainsString('>Delete', $html);
@@ -213,7 +263,14 @@ final class IconRenderTest extends KernelTestCase
     /** @throws \Throwable */
     public function testBuilderIconOnlyLinkButton(): void
     {
-        $html = $this->render(Button::make('del')->label('Open')->url('/x')->icon('heroicons:pencil')->hiddenLabel()->toDefinition());
+        $html = $this->render(
+            Button::make('del')
+                ->label('Open')
+                ->url('/x')
+                ->icon('heroicons:pencil')
+                ->hiddenLabel()
+                ->toDefinition()
+        );
 
         static::assertStringContainsString('<a ', $html);
         static::assertStringContainsString('aria-label="Open"', $html);
@@ -240,7 +297,9 @@ final class IconRenderTest extends KernelTestCase
     /** @throws \Throwable */
     public function testAliasIconInABuilder(): void
     {
-        $html = $this->render(Button::make('close')->label('Close')->icon(SharedIconAlias::ModalClose)->hiddenLabel()->toDefinition());
+        $html = $this->render(
+            Button::make('close')->label('Close')->icon(SharedIconAlias::ModalClose)->hiddenLabel()->toDefinition()
+        );
 
         static::assertStringContainsString('<svg', $html);
         static::assertStringContainsString('aria-label="Close"', $html);
@@ -250,7 +309,12 @@ final class IconRenderTest extends KernelTestCase
     public function testIconClosureMayReturnAnIconAnAliasOrAName(): void
     {
         foreach ([Icon::named('heroicons:plus'), SharedIconAlias::PaginationNext, 'heroicons:check'] as $value) {
-            $html = $this->render(Badge::make('b')->label('B')->icon(static fn (): Icon|SharedIconAlias|string => $value)->toDefinition());
+            $html = $this->render(
+                Badge::make('b')
+                    ->label('B')
+                    ->icon(static fn (): Icon|SharedIconAlias|string => $value)
+                    ->toDefinition()
+            );
 
             static::assertStringContainsString('<svg', $html);
         }
@@ -260,7 +324,11 @@ final class IconRenderTest extends KernelTestCase
     public function testIconClosureReturningTheWrongTypeNamesTheComponent(): void
     {
         try {
-            $this->render(Button::make('add')->icon(static fn (): int => 3)->toDefinition());
+            $this->render(
+                Button::make('add')
+                    ->icon(static fn (): int => 3)
+                    ->toDefinition()
+            );
         } catch (InvalidDefinitionValue $exception) {
             static::assertStringContainsString('Button "add": "icon" must be an Icon', $exception->getMessage());
 
@@ -274,7 +342,11 @@ final class IconRenderTest extends KernelTestCase
     public function testIconClosureReturningABadNameNamesTheComponent(): void
     {
         try {
-            $this->render(Badge::make('state')->icon(static fn (): string => '<b>')->toDefinition());
+            $this->render(
+                Badge::make('state')
+                    ->icon(static fn (): string => '<b>')
+                    ->toDefinition()
+            );
         } catch (InvalidDefinitionValue $exception) {
             static::assertStringContainsString('Badge "state": "icon"', $exception->getMessage());
 
@@ -287,7 +359,9 @@ final class IconRenderTest extends KernelTestCase
     /** @throws \Throwable */
     public function testBadgeBuilderIconAndEscapedLabel(): void
     {
-        $html = $this->render(Badge::make('state')->label(Label::literal('<b>x</b>'))->icon('heroicons:check')->toDefinition());
+        $html = $this->render(
+            Badge::make('state')->label(Label::literal('<b>x</b>'))->icon('heroicons:check')->toDefinition()
+        );
 
         static::assertStringContainsString('&lt;b&gt;x&lt;/b&gt;', $html);
         static::assertStringContainsString('<svg', $html);

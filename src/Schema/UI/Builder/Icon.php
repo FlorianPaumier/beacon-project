@@ -73,7 +73,7 @@ class Icon extends ComponentBuilder implements DefinesComponent
             key: $this->getKey() ?? $fallbackKey ?? new ComponentKey($this->getKeyPrefix()),
             name: $this->name,
             label: $this->label,
-            visibility: $this->toVisibility(),
+            visibility: $this->toVisibility()
         );
     }
 }

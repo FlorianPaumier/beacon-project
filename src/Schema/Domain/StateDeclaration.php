@@ -16,7 +16,7 @@ final readonly class StateDeclaration
         public StatePath $path,
         public ComponentPath $component,
         public HoldsState&ComponentDefinition $definition,
-        public array $ancestors = [],
+        public array $ancestors = []
     ) {
     }
 }

@@ -16,7 +16,7 @@ final readonly class EnumCasePresentation
         public Label $label,
         public ?Color $color,
         public ?Icon $icon,
-        public ?Label $description,
+        public ?Label $description
     ) {
     }
 }

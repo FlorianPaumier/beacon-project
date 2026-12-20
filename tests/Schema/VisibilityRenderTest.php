@@ -29,7 +29,11 @@ final class VisibilityRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testAComponentWithoutConditionsIsNotWrapped(): void
     {
-        $html = $this->render(Schema::make()->components([Group::make()->key('g')])->toDefinition());
+        $html = $this->render(
+            Schema::make()
+                ->components([Group::make()->key('g')])
+                ->toDefinition()
+        );
 
         static::assertStringNotContainsString('<fieldset', $html);
         static::assertStringNotContainsString('bk-conditional', $html);
@@ -38,36 +42,65 @@ final class VisibilityRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testADisabledComponentIsWrappedInADisabledFieldset(): void
     {
-        $html = $this->render(Schema::make()->components([Group::make()->key('g')->disabled()->schema([Text::make('x')->key('t')])])->toDefinition());
+        $html = $this->render(
+            Schema::make()
+                ->components([Group::make()
+                    ->key('g')
+                    ->disabled()
+                    ->schema([Text::make('x')->key('t')])])
+                ->toDefinition()
+        );
 
-        static::assertMatchesRegularExpression('#<fieldset class="bk-conditional bk-conditional--disabled" disabled>\s*<div class="bk-component bk-group" id="bk-g">#', $html);
+        static::assertMatchesRegularExpression(
+            '#<fieldset class="bk-conditional bk-conditional--disabled" disabled>\s*<div class="bk-component bk-group" id="bk-g">#',
+            $html
+        );
         static::assertStringNotContainsString('data-controller="devgeek--beacon-admin--condition"', $html);
     }
 
     /** @throws \Throwable */
     public function testDisablingFollowsTheClosureAndTheOperation(): void
     {
-        $closure = $this->render(Schema::make()->components([Group::make()->key('g')->disabled(static fn (): bool => false)])->toDefinition());
-        $onEdit = Schema::make()->components([Group::make()->key('g')->disabledOn(Operation::edit())])->toDefinition();
+        $closure = $this->render(
+            Schema::make()
+                ->components([Group::make()->key('g')->disabled(static fn (): bool => false)])
+                ->toDefinition()
+        );
+        $onEdit = Schema::make()
+            ->components([Group::make()->key('g')->disabledOn(Operation::edit())])
+            ->toDefinition();
 
         static::assertStringNotContainsString('<fieldset', $closure);
-        static::assertStringContainsString(' disabled>', $this->render($onEdit, $this->context(operation: Operation::edit())));
-        static::assertStringNotContainsString('<fieldset', $this->render($onEdit, $this->context(operation: Operation::create())));
+        static::assertStringContainsString(' disabled>', $this->render(
+            $onEdit,
+            $this->context(operation: Operation::edit())
+        ));
+        static::assertStringNotContainsString('<fieldset', $this->render(
+            $onEdit,
+            $this->context(operation: Operation::create())
+        ));
     }
 
     /** @throws \Throwable */
     public function testHiddenComponentsRenderNothingAndTheirChildrenAreNotEvaluated(): void
     {
         $evaluated = false;
-        $schema = Schema::make()->components([
-            Group::make()->key('g')->whenTruthy('show')->disabled()->visibleInBrowserWhenTruthy('a')->schema([
-                Text::make(static function () use (&$evaluated): string {
-                    $evaluated = true;
+        $schema = Schema::make()
+            ->components([
+                Group::make()
+                    ->key('g')
+                    ->whenTruthy('show')
+                    ->disabled()
+                    ->visibleInBrowserWhenTruthy('a')
+                    ->schema([
+                        Text::make(static function () use (&$evaluated): string {
+                            $evaluated = true;
 
-                    return 'x';
-                })->key('t'),
-            ]),
-        ])->toDefinition();
+                            return 'x';
+                        })->key('t'),
+                    ]),
+            ])
+            ->toDefinition();
 
         $html = $this->render($schema, $this->context());
 
@@ -79,10 +112,12 @@ final class VisibilityRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testOperationFiltersHideAtRenderTime(): void
     {
-        $schema = Schema::make()->components([
-            Group::make()->key('only-create')->visibleOn(Operation::create()),
-            Group::make()->key('not-edit')->hiddenOn(Operation::edit()),
-        ])->toDefinition();
+        $schema = Schema::make()
+            ->components([
+                Group::make()->key('only-create')->visibleOn(Operation::create()),
+                Group::make()->key('not-edit')->hiddenOn(Operation::edit()),
+            ])
+            ->toDefinition();
 
         $create = $this->render($schema, $this->context(operation: Operation::create()));
         $edit = $this->render($schema, $this->context(operation: Operation::edit()));
@@ -96,10 +131,12 @@ final class VisibilityRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testStateConditionsHideAtRenderTime(): void
     {
-        $schema = Schema::make()->components([
-            Group::make()->key('vat')->whenTruthy('is_company'),
-            Group::make()->key('private')->whenFalsy('is_company'),
-        ])->toDefinition();
+        $schema = Schema::make()
+            ->components([
+                Group::make()->key('vat')->whenTruthy('is_company'),
+                Group::make()->key('private')->whenFalsy('is_company'),
+            ])
+            ->toDefinition();
 
         $company = $this->render($schema, $this->context(['is_company' => true]));
         $person = $this->render($schema, $this->context(['is_company' => false]));
@@ -113,10 +150,18 @@ final class VisibilityRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testALayoutWithOnlyHiddenChildrenRendersNothing(): void
     {
-        $schema = Schema::make()->components([
-            Section::make('Empty')->key('s')->hiddenWhenAllChildComponentsHidden()->schema([Text::make('a')->key('a')->hidden()]),
-            Section::make('Shown')->key('t')->hiddenWhenAllChildComponentsHidden()->schema([Text::make('b')->key('b')]),
-        ])->toDefinition();
+        $schema = Schema::make()
+            ->components([
+                Section::make('Empty')
+                    ->key('s')
+                    ->hiddenWhenAllChildComponentsHidden()
+                    ->schema([Text::make('a')->key('a')->hidden()]),
+                Section::make('Shown')
+                    ->key('t')
+                    ->hiddenWhenAllChildComponentsHidden()
+                    ->schema([Text::make('b')->key('b')]),
+            ])
+            ->toDefinition();
 
         $html = $this->render($schema);
 

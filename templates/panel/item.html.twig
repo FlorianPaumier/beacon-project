@@ -1,0 +1,6 @@
+<a class="bk-nav" href="{{ path(panel.route,{page:item.key}) }}" {% if item == page %}aria-current="page"{% endif %}>
+    {% if item.navigationIcon %}{{ component('BeaconAdmin:Icon', {name: item.navigationIcon}) }}{% endif %}
+    <span>{{ item.label }}</span>
+    {% set badge = panel.menu.badge(item.key) %}
+    {% if badge is not null %}<span class="bk-badge">{{ badge }}</span>{% endif %}
+</a>

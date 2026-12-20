@@ -18,7 +18,6 @@ final readonly class SectionDefinition implements ComponentDefinition, Disableab
     public const string BELOW_CONTENT = 'below-content';
 
     // @mago-expect lint:excessive-parameter-list
-    // @mago-expect analysis:unhandled-thrown-type
     public function __construct(
         private ComponentKey $key,
         public Label|\Closure|null $heading = null,
@@ -33,7 +32,7 @@ final readonly class SectionDefinition implements ComponentDefinition, Disableab
         private Visibility $visibility = new Visibility(),
         private Disablement $disablement = new Disablement(),
         private GridPlacement $placement = new GridPlacement(),
-        public ?Icon $icon = null,
+        public ?Icon $icon = null
     ) {
     }
 

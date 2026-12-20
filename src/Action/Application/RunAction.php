@@ -17,7 +17,7 @@ final readonly class RunAction
     public function __construct(
         private Authorizer $authorizer,
         private ValueEvaluator $evaluator,
-        private ?ModalFormFactory $forms = null,
+        private ?ModalFormFactory $forms = null
     ) {
     }
 
@@ -26,7 +26,13 @@ final readonly class RunAction
      */
     public function authorize(ActionDefinition $action, ?object $record, mixed $subject): ?EvaluationContext
     {
-        if (($action->recordRequired && null === $record) || !$this->authorizer->can($action->ability, $record ?? $subject)) {
+        if (
+            (
+                $action->recordRequired
+                && null === $record
+            )
+            || !$this->authorizer->can($action->ability, $record ?? $subject)
+        ) {
             return null;
         }
 
@@ -38,7 +44,8 @@ final readonly class RunAction
             $context = $context->withTyped($record);
         }
 
-        if (false !== $this->evaluator->evaluate($action->display->hidden, $context)
+        if (
+            false !== $this->evaluator->evaluate($action->display->hidden, $context)
             || true !== $this->evaluator->evaluate($action->display->visible, $context)
             || false !== $this->evaluator->evaluate($action->disabled, $context)
         ) {
@@ -57,16 +64,29 @@ final readonly class RunAction
         }
 
         $factory = $this->forms ?? throw new \LogicException('A ModalFormFactory is required for action modal fields.');
+        // @mago-expect analysis:mixed-assignment
         $data = $this->evaluator->evaluate($modal->fill, $context) ?? [];
         if (!\is_array($data)) {
             throw new \UnexpectedValueException('Action fillForm() must return an array.');
         }
 
-        return $factory->create(new ModalFormRequest($key, $modal->components, $data, $record, $modal->readOnly, $modal->template));
+        $initial = [];
+        // @mago-expect analysis:mixed-assignment
+        foreach ($data as $field => $value) {
+            if (!\is_string($field)) {
+                throw new \UnexpectedValueException('Action fillForm() must return data keyed by field name.');
+            }
+            $initial[$field] = $value;
+        }
+
+        return $factory->create(
+            new ModalFormRequest($key, $modal->components, $initial, $record, $modal->readOnly, $modal->template)
+        );
     }
 
     /**
      * @param array<string, mixed> $data
+     *
      * @throws \Throwable
      */
     public function execute(ActionDefinition $action, EvaluationContext $context, array $data): void
@@ -77,13 +97,14 @@ final readonly class RunAction
     /** @throws \Throwable */
     public function label(Label|\Closure|null $value, EvaluationContext $context, ?Label $default = null): ?Label
     {
+        // @mago-expect analysis:mixed-assignment
         $resolved = $this->evaluator->evaluate($value, $context);
 
         return match (true) {
             null === $resolved => $default,
             $resolved instanceof Label => $resolved,
             \is_string($resolved) => Label::literal($resolved),
-            default => throw new \UnexpectedValueException('An action label must resolve to a string or Label.'),
+            default => throw new \UnexpectedValueException('An action label must resolve to a string or Label.')
         };
     }
 }

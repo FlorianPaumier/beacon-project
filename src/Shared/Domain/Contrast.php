@@ -37,8 +37,12 @@ final readonly class Contrast
      *
      * @throws \InvalidArgumentException
      */
-    public static function findShade(Palette $palette, CssColor $background, float $minimum = self::AA_TEXT, int $preferred = 600): ?int
-    {
+    public static function findShade(
+        Palette $palette,
+        CssColor $background,
+        float $minimum = self::AA_TEXT,
+        int $preferred = 600
+    ): ?int {
         $found = null;
 
         foreach (Palette::SHADES as $shade) {

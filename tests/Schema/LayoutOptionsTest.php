@@ -25,7 +25,10 @@ final class LayoutOptionsTest extends DefinitionTestCase
         static::assertStringContainsString('--bk-columns: 1; --bk-columns-c-md: 2; --bk-columns-c-xl: 4', $html);
         static::assertStringContainsString('<div class="bk-container">', $html);
         static::assertStringContainsString('bk-cols--container', $html);
-        static::assertStringNotContainsString('bk-container', $this->render(Grid::make(2)->key('plain')->toDefinition()));
+        static::assertStringNotContainsString(
+            'bk-container',
+            $this->render(Grid::make(2)->key('plain')->toDefinition())
+        );
     }
 
     /** @throws \Throwable */
@@ -49,11 +52,16 @@ final class LayoutOptionsTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testAlignmentAndWidthMarkTheCell(): void
     {
-        $html = $this->render(Grid::make(2)->key('g')->schema([
-            Group::make()->key('a')->alignCenter()->width(Width::Large),
-            Group::make()->key('b')->alignment(static fn (): Alignment => Alignment::End),
-            Group::make()->key('c'),
-        ])->toDefinition());
+        $html = $this->render(
+            Grid::make(2)
+                ->key('g')
+                ->schema([
+                    Group::make()->key('a')->alignCenter()->width(Width::Large),
+                    Group::make()->key('b')->alignment(static fn (): Alignment => Alignment::End),
+                    Group::make()->key('c'),
+                ])
+                ->toDefinition()
+        );
 
         static::assertStringContainsString('class="bk-cell bk-align-center bk-width-lg"', $html);
         static::assertStringContainsString('class="bk-cell bk-align-end"', $html);
@@ -63,7 +71,9 @@ final class LayoutOptionsTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testAlignmentAndWidthMarkFlexItems(): void
     {
-        $html = $this->render(Flex::make([Group::make()->key('a')->alignStart()->width('xl')])->key('f')->toDefinition());
+        $html = $this->render(
+            Flex::make([Group::make()->key('a')->alignStart()->width('xl')])->key('f')->toDefinition()
+        );
 
         static::assertStringContainsString('class="bk-flex-item bk-align-start bk-width-xl"', $html);
     }
@@ -73,15 +83,25 @@ final class LayoutOptionsTest extends DefinitionTestCase
     {
         $this->expectException(\Throwable::class);
 
-        $this->render(Grid::make(1)->key('g')->schema([Group::make()->key('a')->alignment(static fn (): string => 'diagonal')])->toDefinition());
+        $this->render(
+            Grid::make(1)
+                ->key('g')
+                ->schema([Group::make()->key('a')->alignment(static fn (): string => 'diagonal')])
+                ->toDefinition()
+        );
     }
 
     /** @throws \Throwable */
     public function testTabsPanelsInheritTheGridColumns(): void
     {
-        $html = $this->render(Grid::make(['default' => 1, 'md' => 2])->key('g')->schema([
-            Tabs::make()->key('t')->tabs([Tab::make('A')->key('a')->schema([Text::make('x')->key('x')])]),
-        ])->toDefinition());
+        $html = $this->render(
+            Grid::make(['default' => 1, 'md' => 2])
+                ->key('g')
+                ->schema([
+                    Tabs::make()->key('t')->tabs([Tab::make('A')->key('a')->schema([Text::make('x')->key('x')])]),
+                ])
+                ->toDefinition()
+        );
 
         static::assertStringContainsString('bk-grid bk-cols" style="--bk-columns: 1; --bk-columns-md: 2"', $html);
     }

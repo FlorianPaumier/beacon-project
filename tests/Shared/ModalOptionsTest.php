@@ -52,7 +52,16 @@ final class ModalOptionsTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testRenderedModalCarriesTheOptionsAsProps(): void
     {
-        $html = $this->render(Modal::make('m')->heading('H')->label('Open')->description('Careful')->width(Width::Small)->alert()->closeButton(false)->toDefinition());
+        $html = $this->render(
+            Modal::make('m')
+                ->heading('H')
+                ->label('Open')
+                ->description('Careful')
+                ->width(Width::Small)
+                ->alert()
+                ->closeButton(false)
+                ->toDefinition()
+        );
 
         static::assertStringContainsString('&quot;description&quot;:&quot;Careful&quot;', $html);
         static::assertStringContainsString('&quot;width&quot;:&quot;sm&quot;', $html);
@@ -81,15 +90,31 @@ final class ModalOptionsTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testWrongValuesNameTheComponent(): void
     {
-        $this->assertRenderFails(Modal::make('m')->width(static fn (): string => 'huge')->toDefinition(), InvalidDefinitionValue::class, 'Modal "m": "width"');
-        $this->assertRenderFails(Modal::make('m')->closeButton(static fn (): string => 'no')->toDefinition(), InvalidDefinitionValue::class, 'Modal "m": "closeButton" must be a bool');
+        $this->assertRenderFails(
+            Modal::make('m')
+                ->width(static fn (): string => 'huge')
+                ->toDefinition(),
+            InvalidDefinitionValue::class,
+            'Modal "m": "width"'
+        );
+        $this->assertRenderFails(
+            Modal::make('m')
+                ->closeButton(static fn (): string => 'no')
+                ->toDefinition(),
+            InvalidDefinitionValue::class,
+            'Modal "m": "closeButton" must be a bool'
+        );
     }
 
     /** @throws \Throwable */
     public function testOpenDialogIsDescribedAndSized(): void
     {
         $modal = $this->createLiveComponent('BeaconAdmin:Modal', [
-            'name' => 'edit', 'title' => 'Edit', 'description' => 'Pick one', 'width' => 'xl', 'template' => 'panel.html.twig',
+            'name' => 'edit',
+            'title' => 'Edit',
+            'description' => 'Pick one',
+            'width' => 'xl',
+            'template' => 'panel.html.twig',
         ]);
         $html = (string) $modal->call('show')->render();
 
@@ -104,7 +129,11 @@ final class ModalOptionsTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testAlertDialogHasTheAlertRole(): void
     {
-        $modal = $this->createLiveComponent('BeaconAdmin:Modal', ['name' => 'del', 'title' => 'Delete?', 'alert' => true]);
+        $modal = $this->createLiveComponent('BeaconAdmin:Modal', [
+            'name' => 'del',
+            'title' => 'Delete?',
+            'alert' => true,
+        ]);
 
         static::assertStringContainsString('role="alertdialog"', (string) $modal->call('show')->render());
     }
@@ -112,7 +141,11 @@ final class ModalOptionsTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testWithoutCloseButtonTheServerCloseStaysReachableByEscape(): void
     {
-        $modal = $this->createLiveComponent('BeaconAdmin:Modal', ['name' => 'del', 'title' => 'Delete?', 'closeButton' => false]);
+        $modal = $this->createLiveComponent('BeaconAdmin:Modal', [
+            'name' => 'del',
+            'title' => 'Delete?',
+            'closeButton' => false,
+        ]);
         $html = (string) $modal->call('show')->render();
 
         static::assertStringNotContainsString('aria-label="Close"', $html);
@@ -122,19 +155,33 @@ final class ModalOptionsTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testCloseOptionsReachTheController(): void
     {
-        $html = (string) $this->createLiveComponent('BeaconAdmin:Modal', ['name' => 'a', 'title' => 'A', 'closeByEscaping' => false, 'closeByClickingAway' => false])->call('show')->render();
+        $html = (string) $this->createLiveComponent('BeaconAdmin:Modal', [
+            'name' => 'a',
+            'title' => 'A',
+            'closeByEscaping' => false,
+            'closeByClickingAway' => false,
+        ])
+            ->call('show')
+            ->render();
 
         static::assertStringContainsString('close-by-escaping-value="false"', $html);
         static::assertStringContainsString('close-by-clicking-away-value="false"', $html);
 
-        $default = (string) $this->createLiveComponent('BeaconAdmin:Modal', ['name' => 'a', 'title' => 'A'])->call('show')->render();
+        $default = (string) $this->createLiveComponent('BeaconAdmin:Modal', ['name' => 'a', 'title' => 'A'])
+            ->call('show')
+            ->render();
         static::assertStringContainsString('close-by-escaping-value="true"', $default);
     }
 
     /** @throws \Throwable */
     public function testForgedWidthAndNameNeverReachMarkup(): void
     {
-        $modal = $this->createLiveComponent('BeaconAdmin:Modal', ['name' => 'a"><i>', 'title' => 'A', 'description' => 'd', 'width' => '"><b>']);
+        $modal = $this->createLiveComponent('BeaconAdmin:Modal', [
+            'name' => 'a"><i>',
+            'title' => 'A',
+            'description' => 'd',
+            'width' => '"><b>',
+        ]);
         $html = (string) $modal->call('show')->render();
 
         static::assertStringNotContainsString('data-bk-width', $html);

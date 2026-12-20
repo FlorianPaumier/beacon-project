@@ -17,7 +17,10 @@ final class ModalAuthorizationTest extends ModalSecurityTestCase
 
         static::assertStringContainsString('Open</button>', (string) $modal->render());
         static::assertStringContainsString('Panel for Ada', (string) $modal->call('show')->render());
-        static::assertStringContainsString('<dialog', (string) $modal->call('close')->emit('beacon:modal:open', ['name' => 'edit'])->render());
+        static::assertStringContainsString(
+            '<dialog',
+            (string) $modal->call('close')->emit('beacon:modal:open', ['name' => 'edit'])->render()
+        );
     }
 
     /** @throws \Throwable */
@@ -25,7 +28,10 @@ final class ModalAuthorizationTest extends ModalSecurityTestCase
     {
         $this->signIn('admin');
 
-        static::assertStringContainsString('<dialog', (string) $this->modal(['subject' => 'allowed'])->call('show')->render());
+        static::assertStringContainsString(
+            '<dialog',
+            (string) $this->modal(['subject' => 'allowed'])->call('show')->render()
+        );
     }
 
     /** @throws \Throwable */
@@ -64,6 +70,9 @@ final class ModalAuthorizationTest extends ModalSecurityTestCase
     {
         $this->signIn('guest');
 
-        static::assertStringNotContainsString('<dialog', (string) $this->modal()->emit('beacon:modal:open', ['name' => 'other'])->render());
+        static::assertStringNotContainsString(
+            '<dialog',
+            (string) $this->modal()->emit('beacon:modal:open', ['name' => 'other'])->render()
+        );
     }
 }

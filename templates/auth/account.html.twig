@@ -1,0 +1,35 @@
+{% trans_default_domain 'beacon_admin' %}
+{% set title = ('account.' ~ screen)|trans %}
+<!doctype html>
+<html {% include '@BeaconAdmin/theme/language.html.twig' %}>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }}</title>
+    {% include '@BeaconAdmin/theme/stylesheets.html.twig' %}
+</head>
+<body class="bk" data-bk-theme="{{ beacon_theme.default }}">
+<main class="bk-account">
+    <section class="bk-section bk-stack">
+        {% if profile.avatar|default(null) %}<img class="bk-avatar" src="{{ profile.avatar|bk_safe_url }}" alt="" width="64" height="64">{% endif %}
+        <h1 id="account-title">{{ title }}</h1>
+        <p id="account-feedback" role="{{ message == 'account.invalid' ? 'alert' : 'status' }}">{% if message %}{{ message|trans }}{% endif %}</p>
+        <form method="post" class="bk-stack" aria-labelledby="account-title"{% if message %} aria-describedby="account-feedback"{% endif %}>
+            {% if screen == 'profile' %}
+                <label>{{ 'account.name'|trans }} <input class="bk-input" name="name" value="{{ profile.name|default('') }}" autocomplete="name" maxlength="100" required></label>
+            {% else %}
+                {% if screen in ['register','recover'] %}<label>{{ 'account.email'|trans }} <input class="bk-input" type="email" name="email" autocomplete="email" required></label>{% endif %}
+                {% if screen == 'password' %}<label>{{ 'account.current'|trans }} <input class="bk-input" type="password" name="current" autocomplete="current-password" required></label>{% endif %}
+                {% if screen == 'reset' %}<label>{{ 'account.code'|trans }} <input class="bk-input" name="token" autocomplete="one-time-code" required></label>{% endif %}
+                {% if screen != 'recover' %}<label>{{ 'account.new'|trans }} <input class="bk-input" type="password" name="password" minlength="12" maxlength="72" autocomplete="new-password" required></label>{% endif %}
+            {% endif %}
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token(screen) }}">
+            <button type="submit" class="bk-btn bk-color-primary">{{ title }}</button>
+        </form>
+        {% block links %}
+            {% for label,url in profile.links|default([]) %}<a class="bk-link" href="{{ url|bk_safe_url }}">{{ label }}</a>{% endfor %}
+        {% endblock %}
+    </section>
+</main>
+</body>
+</html>

@@ -21,7 +21,7 @@ class DefinitionExtension extends AbstractExtension
     /** @param iterable<DefinitionRenderer> $renderers */
     public function __construct(
         #[AutowireIterator('beacon_admin.definition_renderer')]
-        private readonly iterable $renderers,
+        private readonly iterable $renderers
     ) {
     }
 
@@ -36,7 +36,7 @@ class DefinitionExtension extends AbstractExtension
     private function keyOf(object $definition): ?ComponentKey
     {
         // A public "key" property (Shared definitions) or a key() method (Schema's contract, which Shared cannot name).
-        // @mago-expect analysis:mixed-assignment,ambiguous-object-method-access
+        // @mago-expect analysis:mixed-assignment
         $key = get_object_vars($definition)['key'] ?? (method_exists($definition, 'key') ? $definition->key() : null);
 
         return $key instanceof ComponentKey ? $key : null;
@@ -54,6 +54,9 @@ class DefinitionExtension extends AbstractExtension
             }
         }
 
-        throw new \InvalidArgumentException(\sprintf('No renderer for %s: tag one with "beacon_admin.definition_renderer".', $definition::class));
+        throw new \InvalidArgumentException(\sprintf(
+            'No renderer for %s: tag one with "beacon_admin.definition_renderer".',
+            $definition::class
+        ));
     }
 }

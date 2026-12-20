@@ -19,7 +19,7 @@ final readonly class ModalRenderer implements DefinitionRenderer
 {
     public function __construct(
         private Environment $twig,
-        private DefinitionValues $values,
+        private DefinitionValues $values
     ) {
     }
 
@@ -52,7 +52,9 @@ final readonly class ModalRenderer implements DefinitionRenderer
             'ability' => null === $definition->ability ? null : AbilityReference::encode($definition->ability),
             'subject' => $definition->subject,
             'description' => $scope->label('description', $definition->description),
-            'width' => null === $definition->width ? null : $scope->enum('width', Width::class, $definition->width)->value,
+            'width' => null === $definition->width
+                ? null
+                : $scope->enum('width', Width::class, $definition->width)->value,
             'alert' => $scope->bool('alert', $definition->alert),
             'closeButton' => $scope->bool('closeButton', $definition->closeButton),
             'closeByClickingAway' => $scope->bool('closeByClickingAway', $definition->closeByClickingAway),

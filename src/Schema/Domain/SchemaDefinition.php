@@ -18,7 +18,7 @@ final readonly class SchemaDefinition
         public array $components = [],
         ?HeadingLevel $headingLevel = null,
         public ?StatePath $statePath = null,
-        public ?Operation $operation = null,
+        public ?Operation $operation = null
     ) {
         $this->headingLevel = $headingLevel ?? HeadingLevel::default();
     }

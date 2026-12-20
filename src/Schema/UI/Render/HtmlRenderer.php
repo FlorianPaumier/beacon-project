@@ -23,7 +23,7 @@ final readonly class HtmlRenderer implements DefinitionRenderer
         private Environment $twig,
         private DefinitionValues $values,
         private ComponentRendering $rendering,
-        private HtmlSanitizer $sanitizer,
+        private HtmlSanitizer $sanitizer
     ) {
     }
 
@@ -48,7 +48,9 @@ final readonly class HtmlRenderer implements DefinitionRenderer
             return '';
         }
 
-        $html = $this->sanitizer->sanitize($this->values->scope($subject, $context)->nullableString('content', $definition->content) ?? '');
+        $html = $this->sanitizer->sanitize(
+            $this->values->scope($subject, $context)->nullableString('content', $definition->content) ?? ''
+        );
 
         if ('' === trim($html)) {
             return '';

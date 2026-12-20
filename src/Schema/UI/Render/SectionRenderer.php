@@ -18,7 +18,7 @@ final readonly class SectionRenderer implements DefinitionRenderer
     public function __construct(
         private Environment $twig,
         private DefinitionValues $values,
-        private ComponentRendering $rendering,
+        private ComponentRendering $rendering
     ) {
     }
 
@@ -71,7 +71,13 @@ final readonly class SectionRenderer implements DefinitionRenderer
             'icon' => $hasHeading ? $definition->icon : null,
             ...$this->outerSlots($definition, $path, $below, $context),
             'header' => $this->rendering->children($slots->header, $path, $below, $context),
-            'body' => $this->rendering->children($slots->default, $path, $below, $context, columns: $multiple ? $definition->columns : null),
+            'body' => $this->rendering->children(
+                $slots->default,
+                $path,
+                $below,
+                $context,
+                columns: $multiple ? $definition->columns : null
+            ),
             'footer' => $this->rendering->children($slots->footer, $path, $below, $context),
         ]);
     }
@@ -83,22 +89,48 @@ final readonly class SectionRenderer implements DefinitionRenderer
      *
      * @throws \Throwable
      */
-    private function outerSlots(SectionDefinition $definition, ComponentPath $path, HeadingLevel $level, EvaluationContext $context): array
-    {
+    private function outerSlots(
+        SectionDefinition $definition,
+        ComponentPath $path,
+        HeadingLevel $level,
+        EvaluationContext $context
+    ): array {
         $slots = $definition->slots();
 
         return [
-            'before_label' => $this->rendering->children($slots->in(SectionDefinition::BEFORE_LABEL), $path, $level, $context),
-            'after_label' => $this->rendering->children($slots->in(SectionDefinition::AFTER_LABEL), $path, $level, $context),
-            'above_content' => $this->rendering->children($slots->in(SectionDefinition::ABOVE_CONTENT), $path, $level, $context),
-            'below_content' => $this->rendering->children($slots->in(SectionDefinition::BELOW_CONTENT), $path, $level, $context),
+            'before_label' => $this->rendering->children(
+                $slots->in(SectionDefinition::BEFORE_LABEL),
+                $path,
+                $level,
+                $context
+            ),
+            'after_label' => $this->rendering->children(
+                $slots->in(SectionDefinition::AFTER_LABEL),
+                $path,
+                $level,
+                $context
+            ),
+            'above_content' => $this->rendering->children(
+                $slots->in(SectionDefinition::ABOVE_CONTENT),
+                $path,
+                $level,
+                $context
+            ),
+            'below_content' => $this->rendering->children(
+                $slots->in(SectionDefinition::BELOW_CONTENT),
+                $path,
+                $level,
+                $context
+            ),
         ];
     }
 
     /** Class modifiers from a closed list, each with a leading space. */
     private function modifiers(SectionDefinition $definition): string
     {
-        $modifiers = $definition->aside ? ['aside', ...$definition->style->modifiers()] : $definition->style->modifiers();
+        $modifiers = $definition->aside
+            ? ['aside', ...$definition->style->modifiers()]
+            : $definition->style->modifiers();
 
         return implode('', array_map(static fn (string $modifier): string => ' bk-section--'.$modifier, $modifiers));
     }

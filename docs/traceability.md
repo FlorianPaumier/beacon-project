@@ -2,7 +2,7 @@
 
 Every Markdown page of the Filament 4.x reference and where it went. Statuses: **ported** (has its own design), **merged** (folded into another concept page), **deferred** (after v0.5 or phase 5), **dropped**.
 
-"Ported" means designed on paper. Nothing is built.
+"Ported" describes the disposition of the reference material in the original design inventory. For current implementation and verification evidence, use the [roadmap](roadmap.md) and [owner evaluation](releases/0.52.0.md).
 
 
 ## actions

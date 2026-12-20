@@ -45,7 +45,11 @@ final class AccessibilityStylesTest extends KernelTestCase
         ];
 
         foreach ($physical as $pattern) {
-            static::assertSame(0, preg_match($pattern, self::css(), $found), $pattern.' matched "'.($found[0] ?? '').'"');
+            static::assertSame(
+                0,
+                preg_match($pattern, self::css(), $found),
+                $pattern.' matched "'.($found[0] ?? '').'"'
+            );
         }
     }
 
@@ -62,13 +66,20 @@ final class AccessibilityStylesTest extends KernelTestCase
     /** @throws \Throwable */
     public function testScreenReaderOnlyUtilityHidesVisuallyOnly(): void
     {
-        static::assertMatchesRegularExpression('/\.bk-sr-only\{position:absolute;width:1px;height:1px;[^}]*overflow:hidden/', self::css());
+        static::assertMatchesRegularExpression(
+            '/\.bk-sr-only\{position:absolute;width:1px;height:1px;[^}]*overflow:hidden/',
+            self::css()
+        );
     }
 
     /** @throws \Throwable */
     public function testOpenModalIsAModalDialogWithAName(): void
     {
-        $modal = $this->createLiveComponent('BeaconAdmin:Modal', ['name' => 'edit', 'title' => 'Edit invoice', 'template' => 'panel.html.twig']);
+        $modal = $this->createLiveComponent('BeaconAdmin:Modal', [
+            'name' => 'edit',
+            'title' => 'Edit invoice',
+            'template' => 'panel.html.twig',
+        ]);
         $html = (string) $modal->call('show')->render();
 
         static::assertStringContainsString('aria-modal="true"', $html);

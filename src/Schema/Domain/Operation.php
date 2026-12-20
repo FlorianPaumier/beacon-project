@@ -20,26 +20,26 @@ final readonly class Operation
 
     /** @throws \InvalidArgumentException */
     public function __construct(
-        public string $value,
+        public string $value
     ) {
         if (1 !== preg_match('/^[a-z][a-z0-9_-]*\z/', $value)) {
-            throw new \InvalidArgumentException(\sprintf('Invalid operation "%s": use lowercase letters, digits, "-" or "_", starting with a letter.', $value));
+            throw new \InvalidArgumentException(\sprintf(
+                'Invalid operation "%s": use lowercase letters, digits, "-" or "_", starting with a letter.',
+                $value
+            ));
         }
     }
 
-    // @mago-expect analysis:unhandled-thrown-type
     public static function create(): self
     {
         return new self(self::CREATE);
     }
 
-    // @mago-expect analysis:unhandled-thrown-type
     public static function edit(): self
     {
         return new self(self::EDIT);
     }
 
-    // @mago-expect analysis:unhandled-thrown-type
     public static function view(): self
     {
         return new self(self::VIEW);

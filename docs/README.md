@@ -2,7 +2,7 @@
 
 Beacon Admin ports the architecture of Filament 4.x (Laravel) to a Symfony bundle, organised as DDD bounded contexts with Clean Architecture layers.
 
-> **Status: mostly design.** Only theming, default images and a UI component kit are built. Every other class, port and code sample in these pages is a proposal.
+Start with the [evaluation guide](releases/0.49.0.md), [reference application](../sandbox/README.md), [API inventory](releases/0.50.0-api.md) and [validation report](releases/0.52.0.md). The architecture and context notes below include earlier design proposals. Check the implementation and release notes for current behavior.
 
 ## Reading order
 

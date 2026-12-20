@@ -19,7 +19,7 @@ final readonly class EmptyStateDefinition implements ComponentDefinition
         public bool $compact = false,
         public bool $contained = true,
         private ChildSlots $slots = new ChildSlots(),
-        private Visibility $visibility = new Visibility(),
+        private Visibility $visibility = new Visibility()
     ) {
     }
 

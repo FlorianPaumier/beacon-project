@@ -48,7 +48,7 @@ class Modal extends ComponentBuilder
     private ?string $subject = null;
 
     protected function __construct(
-        private readonly string $name,
+        private readonly string $name
     ) {
         parent::__construct();
     }
@@ -126,7 +126,12 @@ class Modal extends ComponentBuilder
         // @mago-expect analysis:mixed-assignment
         foreach ($context as $name => $value) {
             if (null !== $value && !\is_scalar($value)) {
-                throw new \InvalidArgumentException(\sprintf('Modal "%s": template context "%s" must be a scalar or null, got %s.', $this->name, $name, get_debug_type($value)));
+                throw new \InvalidArgumentException(\sprintf(
+                    'Modal "%s": template context "%s" must be a scalar or null, got %s.',
+                    $this->name,
+                    $name,
+                    get_debug_type($value)
+                ));
             }
         }
 
@@ -229,7 +234,7 @@ class Modal extends ComponentBuilder
             alert: $this->alert,
             closeButton: $this->closeButton,
             closeByClickingAway: $this->closeByClickingAway,
-            closeByEscaping: $this->closeByEscaping,
+            closeByEscaping: $this->closeByEscaping
         );
     }
 }

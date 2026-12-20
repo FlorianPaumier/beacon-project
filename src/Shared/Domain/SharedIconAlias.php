@@ -33,7 +33,7 @@ enum SharedIconAlias: string implements IconAlias
             self::ModalClose => 'heroicons:x-mark',
             self::BreadcrumbsSeparator, self::PaginationNext => 'heroicons:chevron-right',
             self::PaginationPrevious => 'heroicons:chevron-left',
-            self::SectionCollapse => 'heroicons:chevron-down',
+            self::SectionCollapse => 'heroicons:chevron-down'
         });
     }
 }

@@ -18,7 +18,7 @@ final readonly class IconDefinition implements ComponentDefinition
         private ComponentKey $key,
         public string $name,
         public Label|\Closure|null $label = null,
-        private Visibility $visibility = new Visibility(),
+        private Visibility $visibility = new Visibility()
     ) {
     }
 

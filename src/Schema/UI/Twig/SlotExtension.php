@@ -34,7 +34,9 @@ class SlotExtension extends AbstractExtension
     public function slot(array $context, ComponentDefinition $component, string $name = 'default'): Markup
     {
         if (($context['component'] ?? null) !== $component) {
-            throw new \InvalidArgumentException('beacon_slot() prints the slots of the component being rendered: pass "component".');
+            throw new \InvalidArgumentException(
+                'beacon_slot() prints the slots of the component being rendered: pass "component".'
+            );
         }
 
         if (null === ChildSlot::tryFrom($name)) {

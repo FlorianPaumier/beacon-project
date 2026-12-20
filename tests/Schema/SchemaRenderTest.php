@@ -36,11 +36,14 @@ final class SchemaRenderTest extends DefinitionTestCase
                     new SectionDefinition(
                         key: new ComponentKey('card'),
                         heading: Label::literal('Card'),
-                        slots: new ChildSlots(default: [$button]),
+                        slots: new ChildSlots(default: [$button])
                     ),
-                ]),
+                ])
             ),
-            Grid::make(2)->key('layout')->schema([Group::make()->key('g')->schema([Section::make('Deep')->key('deep')])])->toDefinition(),
+            Grid::make(2)
+                ->key('layout')
+                ->schema([Group::make()->key('g')->schema([Section::make('Deep')->key('deep')])])
+                ->toDefinition(),
         ]);
 
         $html = $this->render($schema);
@@ -76,16 +79,25 @@ final class SchemaRenderTest extends DefinitionTestCase
         static::assertMatchesRegularExpression('#<h6[^>]*>L6</h6>#', $html);
         static::assertMatchesRegularExpression('#<p[^>]*>L7</p>#', $html);
 
-        $custom = $this->render(Schema::make()->headingLevel(4)->components([Section::make('X')->key('x')])->toDefinition());
+        $custom = $this->render(
+            Schema::make()
+                ->headingLevel(4)
+                ->components([Section::make('X')->key('x')])
+                ->toDefinition()
+        );
         static::assertMatchesRegularExpression('#<h4[^>]*>X</h4>#', $custom);
     }
 
     /** @throws \Throwable */
     public function testSectionWithoutHeadingKeepsTheLevel(): void
     {
-        $html = $this->render(Schema::make()->components([
-            Section::make()->key('a')->schema([Section::make('Inner')->key('b')]),
-        ])->toDefinition());
+        $html = $this->render(
+            Schema::make()
+                ->components([
+                    Section::make()->key('a')->schema([Section::make('Inner')->key('b')]),
+                ])
+                ->toDefinition()
+        );
 
         static::assertMatchesRegularExpression('#<h2[^>]*>Inner</h2>#', $html);
     }
@@ -98,11 +110,21 @@ final class SchemaRenderTest extends DefinitionTestCase
             throw new \LogicException('evaluated');
         };
 
-        $html = $this->render(Schema::make()->components([
-            Section::make($boom)->key('gone')->hidden()->schema([Section::make($boom)->key('inner')]),
-            Group::make()->key('invisible')->visible(false)->schema([Section::make($boom)->key('inner')]),
-            Section::make('Shown')->key('shown'),
-        ])->toDefinition());
+        $html = $this->render(
+            Schema::make()
+                ->components([
+                    Section::make($boom)
+                        ->key('gone')
+                        ->hidden()
+                        ->schema([Section::make($boom)->key('inner')]),
+                    Group::make()
+                        ->key('invisible')
+                        ->visible(false)
+                        ->schema([Section::make($boom)->key('inner')]),
+                    Section::make('Shown')->key('shown'),
+                ])
+                ->toDefinition()
+        );
 
         static::assertStringContainsString('Shown', $html);
         static::assertStringNotContainsString('bk-gone', $html);
@@ -112,12 +134,20 @@ final class SchemaRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testClosureVisibilityUsesTheContext(): void
     {
-        $schema = Schema::make()->components([
-            Section::make('Admin')->key('admin')->visible(static fn (string $role): bool => 'admin' === $role),
-        ])->toDefinition();
+        $schema = Schema::make()
+            ->components([
+                Section::make('Admin')->key('admin')->visible(static fn (string $role): bool => 'admin' === $role),
+            ])
+            ->toDefinition();
 
-        static::assertStringContainsString('Admin', $this->render($schema, EvaluationContext::empty()->withNamed('role', 'admin')));
-        static::assertStringNotContainsString('Admin', $this->render($schema, EvaluationContext::empty()->withNamed('role', 'guest')));
+        static::assertStringContainsString('Admin', $this->render($schema, EvaluationContext::empty()->withNamed(
+            'role',
+            'admin'
+        )));
+        static::assertStringNotContainsString('Admin', $this->render($schema, EvaluationContext::empty()->withNamed(
+            'role',
+            'guest'
+        )));
     }
 
     /** @throws \Throwable */
@@ -133,7 +163,11 @@ final class SchemaRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testHeadingIsEscaped(): void
     {
-        $html = $this->render(Schema::make()->components([Section::make('<script>alert(1)</script>')->key('x')])->toDefinition());
+        $html = $this->render(
+            Schema::make()
+                ->components([Section::make('<script>alert(1)</script>')->key('x')])
+                ->toDefinition()
+        );
 
         static::assertStringNotContainsString('<script>', $html);
         static::assertStringContainsString('&lt;script&gt;', $html);
@@ -142,9 +176,11 @@ final class SchemaRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testHeadingClosureReceivesTheContext(): void
     {
-        $schema = Schema::make()->components([
-            Section::make(static fn (string $userName): string => 'Hello '.$userName)->key('hi'),
-        ])->toDefinition();
+        $schema = Schema::make()
+            ->components([
+                Section::make(static fn (string $userName): string => 'Hello '.$userName)->key('hi'),
+            ])
+            ->toDefinition();
 
         $html = $this->render($schema, EvaluationContext::empty()->withNamed('userName', 'Ada'));
 
@@ -155,7 +191,10 @@ final class SchemaRenderTest extends DefinitionTestCase
     public function testWrongVisibilityTypeIsRefused(): void
     {
         $schema = new SchemaDefinition([
-            new SectionDefinition(key: new ComponentKey('a'), visibility: new Visibility(hidden: static fn (): string => 'yes')),
+            new SectionDefinition(
+                key: new ComponentKey('a'),
+                visibility: new Visibility(hidden: static fn (): string => 'yes')
+            ),
         ]);
 
         $this->assertRenderFails($schema, InvalidDefinitionValue::class, 'Section "a": "hidden" must be a bool');
@@ -164,11 +203,14 @@ final class SchemaRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testHeaderAndFooterSlotsFollowTheBody(): void
     {
-        $html = $this->render(Section::make('S')->key('s')
-            ->schema([Group::make()->key('body')])
-            ->afterHeader([Group::make()->key('head')])
-            ->footer([Group::make()->key('foot')])
-            ->toDefinition());
+        $html = $this->render(
+            Section::make('S')
+                ->key('s')
+                ->schema([Group::make()->key('body')])
+                ->afterHeader([Group::make()->key('head')])
+                ->footer([Group::make()->key('foot')])
+                ->toDefinition()
+        );
 
         $head = strpos($html, needle: 'id="bk-s.head"');
         $body = strpos($html, needle: 'id="bk-s.body"');

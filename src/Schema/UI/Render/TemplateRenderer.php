@@ -30,7 +30,7 @@ abstract class TemplateRenderer implements DefinitionRenderer
     public function __construct(
         protected readonly Environment $twig,
         protected readonly DefinitionValues $definitionValues,
-        protected readonly ComponentRendering $rendering,
+        protected readonly ComponentRendering $rendering
     ) {
     }
 
@@ -74,10 +74,16 @@ abstract class TemplateRenderer implements DefinitionRenderer
         $base = $this->rendering->base($definition);
         $slots = [];
 
-        $names = [...array_map(static fn (ChildSlot $slot): string => $slot->value, ChildSlot::cases()), ...$definition->slots()->names()];
+        $names = [
+            ...array_map(static fn (ChildSlot $slot): string => $slot->value, ChildSlot::cases()),
+            ...$definition->slots()->names(),
+        ];
 
         foreach ($names as $name) {
-            $slots[$name] = new Markup($this->rendering->children($definition->slots()->in($name), $base, $level, $context), 'UTF-8');
+            $slots[$name] = new Markup(
+                $this->rendering->children($definition->slots()->in($name), $base, $level, $context),
+                'UTF-8'
+            );
         }
 
         return $this->twig->render($this->template($definition), [

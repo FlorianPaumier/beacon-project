@@ -40,7 +40,9 @@ class UnorderedList extends ComponentBuilder implements DefinesComponent
     /** @param list<Label|string|\Closure> $items */
     public function items(array $items): static
     {
-        $this->items = array_map(static fn (Label|string|\Closure $item): Label|\Closure => \is_string($item) ? Label::literal($item) : $item, $items);
+        $this->items = array_map(static fn (Label|string|\Closure $item): Label|\Closure => \is_string($item)
+            ? Label::literal($item)
+            : $item, $items);
 
         return $this;
     }
@@ -75,7 +77,7 @@ class UnorderedList extends ComponentBuilder implements DefinesComponent
             key: $this->getKey() ?? $fallbackKey ?? new ComponentKey($this->getKeyPrefix()),
             items: $this->items,
             slots: $this->compileChildSlots(),
-            visibility: $this->toVisibility(),
+            visibility: $this->toVisibility()
         );
     }
 }

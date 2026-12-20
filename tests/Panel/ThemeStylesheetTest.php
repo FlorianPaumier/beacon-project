@@ -6,11 +6,27 @@ namespace Devgeek\BeaconAdmin\Tests\Panel;
 
 use PHPUnit\Framework\TestCase;
 
+// @mago-expect lint:kan-defect
 final class ThemeStylesheetTest extends TestCase
 {
     private const string STYLES = __DIR__.'/../../assets/styles';
 
     private const array THEMES = ['light', 'dark', 'monokai'];
+
+    /** @throws \Throwable */
+    public function testDistributedThemesIncludeBaseAndCurrentColors(): void
+    {
+        $base = $this->read('base.css');
+        foreach (self::THEMES as $theme) {
+            $bundle = $this->read('../dist/styles/themes/'.$theme.'.css');
+            static::assertSame(
+                $base.$this->read('themes/'.$theme.'.css'),
+                $bundle,
+                'Run sh tools/build-themes.sh'
+            );
+            static::assertStringNotContainsString('@import', $bundle);
+        }
+    }
 
     /** @throws \Throwable */
     public function testEveryThemeDefinesTheSameVariables(): void
@@ -89,7 +105,7 @@ final class ThemeStylesheetTest extends TestCase
             return $value <= 0.040_45 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4;
         };
 
-        return 0.2126 * $channel(1) + 0.7152 * $channel(3) + 0.0722 * $channel(5);
+        return (0.2126 * $channel(1)) + (0.7152 * $channel(3)) + (0.0722 * $channel(5));
     }
 
     /**
@@ -106,10 +122,11 @@ final class ThemeStylesheetTest extends TestCase
         $colors = [];
 
         foreach (explode(';', $rule) as $declaration) {
-            [$name, $value] = explode(':', trim($declaration), limit: 2) + [1 => ''];
+            $parts = explode(':', trim($declaration), limit: 2);
+            $name = $parts[0];
 
             if (str_starts_with($name, '--bk-')) {
-                $colors[$name] = trim($value);
+                $colors[$name] = trim($parts[1] ?? '');
             }
         }
 

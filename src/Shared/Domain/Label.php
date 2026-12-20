@@ -16,7 +16,7 @@ final readonly class Label
         public string $text,
         public bool $isTranslatable,
         public array $parameters = [],
-        public ?string $domain = null,
+        public ?string $domain = null
     ) {
     }
 

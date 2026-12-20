@@ -14,7 +14,6 @@ use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
  */
 final readonly class EmbeddedSchemaDefinition implements ComponentDefinition, Placeable
 {
-    // @mago-expect analysis:unhandled-thrown-type
     // @mago-expect lint:excessive-parameter-list
     public function __construct(
         private ComponentKey $key,
@@ -22,7 +21,7 @@ final readonly class EmbeddedSchemaDefinition implements ComponentDefinition, Pl
         private ChildSlots $slots = new ChildSlots(),
         private Visibility $visibility = new Visibility(),
         private GridPlacement $placement = new GridPlacement(),
-        public ?ResponsiveValue $columns = null,
+        public ?ResponsiveValue $columns = null
     ) {
     }
 

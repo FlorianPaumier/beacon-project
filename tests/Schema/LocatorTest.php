@@ -22,15 +22,24 @@ final class LocatorTest extends TestCase
     /** @throws \Throwable */
     private function tree(): SchemaDefinition
     {
-        return Schema::make()->statePath('data')->components([
-            Section::make('Billing')->key('billing')->schema([
-                Group::make()->key('address')->statePath('address')->schema([
-                    Grid::make(2)->key('city-row'),
-                ]),
-                Group::make()->key('absolute')->statePath('/other'),
-            ])->footer([Grid::make()->key('foot')]),
-            Section::make('Shipping')->key('shipping'),
-        ])->toDefinition();
+        return Schema::make()
+            ->statePath('data')
+            ->components([
+                Section::make('Billing')
+                    ->key('billing')
+                    ->schema([
+                        Group::make()
+                            ->key('address')
+                            ->statePath('address')
+                            ->schema([
+                                Grid::make(2)->key('city-row'),
+                            ]),
+                        Group::make()->key('absolute')->statePath('/other'),
+                    ])
+                    ->footer([Grid::make()->key('foot')]),
+                Section::make('Shipping')->key('shipping'),
+            ])
+            ->toDefinition();
     }
 
     /** @throws \Throwable */
@@ -67,10 +76,12 @@ final class LocatorTest extends TestCase
     /** @throws \Throwable */
     public function testAGuardAcceptsUniqueKeysAcrossParents(): void
     {
-        $schema = Schema::make()->components([
-            Section::make()->key('one')->schema([Grid::make()->key('same')]),
-            Section::make()->key('two')->schema([Grid::make()->key('same')]),
-        ])->toDefinition();
+        $schema = Schema::make()
+            ->components([
+                Section::make()->key('one')->schema([Grid::make()->key('same')]),
+                Section::make()->key('two')->schema([Grid::make()->key('same')]),
+            ])
+            ->toDefinition();
 
         new KeyCollisionGuard()->assertUnique($schema);
 
@@ -94,7 +105,10 @@ final class LocatorTest extends TestCase
     public function testGuardThrowsOnAKeyRepeatedAcrossSlots(): void
     {
         $schema = Keys::unchecked([
-            Section::make()->key('s')->schema([Grid::make()->key('x')])->footer([Grid::make()->key('x')]),
+            Section::make()
+                ->key('s')
+                ->schema([Grid::make()->key('x')])
+                ->footer([Grid::make()->key('x')]),
         ]);
 
         $this->expectException(DuplicateComponentKey::class);
@@ -118,7 +132,9 @@ final class LocatorTest extends TestCase
     /** @throws \Throwable */
     public function testFallbackKeysDoNotCollideAndDoNotDependOnHeadings(): void
     {
-        $schema = Schema::make()->components([Section::make('Same'), Section::make('Same')])->toDefinition();
+        $schema = Schema::make()
+            ->components([Section::make('Same'), Section::make('Same')])
+            ->toDefinition();
 
         new KeyCollisionGuard()->assertUnique($schema);
 

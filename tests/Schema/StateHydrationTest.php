@@ -31,17 +31,27 @@ final class StateHydrationTest extends TestCase
      */
     private function declarations(array $fields, ?string $groupPath = null): array
     {
-        $group = new GroupDefinition(new ComponentKey('g'), null === $groupPath ? null : StatePath::parse($groupPath), new ChildSlots(default: $fields));
+        $group = new GroupDefinition(
+            new ComponentKey('g'),
+            null === $groupPath ? null : StatePath::parse($groupPath),
+            new ChildSlots(default: $fields)
+        );
 
-        return (new CollectStateDeclarations())(new SchemaDefinition([$group]));
+        return new CollectStateDeclarations()(new SchemaDefinition([$group]));
     }
 
     /** @throws \Throwable */
     public function testOnlyFieldsWithAStatePathAreCollectedUnderTheirGroup(): void
     {
-        $declarations = $this->declarations([new StateField('city', 'city'), new StateField('zip', '../zip')], groupPath: 'address');
+        $declarations = $this->declarations([
+            new StateField('city', 'city'),
+            new StateField('zip', '../zip'),
+        ], groupPath: 'address');
 
-        static::assertSame(['address.city', 'zip'], array_map(static fn (StateDeclaration $declaration): string => $declaration->path->value, $declarations));
+        static::assertSame(
+            ['address.city', 'zip'],
+            array_map(static fn (StateDeclaration $declaration): string => $declaration->path->value, $declarations)
+        );
         static::assertSame('g.city', ($declarations[0] ?? null)?->component->value);
     }
 
@@ -54,7 +64,7 @@ final class StateHydrationTest extends TestCase
             new StateField('c', 'c'),
         ]);
 
-        $tree = (new HydrateState())($declarations, new StateTree(['a' => 'from-source', 'unknown' => 'dropped']));
+        $tree = new HydrateState()($declarations, new StateTree(['a' => 'from-source', 'unknown' => 'dropped']));
 
         static::assertSame(['a' => 'from-source', 'b' => 'default-b', 'c' => null], $tree->toArray());
     }
@@ -62,7 +72,9 @@ final class StateHydrationTest extends TestCase
     /** @throws \Throwable */
     public function testSourceNullIsKeptRatherThanReplacedByTheDefault(): void
     {
-        $tree = (new HydrateState())($this->declarations([new StateField('a', 'a', default: 'x')]), new StateTree(['a' => null]));
+        $tree = new HydrateState()($this->declarations([new StateField('a', 'a', default: 'x')]), new StateTree([
+            'a' => null,
+        ]));
 
         static::assertNull($tree->get(StatePath::absolute('a'), 'missing'));
     }
@@ -71,7 +83,10 @@ final class StateHydrationTest extends TestCase
     public function testHooksRunChildrenFirstAndCanWrite(): void
     {
         $order = [];
-        $parent = new StateField('p', 'p', default: 1, afterHydrated: /** @throws \Throwable */ static function (mixed $_state, StateStore $set) use (&$order): void {
+        $parent = new StateField('p', 'p', default: 1, afterHydrated: /** @throws \Throwable */ static function (
+            mixed $_state,
+            StateStore $set
+        ) use (&$order): void {
             $order[] = 'p';
             $set->set('../q', ($set->integer('/c') ?? 0) + 10);
         });
@@ -80,7 +95,7 @@ final class StateHydrationTest extends TestCase
         });
         $other = new StateField('q', 'q');
 
-        $tree = (new HydrateState())($this->declarations([$parent, $child, $other]));
+        $tree = new HydrateState()($this->declarations([$parent, $child, $other]));
 
         static::assertSame(['c', 'p'], $order);
         static::assertSame(15, $tree->get(StatePath::absolute('q')));
@@ -93,15 +108,27 @@ final class StateHydrationTest extends TestCase
             new StateField('keep', 'keep'),
             new StateField('skip', 'skip', policy: new StatePolicy(dehydrated: false)),
             new StateField('off', 'off', policy: new StatePolicy(disabled: true)),
-            new StateField('shipping', 'shipping', policy: new StatePolicy(dehydrated: /** @throws \Throwable */ static fn (StateReader $state): bool => true === $state->boolean('/ships'))),
+            new StateField(
+                'shipping',
+                'shipping',
+                policy: new StatePolicy(
+                    dehydrated: /** @throws \Throwable */ static fn (
+                        StateReader $state
+                    ): bool => true === $state->boolean('/ships')
+                )
+            ),
         ]);
         $state = new StateTree(['keep' => 1, 'skip' => 2, 'off' => 3, 'shipping' => 4, 'ships' => false]);
 
-        $result = (new DehydrateState())($declarations, $state, static fn (): bool => false);
+        $result = new DehydrateState()($declarations, $state, static fn (): bool => false);
 
         static::assertSame(['keep' => 1], $result->toArray());
 
-        $shipped = (new DehydrateState())($declarations, $state->with(StatePath::absolute('ships'), true), static fn (): bool => false);
+        $shipped = new DehydrateState()(
+            $declarations,
+            $state->with(StatePath::absolute('ships'), true),
+            static fn (): bool => false
+        );
         static::assertSame(['keep' => 1, 'shipping' => 4], $shipped->toArray());
     }
 
@@ -113,7 +140,7 @@ final class StateHydrationTest extends TestCase
             new StateField('b', 'b', policy: new StatePolicy(dehydratedWhenHidden: true)),
         ]);
 
-        $result = (new DehydrateState())($declarations, new StateTree(['a' => 1, 'b' => 2]), static fn (): bool => true);
+        $result = new DehydrateState()($declarations, new StateTree(['a' => 1, 'b' => 2]), static fn (): bool => true);
 
         static::assertSame(['b' => 2], $result->toArray());
     }
@@ -127,8 +154,19 @@ final class StateHydrationTest extends TestCase
         ]);
         $state = new StateTree(['a' => 1, 'b' => 2]);
 
-        static::assertSame(['b' => 2], (new DehydrateState())($declarations, $state, static fn (): bool => true)->toArray());
-        static::assertSame(['b' => 2], (new DehydrateState())($declarations, $state, static fn (): bool => true, static fn (StateDeclaration $declaration): bool => 'a' === $declaration->path->value)->toArray());
+        static::assertSame(
+            ['b' => 2],
+            new DehydrateState()($declarations, $state, static fn (): bool => true)->toArray()
+        );
+        static::assertSame(
+            ['b' => 2],
+            new DehydrateState()(
+                $declarations,
+                $state,
+                static fn (): bool => true,
+                static fn (StateDeclaration $declaration): bool => 'a' === $declaration->path->value
+            )->toArray()
+        );
     }
 
     /** @throws \Throwable */
@@ -139,7 +177,7 @@ final class StateHydrationTest extends TestCase
             new StateField('two', 'x'),
         ]);
 
-        $result = (new DehydrateState())($declarations, new StateTree(['x' => 'v']), static fn (): bool => false);
+        $result = new DehydrateState()($declarations, new StateTree(['x' => 'v']), static fn (): bool => false);
 
         static::assertSame(['x' => 'v'], $result->toArray());
     }
@@ -148,11 +186,13 @@ final class StateHydrationTest extends TestCase
     public function testTransformsApplyOnceToKeptValues(): void
     {
         $declarations = $this->declarations([
-            new StateField('name', 'name', dehydrateUsing: static fn (mixed $value): string => strtoupper((string) $value)),
+            new StateField('name', 'name', dehydrateUsing: static fn (mixed $value): string => strtoupper(
+                (string) $value
+            )),
             new StateField('name-again', 'name', dehydrateUsing: static fn (): string => 'never'),
         ]);
 
-        $result = (new DehydrateState())($declarations, new StateTree(['name' => 'ada']), static fn (): bool => false);
+        $result = new DehydrateState()($declarations, new StateTree(['name' => 'ada']), static fn (): bool => false);
 
         static::assertSame(['name' => 'ADA'], $result->toArray());
     }

@@ -24,7 +24,7 @@ final readonly class ValueScope
         private ValueEvaluator $evaluator,
         private LabelExtension $labels,
         private string $subject,
-        private EvaluationContext $context,
+        private EvaluationContext $context
     ) {
     }
 
@@ -75,7 +75,12 @@ final readonly class ValueScope
 
         $text = $evaluated instanceof Label || null === $evaluated || \is_string($evaluated)
             ? $this->label($property, static fn (): Label|string|null => $evaluated)
-            : throw InvalidDefinitionValue::returned($this->subject, $property, 'a Label, a string, a number or null', $evaluated);
+            : throw InvalidDefinitionValue::returned(
+                $this->subject,
+                $property,
+                'a Label, a string, a number or null',
+                $evaluated
+            );
 
         return '' === $text ? null : $text;
     }
@@ -132,7 +137,12 @@ final readonly class ValueScope
         $url = trim($url);
 
         if (!UrlPolicy::allows($url)) {
-            throw InvalidDefinitionValue::returned($this->subject, $property, 'a relative URL or one starting with http, https, mailto or tel', $url);
+            throw InvalidDefinitionValue::returned(
+                $this->subject,
+                $property,
+                'a relative URL or one starting with http, https, mailto or tel',
+                $url
+            );
         }
 
         return $url;
@@ -156,13 +166,21 @@ final readonly class ValueScope
         }
 
         if (!\is_string($evaluated)) {
-            throw InvalidDefinitionValue::returned($this->subject, $property, 'an Icon, an icon alias, an icon name or null', $evaluated);
+            throw InvalidDefinitionValue::returned(
+                $this->subject,
+                $property,
+                'an Icon, an icon alias, an icon name or null',
+                $evaluated
+            );
         }
 
         try {
             return Icon::named($evaluated);
         } catch (\InvalidArgumentException $exception) {
-            throw new InvalidDefinitionValue(\sprintf('%s: "%s" %s', $this->subject, $property, lcfirst($exception->getMessage())), previous: $exception);
+            throw new InvalidDefinitionValue(
+                \sprintf('%s: "%s" %s', $this->subject, $property, lcfirst($exception->getMessage())),
+                previous: $exception
+            );
         }
     }
 
@@ -192,6 +210,11 @@ final readonly class ValueScope
         // @mago-expect analysis:possibly-static-access-on-interface
         $case = \is_string($evaluated) ? $enum::tryFrom($evaluated) : null;
 
-        return $case ?? throw InvalidDefinitionValue::returned($this->subject, $property, 'a '.$enum.' case or its value', $evaluated);
+        return $case ?? throw InvalidDefinitionValue::returned(
+            $this->subject,
+            $property,
+            'a '.$enum.' case or its value',
+            $evaluated
+        );
     }
 }

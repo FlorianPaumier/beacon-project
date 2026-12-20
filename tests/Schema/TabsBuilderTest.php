@@ -19,7 +19,10 @@ final class TabsBuilderTest extends DefinitionTestCase
     {
         return Tabs::make('Account')->key('account')->tabs([
             Tab::make('Profile')->key('profile')->schema([Text::make('Name')->key('name')]),
-            Tab::make('Billing')->key('billing')->badge(3)->schema([Text::make('VAT')->key('vat')]),
+            Tab::make('Billing')
+                ->key('billing')
+                ->badge(3)
+                ->schema([Text::make('VAT')->key('vat')]),
         ]);
     }
 
@@ -65,8 +68,15 @@ final class TabsBuilderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testTabsKeepTheirPositionalKeyWithoutAnExplicitOne(): void
     {
-        $definition = Tabs::make()->tabs([Tab::make('A'), Tab::make('B')])->toDefinition();
+        $definition = Tabs::make()
+            ->tabs([Tab::make('A'), Tab::make('B')])
+            ->toDefinition();
 
-        static::assertSame(['tab-0', 'tab-1'], array_map(static fn (object $tab): string => $tab instanceof TabDefinition ? $tab->key()->value : '', $definition->slots()->default));
+        static::assertSame(
+            ['tab-0', 'tab-1'],
+            array_map(static fn (object $tab): string => $tab instanceof TabDefinition
+                ? $tab->key()->value
+                : '', $definition->slots()->default)
+        );
     }
 }

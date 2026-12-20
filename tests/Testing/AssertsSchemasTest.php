@@ -19,7 +19,11 @@ final class AssertsSchemasTest extends SchemaTestCase
         $schema = $this->schema();
 
         $this->assertComponentExists($schema, 'billing.address.city');
-        $this->assertComponentExists($schema, 'billing', static fn (ComponentDefinition $definition): bool => 'billing' === $definition->key()->value);
+        $this->assertComponentExists(
+            $schema,
+            'billing',
+            static fn (ComponentDefinition $definition): bool => 'billing' === $definition->key()->value
+        );
         $this->assertComponentDoesNotExist($schema, 'billing.nothing');
         $this->assertComponentDoesNotExist($schema, 'city');
     }
@@ -29,12 +33,26 @@ final class AssertsSchemasTest extends SchemaTestCase
     {
         $schema = $this->schema();
 
-        $this->expectFailure(/** @throws \Throwable */ function () use ($schema): void { $this->assertComponentExists($schema, 'billing.missing'); }, 'Component "billing.missing" does not exist');
-        $this->expectFailure(/** @throws \Throwable */ function () use ($schema): void { $this->assertComponentDoesNotExist($schema, 'billing'); }, 'Component "billing" exists');
         $this->expectFailure(
             /** @throws \Throwable */
-            function () use ($schema): void { $this->assertComponentExists($schema, 'billing', static fn (): bool => false); },
-            'The check of component "billing" returned false',
+            function () use ($schema): void {
+                $this->assertComponentExists($schema, 'billing.missing');
+            },
+            'Component "billing.missing" does not exist'
+        );
+        $this->expectFailure(
+            /** @throws \Throwable */
+            function () use ($schema): void {
+                $this->assertComponentDoesNotExist($schema, 'billing');
+            },
+            'Component "billing" exists'
+        );
+        $this->expectFailure(
+            /** @throws \Throwable */
+            function () use ($schema): void {
+                $this->assertComponentExists($schema, 'billing', static fn (): bool => false);
+            },
+            'The check of component "billing" returned false'
         );
     }
 
@@ -44,7 +62,13 @@ final class AssertsSchemasTest extends SchemaTestCase
         $this->assertKeysAreUnique($this->schema());
 
         $duplicate = Keys::unchecked([Section::make('A')->key('a'), Section::make('B')->key('a')]);
-        $this->expectFailure(/** @throws \Throwable */ function () use ($duplicate): void { $this->assertKeysAreUnique($duplicate); }, '"a"');
+        $this->expectFailure(
+            /** @throws \Throwable */
+            function () use ($duplicate): void {
+                $this->assertKeysAreUnique($duplicate);
+            },
+            '"a"'
+        );
     }
 
     /** @throws \Throwable */
@@ -69,22 +93,49 @@ final class AssertsSchemasTest extends SchemaTestCase
         $schema = $this->schema();
         $guest = EvaluationContext::empty()->withNamed('role', 'guest');
 
-        $this->expectFailure(/** @throws \Throwable */ function () use ($guest, $schema): void { $this->assertComponentVisible($schema, 'billing.secret', $guest); }, 'Component "billing.secret" is hidden');
-        $this->expectFailure(/** @throws \Throwable */ function () use ($guest, $schema): void { $this->assertComponentHidden($schema, 'billing', $guest); }, 'Component "billing" is visible');
+        $this->expectFailure(
+            /** @throws \Throwable */
+            function () use ($guest, $schema): void {
+                $this->assertComponentVisible($schema, 'billing.secret', $guest);
+            },
+            'Component "billing.secret" is hidden'
+        );
+        $this->expectFailure(
+            /** @throws \Throwable */
+            function () use ($guest, $schema): void {
+                $this->assertComponentHidden($schema, 'billing', $guest);
+            },
+            'Component "billing" is visible'
+        );
         // A mistyped key must not pass as "hidden".
-        $this->expectFailure(/** @throws \Throwable */ function () use ($guest, $schema): void { $this->assertComponentHidden($schema, 'billing.typo', $guest); }, 'Component "billing.typo" does not exist');
+        $this->expectFailure(
+            /** @throws \Throwable */
+            function () use ($guest, $schema): void {
+                $this->assertComponentHidden($schema, 'billing.typo', $guest);
+            },
+            'Component "billing.typo" does not exist'
+        );
     }
 
     /** @throws \Throwable */
     public function testAssertRenderFails(): void
     {
-        $schema = Schema::make()->components([Section::make('A')->key('a')->hidden(static fn (): string => 'yes')])->toDefinition();
+        $schema = Schema::make()
+            ->components([Section::make('A')->key('a')->hidden(static fn (): string => 'yes')])
+            ->toDefinition();
 
         $this->assertRenderFails($schema, InvalidDefinitionValue::class, 'Section "a"');
         $this->expectFailure(
             /** @throws \Throwable */
-            function (): void { $this->assertRenderFails($this->schema(), InvalidDefinitionValue::class, 'x', EvaluationContext::empty()->withNamed('role', 'a')); },
-            'The definition was rendered',
+            function (): void {
+                $this->assertRenderFails(
+                    $this->schema(),
+                    InvalidDefinitionValue::class,
+                    'x',
+                    EvaluationContext::empty()->withNamed('role', 'a')
+                );
+            },
+            'The definition was rendered'
         );
     }
 }

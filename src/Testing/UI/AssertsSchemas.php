@@ -35,7 +35,7 @@ trait AssertsSchemas
      */
     protected function assertComponentExists(SchemaDefinition $schema, string $key, ?\Closure $check = null): void
     {
-        $component = (new ComponentLocator($schema))->find($key);
+        $component = new ComponentLocator($schema)->find($key);
         static::assertNotNull($component, \sprintf('Component "%s" does not exist in the schema.', $key));
 
         if (null !== $check) {
@@ -46,14 +46,17 @@ trait AssertsSchemas
     /** @throws \Throwable */
     protected function assertComponentDoesNotExist(SchemaDefinition $schema, string $key): void
     {
-        static::assertNull((new ComponentLocator($schema))->find($key), \sprintf('Component "%s" exists in the schema.', $key));
+        static::assertNull(
+            new ComponentLocator($schema)->find($key),
+            \sprintf('Component "%s" exists in the schema.', $key)
+        );
     }
 
     /** @throws \Throwable */
     protected function assertKeysAreUnique(SchemaDefinition $schema): void
     {
         try {
-            (new KeyCollisionGuard())->assertUnique($schema);
+            new KeyCollisionGuard()->assertUnique($schema);
         } catch (DuplicateComponentKey $exception) {
             static::fail($exception->getMessage());
         }
@@ -64,11 +67,14 @@ trait AssertsSchemas
      *
      * @throws \Throwable
      */
-    protected function assertComponentVisible(SchemaDefinition $schema, string $key, ?EvaluationContext $context = null): void
-    {
+    protected function assertComponentVisible(
+        SchemaDefinition $schema,
+        string $key,
+        ?EvaluationContext $context = null
+    ): void {
         static::assertTrue(
             $this->isRendered($schema, $key, $context),
-            \sprintf('Component "%s" is hidden: it, or an ancestor, is hidden or not visible.', $key),
+            \sprintf('Component "%s" is hidden: it, or an ancestor, is hidden or not visible.', $key)
         );
     }
 
@@ -77,15 +83,21 @@ trait AssertsSchemas
      *
      * @throws \Throwable
      */
-    protected function assertComponentHidden(SchemaDefinition $schema, string $key, ?EvaluationContext $context = null): void
-    {
+    protected function assertComponentHidden(
+        SchemaDefinition $schema,
+        string $key,
+        ?EvaluationContext $context = null
+    ): void {
         static::assertFalse($this->isRendered($schema, $key, $context), \sprintf('Component "%s" is visible.', $key));
     }
 
     /** @throws \Throwable */
     private function isRendered(SchemaDefinition $schema, string $key, ?EvaluationContext $context): bool
     {
-        static::assertNotNull((new ComponentLocator($schema))->find($key), \sprintf('Component "%s" does not exist in the schema.', $key));
+        static::assertNotNull(
+            new ComponentLocator($schema)->find($key),
+            \sprintf('Component "%s" does not exist in the schema.', $key)
+        );
 
         $id = htmlspecialchars(ComponentPath::fromString($key)->htmlId(), \ENT_QUOTES);
 

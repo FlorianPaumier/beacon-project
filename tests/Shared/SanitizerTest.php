@@ -30,7 +30,9 @@ final class SanitizerTest extends KernelTestCase
     /** @throws \Throwable */
     public function testScriptsAndEventHandlersAreStripped(): void
     {
-        $html = new SymfonyHtmlSanitizer()->sanitize('<p onclick="x()">Hi <b>there</b></p><script>alert(1)</script><img src="/a.png" onerror="x()">');
+        $html = new SymfonyHtmlSanitizer()->sanitize(
+            '<p onclick="x()">Hi <b>there</b></p><script>alert(1)</script><img src="/a.png" onerror="x()">'
+        );
 
         static::assertStringContainsString('<b>there</b>', $html);
         static::assertStringNotContainsString('<script', $html);
@@ -42,7 +44,9 @@ final class SanitizerTest extends KernelTestCase
     /** @throws \Throwable */
     public function testStyleClassAndUnsafeSchemesAreStripped(): void
     {
-        $html = new SymfonyHtmlSanitizer()->sanitize('<p style="color:red" class="x">a</p><a href="javascript:alert(1)">b</a><a href="/ok">c</a><a href="https://example.com">d</a>');
+        $html = new SymfonyHtmlSanitizer()->sanitize(
+            '<p style="color:red" class="x">a</p><a href="javascript:alert(1)">b</a><a href="/ok">c</a><a href="https://example.com">d</a>'
+        );
 
         static::assertStringNotContainsString('style', $html);
         static::assertStringNotContainsString('class', $html);

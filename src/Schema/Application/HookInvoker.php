@@ -15,7 +15,7 @@ final readonly class HookInvoker
 {
     /** @param (\Closure(\Closure, StateStore, list<mixed>): mixed)|null $caller */
     public function __construct(
-        private ?\Closure $caller = null,
+        private ?\Closure $caller = null
     ) {
     }
 

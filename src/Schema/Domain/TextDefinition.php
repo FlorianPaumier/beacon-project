@@ -24,7 +24,7 @@ final readonly class TextDefinition implements ComponentDefinition
         public string|int|float|\Closure|null $copyableState = null,
         public Label|\Closure|null $copyMessage = null,
         public int|\Closure $copyMessageDuration = 2000,
-        private Visibility $visibility = new Visibility(),
+        private Visibility $visibility = new Visibility()
     ) {
     }
 

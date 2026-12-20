@@ -16,6 +16,7 @@ use Devgeek\BeaconAdmin\Shared\Domain\Label;
 /** @api */
 final readonly class ActionDefinition implements ComponentDefinition
 {
+    // @mago-expect lint:excessive-parameter-list
     public function __construct(
         public ComponentKey $name,
         public Ability $ability,
@@ -26,7 +27,7 @@ final readonly class ActionDefinition implements ComponentDefinition
         public bool|\Closure $disabled,
         public bool $recordRequired,
         public ?ModalDefinition $modal,
-        public ?Label $successNotification,
+        public ?Label $successNotification
     ) {
     }
 

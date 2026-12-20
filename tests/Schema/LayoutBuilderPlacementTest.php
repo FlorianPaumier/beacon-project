@@ -44,8 +44,19 @@ final class LayoutBuilderPlacementTest extends TestCase
     /** @throws \Throwable */
     public function testEveryLayoutCanBePlaced(): void
     {
-        foreach ([Grid::make(), Group::make(), Section::make(), Fieldset::make(), Flex::make(), FusedGroup::make()] as $builder) {
-            $definition = $builder->columnSpan(['lg' => 2])->columnStart(2)->columnOrder(['md' => 0])->grow(false)->toDefinition();
+        foreach ([
+            Grid::make(),
+            Group::make(),
+            Section::make(),
+            Fieldset::make(),
+            Flex::make(),
+            FusedGroup::make(),
+        ] as $builder) {
+            $definition = $builder->columnSpan(['lg' => 2])
+                ->columnStart(2)
+                ->columnOrder(['md' => 0])
+                ->grow(false)
+                ->toDefinition();
 
             static::assertInstanceOf(Placeable::class, $definition);
             $placement = $definition->placement();
@@ -85,7 +96,13 @@ final class LayoutBuilderPlacementTest extends TestCase
         static::assertSame(['default' => 1, 'lg' => 2], $default->resolvedColumns()->values);
         static::assertSame('fieldset', $default->key()->value);
 
-        $custom = Fieldset::make()->key('f')->columns(3)->bordered(false)->required()->schema([Group::make()->key('inner')])->toDefinition();
+        $custom = Fieldset::make()
+            ->key('f')
+            ->columns(3)
+            ->bordered(false)
+            ->required()
+            ->schema([Group::make()->key('inner')])
+            ->toDefinition();
 
         static::assertInstanceOf(FieldsetDefinition::class, $custom);
         static::assertSame(['default' => 1, 'lg' => 3], $custom->resolvedColumns()->values);
@@ -97,7 +114,9 @@ final class LayoutBuilderPlacementTest extends TestCase
     /** @throws \Throwable */
     public function testFlexCompiles(): void
     {
-        $flex = Flex::make([Group::make()->key('a'), Group::make()->key('b')])->from(Breakpoint::Medium)->toDefinition();
+        $flex = Flex::make([Group::make()->key('a'), Group::make()->key('b')])->from(
+            Breakpoint::Medium
+        )->toDefinition();
 
         static::assertInstanceOf(FlexDefinition::class, $flex);
         static::assertSame(Breakpoint::Medium, $flex->from);
@@ -108,7 +127,11 @@ final class LayoutBuilderPlacementTest extends TestCase
     /** @throws \Throwable */
     public function testFusedGroupCompiles(): void
     {
-        $group = FusedGroup::make([Group::make()->key('a')])->label('Price')->helperText(Label::trans('vat'))->columns(2)->toDefinition();
+        $group = FusedGroup::make([Group::make()->key('a')])
+            ->label('Price')
+            ->helperText(Label::trans('vat'))
+            ->columns(2)
+            ->toDefinition();
 
         static::assertInstanceOf(FusedGroupDefinition::class, $group);
         static::assertEquals(Label::literal('Price'), $group->label);
@@ -122,7 +145,15 @@ final class LayoutBuilderPlacementTest extends TestCase
     /** @throws \Throwable */
     public function testSectionOptionsCompile(): void
     {
-        $section = Section::make('S')->key('s')->aside()->persistCollapsed()->compact()->contained()->divided()->secondary()->toDefinition();
+        $section = Section::make('S')
+            ->key('s')
+            ->aside()
+            ->persistCollapsed()
+            ->compact()
+            ->contained()
+            ->divided()
+            ->secondary()
+            ->toDefinition();
         static::assertInstanceOf(SectionDefinition::class, $section);
 
         static::assertTrue($section->aside);

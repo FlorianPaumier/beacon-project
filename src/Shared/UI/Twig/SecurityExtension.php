@@ -18,7 +18,7 @@ use Twig\TwigFilter;
 class SecurityExtension extends AbstractExtension
 {
     public function __construct(
-        private readonly HtmlSanitizer $sanitizer,
+        private readonly HtmlSanitizer $sanitizer
     ) {
     }
 

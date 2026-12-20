@@ -39,13 +39,13 @@ final class BeaconAdminBundleTest extends TestCase
             }
         };
 
-        (new Filesystem())->remove($kernel->getProjectDir());
+        new Filesystem()->remove($kernel->getProjectDir());
         $kernel->boot();
 
         static::assertArrayHasKey('BeaconAdminBundle', $kernel->getBundles());
 
         $kernel->shutdown();
-        (new Filesystem())->remove($kernel->getProjectDir());
+        new Filesystem()->remove($kernel->getProjectDir());
     }
 
     /** @throws \Symfony\Component\Filesystem\Exception\IOException */
@@ -66,7 +66,7 @@ final class BeaconAdminBundleTest extends TestCase
                     /** @throws \LogicException|\Symfony\Component\DependencyInjection\Exception\BadMethodCallException */
                     static function (\Symfony\Component\DependencyInjection\ContainerBuilder $container): void {
                         $container->loadFromExtension('beacon_admin', ['closure_services' => ['not_a_class']]);
-                    },
+                    }
                 );
             }
 
@@ -77,14 +77,14 @@ final class BeaconAdminBundleTest extends TestCase
             }
         };
 
-        (new Filesystem())->remove($kernel->getProjectDir());
+        new Filesystem()->remove($kernel->getProjectDir());
 
         try {
             $this->expectException(\InvalidArgumentException::class);
             $this->expectExceptionMessageIsOrContains('"not_a_class"');
             $kernel->boot();
         } finally {
-            (new Filesystem())->remove($kernel->getProjectDir());
+            new Filesystem()->remove($kernel->getProjectDir());
         }
     }
 }

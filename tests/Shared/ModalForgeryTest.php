@@ -29,7 +29,10 @@ final class ModalForgeryTest extends ModalSecurityTestCase
     {
         $this->signIn('guest');
 
-        static::assertStringNotContainsString('<dialog', (string) $this->modal(['open' => true])->call('close')->render());
+        static::assertStringNotContainsString(
+            '<dialog',
+            (string) $this->modal(['open' => true])->call('close')->render()
+        );
     }
 
     /** @return iterable<string, array{string}> */
@@ -88,11 +91,15 @@ final class ModalForgeryTest extends ModalSecurityTestCase
         static::assertInstanceOf(Environment::class, $twig);
         $source = '{{ bk_render(definition) }}';
 
-        static::assertStringNotContainsString('Open</button>', $twig->createTemplate($source)->render(['definition' => $definition]));
+        static::assertStringNotContainsString('Open</button>', $twig->createTemplate($source)->render([
+            'definition' => $definition,
+        ]));
 
         $this->signIn('admin');
 
-        static::assertStringContainsString('Open</button>', $twig->createTemplate($source)->render(['definition' => $definition]));
+        static::assertStringContainsString('Open</button>', $twig->createTemplate($source)->render([
+            'definition' => $definition,
+        ]));
     }
 
     /** @throws \Throwable */

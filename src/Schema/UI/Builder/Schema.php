@@ -94,10 +94,10 @@ class Schema extends ComponentBuilder
             components: self::compileComponents($this->getChildComponentsIn(ChildSlot::Default)),
             headingLevel: HeadingLevel::of($this->headingLevel),
             statePath: null === $this->statePath ? null : StatePath::parse($this->statePath),
-            operation: $this->operation,
+            operation: $this->operation
         );
 
-        (new KeyCollisionGuard())->assertUnique($definition);
+        new KeyCollisionGuard()->assertUnique($definition);
 
         return $definition;
     }

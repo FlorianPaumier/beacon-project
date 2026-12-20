@@ -17,7 +17,7 @@ use Devgeek\BeaconAdmin\Schema\Domain\StateTree;
 final readonly class HydrateState
 {
     public function __construct(
-        private HookInvoker $invoke = new HookInvoker(),
+        private HookInvoker $invoke = new HookInvoker()
     ) {
     }
 
@@ -34,7 +34,9 @@ final readonly class HydrateState
         foreach ($declarations as $declaration) {
             $tree = $tree->with(
                 $declaration->path,
-                $source->has($declaration->path) ? $source->get($declaration->path) : $declaration->definition->defaultState(),
+                $source->has($declaration->path)
+                    ? $source->get($declaration->path)
+                    : $declaration->definition->defaultState()
             );
         }
 

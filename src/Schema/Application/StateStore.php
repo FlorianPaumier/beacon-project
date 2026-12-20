@@ -21,7 +21,7 @@ final class StateStore implements StateReader, StateWriter
 {
     private function __construct(
         private readonly \stdClass $box,
-        private readonly StatePath $container,
+        private readonly StatePath $container
     ) {
     }
 
@@ -70,7 +70,9 @@ final class StateStore implements StateReader, StateWriter
         // @mago-expect analysis:mixed-assignment
         $value = $this->get($path);
 
-        return null === $value || \is_string($value) ? $value : throw InvalidStateValue::at($path, 'a string or null', $value);
+        return null === $value || \is_string($value)
+            ? $value
+            : throw InvalidStateValue::at($path, 'a string or null', $value);
     }
 
     #[\Override]
@@ -79,7 +81,9 @@ final class StateStore implements StateReader, StateWriter
         // @mago-expect analysis:mixed-assignment
         $value = $this->get($path);
 
-        return null === $value || \is_int($value) ? $value : throw InvalidStateValue::at($path, 'an integer or null', $value);
+        return null === $value || \is_int($value)
+            ? $value
+            : throw InvalidStateValue::at($path, 'an integer or null', $value);
     }
 
     #[\Override]
@@ -88,7 +92,9 @@ final class StateStore implements StateReader, StateWriter
         // @mago-expect analysis:mixed-assignment
         $value = $this->get($path);
 
-        return null === $value || \is_bool($value) ? $value : throw InvalidStateValue::at($path, 'a bool or null', $value);
+        return null === $value || \is_bool($value)
+            ? $value
+            : throw InvalidStateValue::at($path, 'a bool or null', $value);
     }
 
     #[\Override]

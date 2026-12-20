@@ -24,10 +24,30 @@ final class GrantingVoter extends Voter
     }
 
     #[\Override]
-    protected function voteOnAttribute(string $attribute, mixed $subject, #[\SensitiveParameter] TokenInterface $token, ?Vote $vote = null): bool
-    {
-        return 'beacon.record.view' === $attribute
+    protected function voteOnAttribute(
+        string $attribute,
+        mixed $subject,
+        #[\SensitiveParameter]
+        TokenInterface $token,
+        ?Vote $vote = null
+    ): bool {
+        if ($subject instanceof \Devgeek\BeaconAdmin\Panel\UI\Panel) {
+            return
+                'beacon.record.view' === $attribute
+                && ('admin' === $token->getUserIdentifier() || 'reports' === $subject->key)
+            ;
+        }
+        if ($subject instanceof Product && 'Hidden' === $subject->name) {
+            return false;
+        }
+        if ($subject instanceof \Devgeek\BeaconAdmin\Panel\UI\Page || $subject instanceof Product) {
+            return 'admin' === $token->getUserIdentifier();
+        }
+
+        return
+            'beacon.record.view' === $attribute
             && 'admin' === $token->getUserIdentifier()
-            && (null === $subject || 'allowed' === $subject || $subject instanceof ActionRow);
+            && (null === $subject || 'allowed' === $subject || $subject instanceof ActionRow)
+        ;
     }
 }

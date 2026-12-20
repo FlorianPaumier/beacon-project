@@ -1,0 +1,27 @@
+        {% if item.failed %}
+            <p role="status">{{ 'widget.unavailable'|trans({}, 'beacon_admin') }}</p>
+        {% elseif item.data is empty %}
+            <p class="bk-muted">{{ 'widget.empty'|trans({}, 'beacon_admin') }}</p>
+        {% elseif item.kind == 'actions' %}
+            {% include '@BeaconAdmin/panel/links.html.twig' with {actions:item.data,label:item.label} %}
+        {% elseif item.kind == 'activity' %}
+            <ol>{% for time,description in item.data %}<li><span class="bk-muted">{{ time }}</span> {{ description }}</li>{% endfor %}</ol>
+        {% elseif item.kind == 'chart' and item.data.chart.template is defined %}
+            {% include item.data.chart.template with {chart:item.data.chart,label:item.label} only %}
+        {% elseif item.kind == 'table' %}
+            <div class="bk-ta-wrap"><table class="bk-ta">
+                {% for row in item.data %}
+                    {% if loop.first %}<thead><tr>{% for key in row|keys %}<th scope="col">{{ key }}</th>{% endfor %}</tr></thead>{% endif %}
+                    <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+                {% endfor %}
+            </table></div>
+        {% else %}
+            <dl>{% for key,value in item.data %}
+                <dt>{{ key }}</dt><dd class="{{ item.kind == 'stats' ? 'bk-stat' : '' }}">
+                {% if value.history is defined %}
+                    {% include '@BeaconAdmin/widget/statistic.html.twig' with {stat:value} %}
+                {% else %}{{ value ?? '—' }}{% endif %}
+                {% if item.kind == 'chart' %}<meter aria-label="{{ key }}" min="0" max="{{ max(1,max(item.data)) }}" value="{{ value }}"></meter>{% endif %}
+                </dd>
+            {% endfor %}</dl>
+        {% endif %}

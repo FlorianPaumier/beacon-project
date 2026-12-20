@@ -23,7 +23,7 @@ final readonly class StateField implements ComponentDefinition, HoldsState
         private StatePolicy $policy = new StatePolicy(),
         private ?\Closure $afterHydrated = null,
         private ?\Closure $dehydrateUsing = null,
-        private Visibility $visibility = new Visibility(),
+        private Visibility $visibility = new Visibility()
     ) {
     }
 

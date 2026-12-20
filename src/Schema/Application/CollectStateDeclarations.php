@@ -17,7 +17,7 @@ use Devgeek\BeaconAdmin\Schema\Domain\StateDeclaration;
 final readonly class CollectStateDeclarations
 {
     public function __construct(
-        private ComponentWalker $walker = new ComponentWalker(),
+        private ComponentWalker $walker = new ComponentWalker()
     ) {
     }
 
@@ -35,7 +35,12 @@ final readonly class CollectStateDeclarations
                 continue;
             }
 
-            $declarations[] = new StateDeclaration($placed->statePath, $placed->path, $placed->definition, $placed->ancestors);
+            $declarations[] = new StateDeclaration(
+                $placed->statePath,
+                $placed->path,
+                $placed->definition,
+                $placed->ancestors
+            );
         }
 
         return $declarations;

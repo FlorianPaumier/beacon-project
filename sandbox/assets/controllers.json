@@ -1,0 +1,60 @@
+{
+    "controllers": {
+        "@devgeek/beacon-admin": {
+            "condition": {
+                "enabled": true,
+                "fetch": "lazy"
+            },
+            "copy": {
+                "enabled": true,
+                "fetch": "lazy"
+            },
+            "disabled-guard": {
+                "enabled": true,
+                "fetch": "lazy"
+            },
+            "modal": {
+                "enabled": true,
+                "fetch": "lazy"
+            },
+            "repeater": {
+                "enabled": true,
+                "fetch": "lazy"
+            },
+            "schema": {
+                "enabled": true,
+                "fetch": "lazy"
+            },
+            "section": {
+                "enabled": true,
+                "fetch": "lazy"
+            },
+            "tabs": {
+                "enabled": true,
+                "fetch": "lazy"
+            },
+            "upload": {
+                "enabled": true,
+                "fetch": "lazy"
+            },
+            "field": {
+                "enabled": true,
+                "fetch": "lazy"
+            },
+            "panel": {
+                "enabled": true,
+                "fetch": "lazy"
+            }
+        },
+        "@symfony/ux-live-component": {
+            "live": {
+                "enabled": true,
+                "fetch": "eager",
+                "autoimport": {
+                    "@symfony/ux-live-component/dist/live.min.css": true
+                }
+            }
+        }
+    },
+    "entrypoints": []
+}

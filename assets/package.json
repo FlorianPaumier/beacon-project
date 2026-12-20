@@ -23,6 +23,11 @@
                 "fetch": "lazy",
                 "enabled": true
             },
+            "repeater": {
+                "main": "dist/controllers/repeater_controller.js",
+                "fetch": "lazy",
+                "enabled": true
+            },
             "schema": {
                 "main": "dist/controllers/schema_controller.js",
                 "fetch": "lazy",
@@ -35,6 +40,21 @@
             },
             "tabs": {
                 "main": "dist/controllers/tabs_controller.js",
+                "fetch": "lazy",
+                "enabled": true
+            },
+            "upload": {
+                "main": "dist/controllers/upload_controller.js",
+                "fetch": "lazy",
+                "enabled": true
+            },
+            "field": {
+                "main": "dist/controllers/field_controller.js",
+                "fetch": "lazy",
+                "enabled": true
+            },
+            "panel": {
+                "main": "dist/controllers/panel_controller.js",
                 "fetch": "lazy",
                 "enabled": true
             }

@@ -1,0 +1,2 @@
+{% set language = app.request.locale|default('en')|replace({'_': '-'}) -%}
+lang="{{ language }}" dir="{{ language|split('-')|first|lower in ['ar','fa','he','ur'] ? 'rtl' : 'ltr' }}"

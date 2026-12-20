@@ -31,13 +31,25 @@ final class LayoutRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testAPlacedChildIsWrappedInACell(): void
     {
-        $html = $this->render(Grid::make(['default' => 1, 'lg' => 3])->key('g')->schema([
-            Section::make('Details')->key('details')->columnSpan(['lg' => 2])->columnStart(1)->columnOrder(['md' => 2]),
-            Section::make('Meta')->key('meta'),
-            Section::make('Wide')->key('wide')->columnSpanFull(),
-        ])->toDefinition());
+        $html = $this->render(
+            Grid::make(['default' => 1, 'lg' => 3])
+                ->key('g')
+                ->schema([
+                    Section::make('Details')
+                        ->key('details')
+                        ->columnSpan(['lg' => 2])
+                        ->columnStart(1)
+                        ->columnOrder(['md' => 2]),
+                    Section::make('Meta')->key('meta'),
+                    Section::make('Wide')->key('wide')->columnSpanFull(),
+                ])
+                ->toDefinition()
+        );
 
-        static::assertStringContainsString('<div class="bk-cell" style="--bk-span-lg: 2; --bk-start: 1; --bk-order-md: 2">', $html);
+        static::assertStringContainsString(
+            '<div class="bk-cell" style="--bk-span-lg: 2; --bk-start: 1; --bk-order-md: 2">',
+            $html
+        );
         static::assertStringContainsString('class="bk-cell bk-cell--full"', $html);
         static::assertSame(2, substr_count($html, needle: 'class="bk-cell'));
     }
@@ -45,7 +57,12 @@ final class LayoutRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testAHiddenPlacedChildLeavesNoCell(): void
     {
-        $html = $this->render(Grid::make()->key('g')->schema([Section::make('A')->key('a')->columnSpan(2)->hidden()])->toDefinition());
+        $html = $this->render(
+            Grid::make()
+                ->key('g')
+                ->schema([Section::make('A')->key('a')->columnSpan(2)->hidden()])
+                ->toDefinition()
+        );
 
         static::assertStringNotContainsString('bk-cell', $html);
     }
@@ -53,10 +70,15 @@ final class LayoutRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testFlexWrapsEveryChildAndRespectsGrow(): void
     {
-        $html = $this->render(Flex::make([
-            Section::make('Main')->key('main'),
-            Section::make('Aside')->key('aside')->grow(false),
-        ])->key('f')->from(Breakpoint::Medium)->toDefinition());
+        $html = $this->render(
+            Flex::make([
+                Section::make('Main')->key('main'),
+                Section::make('Aside')->key('aside')->grow(false),
+            ])
+                ->key('f')
+                ->from(Breakpoint::Medium)
+                ->toDefinition()
+        );
 
         static::assertStringContainsString('class="bk-component bk-flex bk-flex--from-md"', $html);
         static::assertSame(2, substr_count($html, needle: 'class="bk-flex-item'));
@@ -67,10 +89,19 @@ final class LayoutRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testFieldsetHasALegendTwoColumnsAndARequiredMark(): void
     {
-        $html = $this->render(Fieldset::make('Address <b>')->key('addr')->required()->schema([Group::make()->key('inner')])->toDefinition());
+        $html = $this->render(
+            Fieldset::make('Address <b>')
+                ->key('addr')
+                ->required()
+                ->schema([Group::make()->key('inner')])
+                ->toDefinition()
+        );
 
         static::assertStringContainsString('<fieldset class="bk-component bk-fieldset" id="bk-addr">', $html);
-        static::assertStringContainsString('<legend>Address &lt;b&gt;<span class="bk-required" aria-hidden="true">*</span></legend>', $html);
+        static::assertStringContainsString(
+            '<legend>Address &lt;b&gt;<span class="bk-required" aria-hidden="true">*</span></legend>',
+            $html
+        );
         static::assertStringContainsString('--bk-columns: 1; --bk-columns-lg: 2', $html);
         static::assertStringContainsString('id="bk-addr.inner"', $html);
     }
@@ -88,10 +119,18 @@ final class LayoutRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testFusedGroupSharesOneLabelAndHelpText(): void
     {
-        $html = $this->render(FusedGroup::make([Group::make()->key('amount'), Group::make()->key('currency')])
-            ->key('price')->label('Price')->helperText('Excl. VAT')->toDefinition());
+        $html = $this->render(
+            FusedGroup::make([Group::make()->key('amount'), Group::make()->key('currency')])
+                ->key('price')
+                ->label('Price')
+                ->helperText('Excl. VAT')
+                ->toDefinition()
+        );
 
-        static::assertStringContainsString('<fieldset class="bk-component bk-fused" id="bk-price" aria-describedby="bk-price-help">', $html);
+        static::assertStringContainsString(
+            '<fieldset class="bk-component bk-fused" id="bk-price" aria-describedby="bk-price-help">',
+            $html
+        );
         static::assertStringContainsString('<legend>Price</legend>', $html);
         static::assertStringContainsString('<p class="bk-muted" id="bk-price-help">Excl. VAT</p>', $html);
         static::assertStringContainsString('--bk-columns: 2', $html);
@@ -119,7 +158,7 @@ final class LayoutRenderTest extends DefinitionTestCase
     {
         $html = $this->render(
             Fieldset::make(static fn (string $who): string => 'For '.$who)->key('f')->toDefinition(),
-            EvaluationContext::empty()->withNamed('who', 'Ada'),
+            EvaluationContext::empty()->withNamed('who', 'Ada')
         );
 
         static::assertStringContainsString('<legend>For Ada</legend>', $html);
@@ -128,7 +167,14 @@ final class LayoutRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testRequiredMustBeABool(): void
     {
-        $this->assertRenderFails(Fieldset::make('A')->key('f')->required(static fn (): string => 'yes')->toDefinition(), InvalidDefinitionValue::class, 'Fieldset "f": "required" must be a bool');
+        $this->assertRenderFails(
+            Fieldset::make('A')
+                ->key('f')
+                ->required(static fn (): string => 'yes')
+                ->toDefinition(),
+            InvalidDefinitionValue::class,
+            'Fieldset "f": "required" must be a bool'
+        );
     }
 
     /** @throws \Throwable */

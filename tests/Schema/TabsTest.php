@@ -20,7 +20,10 @@ final class TabsTest extends DefinitionTestCase
     {
         return Tabs::make('Account')->key('account')->tabs([
             Tab::make('Profile')->key('profile')->schema([Text::make('Name')->key('name')]),
-            Tab::make('Billing')->key('billing')->badge(3)->schema([Text::make('VAT')->key('vat')]),
+            Tab::make('Billing')
+                ->key('billing')
+                ->badge(3)
+                ->schema([Text::make('VAT')->key('vat')]),
         ]);
     }
 
@@ -34,10 +37,22 @@ final class TabsTest extends DefinitionTestCase
         static::assertStringContainsString('aria-label="Account"', $html);
         static::assertStringContainsString('id="bk-account.profile-tab"', $html);
         static::assertStringContainsString('aria-controls="bk-account.profile"', $html);
-        static::assertMatchesRegularExpression('#id="bk-account.profile-tab"[^>]*aria-selected="true"[^>]*tabindex="0"#', $html);
-        static::assertMatchesRegularExpression('#id="bk-account.billing-tab"[^>]*aria-selected="false"[^>]*tabindex="-1"#', $html);
-        static::assertMatchesRegularExpression('#id="bk-account.profile" aria-labelledby="bk-account.profile-tab" tabindex="0">#', $html);
-        static::assertMatchesRegularExpression('#id="bk-account.billing" aria-labelledby="bk-account.billing-tab" tabindex="0" hidden>#', $html);
+        static::assertMatchesRegularExpression(
+            '#id="bk-account.profile-tab"[^>]*aria-selected="true"[^>]*tabindex="0"#',
+            $html
+        );
+        static::assertMatchesRegularExpression(
+            '#id="bk-account.billing-tab"[^>]*aria-selected="false"[^>]*tabindex="-1"#',
+            $html
+        );
+        static::assertMatchesRegularExpression(
+            '#id="bk-account.profile" aria-labelledby="bk-account.profile-tab" tabindex="0">#',
+            $html
+        );
+        static::assertMatchesRegularExpression(
+            '#id="bk-account.billing" aria-labelledby="bk-account.billing-tab" tabindex="0" hidden>#',
+            $html
+        );
         static::assertStringContainsString('id="bk-account.profile.name"', $html);
         static::assertStringContainsString('id="bk-account.billing.vat"', $html);
         static::assertStringContainsString('bk-badge', $html);
@@ -83,11 +98,17 @@ final class TabsTest extends DefinitionTestCase
         $boom = static function (): never {
             throw new \LogicException('evaluated');
         };
-        $tabs = Tabs::make()->key('t')->activeTab(2)->tabs([
-            Tab::make($boom)->key('gone')->hidden()->schema([Text::make($boom)->key('inner')]),
-            Tab::make('One')->key('one'),
-            Tab::make('Two')->key('two')->visible(static fn (string $role): bool => 'admin' === $role),
-        ]);
+        $tabs = Tabs::make()
+            ->key('t')
+            ->activeTab(2)
+            ->tabs([
+                Tab::make($boom)
+                    ->key('gone')
+                    ->hidden()
+                    ->schema([Text::make($boom)->key('inner')]),
+                Tab::make('One')->key('one'),
+                Tab::make('Two')->key('two')->visible(static fn (string $role): bool => 'admin' === $role),
+            ]);
 
         $admin = $this->render($tabs->toDefinition(), EvaluationContext::empty()->withNamed('role', 'admin'));
         $guest = $this->render($tabs->toDefinition(), EvaluationContext::empty()->withNamed('role', 'guest'));
@@ -101,17 +122,42 @@ final class TabsTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testNoVisibleTabRendersNothing(): void
     {
-        static::assertSame('', $this->render(Tabs::make()->key('t')->tabs([Tab::make('A')->key('a')->hidden()])->toDefinition()));
-        static::assertSame('', $this->render(Tabs::make()->key('t')->hidden()->tabs([Tab::make('A')->key('a')])->toDefinition()));
+        static::assertSame(
+            '',
+            $this->render(
+                Tabs::make()
+                    ->key('t')
+                    ->tabs([Tab::make('A')->key('a')->hidden()])
+                    ->toDefinition()
+            )
+        );
+        static::assertSame(
+            '',
+            $this->render(
+                Tabs::make()
+                    ->key('t')
+                    ->hidden()
+                    ->tabs([Tab::make('A')->key('a')])
+                    ->toDefinition()
+            )
+        );
     }
 
     /** @throws \Throwable */
     public function testLabelsBadgesAndContentAreEscaped(): void
     {
         $xss = '<script>alert(1)</script>';
-        $html = $this->render(Tabs::make($xss)->key('t')->tabs([
-            Tab::make($xss)->key('a')->badge($xss)->schema([Text::make($xss)->key('x')]),
-        ])->toDefinition());
+        $html = $this->render(
+            Tabs::make($xss)
+                ->key('t')
+                ->tabs([
+                    Tab::make($xss)
+                        ->key('a')
+                        ->badge($xss)
+                        ->schema([Text::make($xss)->key('x')]),
+                ])
+                ->toDefinition()
+        );
 
         static::assertStringNotContainsString('<script>', $html);
         static::assertStringContainsString('aria-label="&lt;script&gt;alert(1)&lt;/script&gt;"', $html);
@@ -121,13 +167,19 @@ final class TabsTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testTabsInsideASchemaAndNestedTabs(): void
     {
-        $html = $this->render(Schema::make()->components([
-            Group::make()->key('g')->schema([
-                Tabs::make()->key('outer')->tabs([
-                    Tab::make('A')->key('a')->schema([Tabs::make()->key('inner')->tabs([Tab::make('B')->key('b')])]),
-                ]),
-            ]),
-        ])->toDefinition());
+        $html = $this->render(
+            Schema::make()
+                ->components([
+                    Group::make()->key('g')->schema([
+                        Tabs::make()->key('outer')->tabs([
+                            Tab::make('A')->key('a')->schema([Tabs::make()->key('inner')->tabs([Tab::make('B')->key(
+                                'b'
+                            )])]),
+                        ]),
+                    ]),
+                ])
+                ->toDefinition()
+        );
 
         static::assertStringContainsString('id="bk-g.outer.a.inner.b"', $html);
     }
@@ -137,7 +189,7 @@ final class TabsTest extends DefinitionTestCase
     {
         $definition = new TabsDefinition(
             key: new \Devgeek\BeaconAdmin\Shared\Domain\ComponentKey('t'),
-            slots: new \Devgeek\BeaconAdmin\Schema\Domain\ChildSlots(default: [Group::make()->key('g')->toDefinition()]),
+            slots: new \Devgeek\BeaconAdmin\Schema\Domain\ChildSlots(default: [Group::make()->key('g')->toDefinition()])
         );
 
         $this->assertRenderFails($definition, \InvalidArgumentException::class, 'only tabs can be placed in tabs');

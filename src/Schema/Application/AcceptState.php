@@ -25,7 +25,7 @@ final readonly class AcceptState
 {
     public function __construct(
         private ResolveVisibility $visibility,
-        private ?Operation $operation = null,
+        private ?Operation $operation = null
     ) {
     }
 
@@ -69,7 +69,7 @@ final readonly class AcceptState
         foreach ($locked as $declaration) {
             $store->set(
                 '/'.$declaration->path->value,
-                $baseline->has($declaration->path) ? $baseline->get($declaration->path) : null,
+                $baseline->has($declaration->path) ? $baseline->get($declaration->path) : null
             );
         }
 
@@ -84,8 +84,13 @@ final readonly class AcceptState
      * @throws UnknownStatePath
      * @throws \InvalidArgumentException
      */
-    private function accept(array $node, string $prefix, array $declared, array $containers, StateTree $accepted): StateTree
-    {
+    private function accept(
+        array $node,
+        string $prefix,
+        array $declared,
+        array $containers,
+        StateTree $accepted
+    ): StateTree {
         // @mago-expect analysis:mixed-assignment
         foreach ($node as $key => $value) {
             $segment = (string) $key;
@@ -123,7 +128,11 @@ final readonly class AcceptState
      */
     private function isLocked(StateDeclaration $declaration, StateStore $store): bool
     {
-        $context = ResolveVisibility::context($store->within($declaration->path), $this->operation, $declaration->definition->key());
+        $context = ResolveVisibility::context(
+            $store->within($declaration->path),
+            $this->operation,
+            $declaration->definition->key()
+        );
 
         // Hidden first, and it short-circuits: the browser never saw a hidden field, so it cannot write it,
         // and no rule of a hidden subtree is evaluated.

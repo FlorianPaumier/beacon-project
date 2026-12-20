@@ -14,7 +14,7 @@ final readonly class PaletteSeed
     /** @param array<int, CssColor> $shades */
     private function __construct(
         public ?CssColor $base,
-        public array $shades = [],
+        public array $shades = []
     ) {
     }
 

@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+export APP_ENV=dev
+APP_SECRET=$(php -r 'echo bin2hex(random_bytes(32));')
+export APP_SECRET
+composer install --no-interaction
+php bin/console importmap:install
+php bin/reset.php --upgrade
+exec php -S 127.0.0.1:8196 -t public

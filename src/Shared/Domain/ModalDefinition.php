@@ -30,7 +30,7 @@ final readonly class ModalDefinition
         public bool|\Closure $alert = false,
         public bool|\Closure $closeButton = true,
         public bool|\Closure $closeByClickingAway = true,
-        public bool|\Closure $closeByEscaping = true,
+        public bool|\Closure $closeByEscaping = true
     ) {
     }
 }

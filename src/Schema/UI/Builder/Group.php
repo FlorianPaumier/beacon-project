@@ -111,7 +111,7 @@ class Group extends ComponentBuilder implements DefinesComponent
             disablement: $this->toDisablement(),
             placement: $this->getPlacement(),
             inheritsKey: $this->inheritsKey,
-            columns: $this->columns,
+            columns: $this->columns
         );
     }
 }

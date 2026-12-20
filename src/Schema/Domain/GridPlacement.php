@@ -28,7 +28,7 @@ final readonly class GridPlacement
         public bool $grow = true,
         public Alignment|\Closure|null $alignment = null,
         public Width|\Closure|null $width = null,
-        public VerticalAlignment|\Closure|null $verticalAlignment = null,
+        public VerticalAlignment|\Closure|null $verticalAlignment = null
     ) {
         $this->order = $order ?? new ResponsiveValue(minimum: 0);
     }
@@ -36,6 +36,14 @@ final readonly class GridPlacement
     /** Whether a grid needs to wrap the component in a cell. */
     public function isPlaced(): bool
     {
-        return $this->full || !$this->span->isEmpty() || !$this->start->isEmpty() || !$this->order->isEmpty() || null !== $this->alignment || null !== $this->width || null !== $this->verticalAlignment;
+        return
+            $this->full
+            || !$this->span->isEmpty()
+            || !$this->start->isEmpty()
+            || !$this->order->isEmpty()
+            || null !== $this->alignment
+            || null !== $this->width
+            || null !== $this->verticalAlignment
+        ;
     }
 }

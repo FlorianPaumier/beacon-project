@@ -19,7 +19,11 @@ final readonly class AbilityReference
     public static function encode(Ability $ability): string
     {
         if (!$ability instanceof \UnitEnum) {
-            throw new \InvalidArgumentException(\sprintf('%s must be implemented by an enum, got %s.', Ability::class, $ability::class));
+            throw new \InvalidArgumentException(\sprintf(
+                '%s must be implemented by an enum, got %s.',
+                Ability::class,
+                $ability::class
+            ));
         }
 
         return $ability::class.'::'.$ability->name;
@@ -47,7 +51,6 @@ final readonly class AbilityReference
                 return null;
             }
 
-            // @mago-expect analysis:non-existent-method,mixed-assignment
             $value = $enum->getCase($case)->getValue();
         } catch (\ReflectionException) {
             return null;

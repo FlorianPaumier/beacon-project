@@ -21,7 +21,7 @@ final readonly class BadgeDefinition
         public Color|\Closure $color,
         public Icon|IconAlias|\Closure|null $icon = null,
         public IconPosition|\Closure $iconPosition = IconPosition::Before,
-        public bool|\Closure $hiddenLabel = false,
+        public bool|\Closure $hiddenLabel = false
     ) {
     }
 }

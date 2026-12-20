@@ -12,6 +12,7 @@ use Devgeek\BeaconAdmin\Shared\Domain\Width;
 final readonly class ModalDefinition
 {
     /** @param list<ComponentDefinition> $components */
+    // @mago-expect lint:excessive-parameter-list
     public function __construct(
         public array $components,
         public Label|\Closure|null $heading = null,
@@ -20,7 +21,7 @@ final readonly class ModalDefinition
         public ?string $template = null,
         public ?Width $width = null,
         public bool $slideOver = false,
-        public bool $readOnly = false,
+        public bool $readOnly = false
     ) {
     }
 }

@@ -17,7 +17,7 @@ final readonly class ClientCondition
     private function __construct(
         public string $path,
         public ClientComparison $comparison,
-        public array $values = [],
+        public array $values = []
     ) {
     }
 

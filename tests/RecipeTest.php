@@ -57,7 +57,7 @@ final class RecipeTest extends TestCase
     public function testEveryOptionTheRecipeMentionsIsAKnownConfigurationKey(): void
     {
         $yaml = (string) file_get_contents(self::DIRECTORY.'/config/packages/beacon_admin.yaml');
-        $root = (new BeaconAdminBundle())->getContainerExtension();
+        $root = new BeaconAdminBundle()->getContainerExtension();
         static::assertNotNull($root);
         static::assertSame('beacon_admin', $root->getAlias());
 

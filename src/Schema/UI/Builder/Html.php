@@ -61,7 +61,7 @@ class Html extends ComponentBuilder implements DefinesComponent
             key: $this->getKey() ?? $fallbackKey ?? new ComponentKey($this->getKeyPrefix()),
             content: $this->content,
             visibility: $this->toVisibility(),
-            placement: $this->getPlacement(),
+            placement: $this->getPlacement()
         );
     }
 }

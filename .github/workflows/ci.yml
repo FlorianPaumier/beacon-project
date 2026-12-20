@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [v0.1, v0.2, v0.3]
+    branches: [main, 'codex/**', v0.1, v0.2, v0.3]
   pull_request:
-    branches: [v0.1, v0.2, v0.3]
+    branches: [main, v0.1, v0.2, v0.3]
   # Called by release.yml when a v* tag is pushed.
   workflow_call:
   workflow_dispatch:
@@ -55,6 +55,7 @@ jobs:
     name: Architecture
     steps:
       - uses: actions/checkout@v4
+      - run: python3 tools/api-inventory.py --check
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
@@ -81,17 +82,104 @@ jobs:
           git status --porcelain assets/dist
           test -z "$(git status --porcelain assets/dist)"
 
+  installation:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - php: '8.4'
+            framework: '7.4'
+          - php: '8.5'
+            framework: '8.1'
+          - php: '8.6'
+            framework: '8.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: intl, pdo_sqlite
+          tools: composer:v2
+          coverage: none
+      - run: sh tools/smoke-install.sh "${{ matrix.framework }}"
+      - run: sh tools/smoke-install.sh "${{ matrix.framework }}" --upgrade
+
+  browser:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: var/beacon/sandbox
+    env:
+      APP_ENV: test
+      APP_SECRET: sandbox-ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract owner evaluation
+        working-directory: .
+        run: |
+          python3 tools/package-evaluation.py
+          unzip -q var/beacon-evaluation.zip -d var
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: intl, pdo_sqlite
+          tools: composer:v2
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer audit --locked
+      - run: php bin/console importmap:install
+      - run: php bin/benchmark.php
+      - run: php tests/fixtures.php
+      - run: sh ../tools/package-preview.sh
+      - run: npm ci
+      - run: npx playwright install chromium firefox webkit
+      - run: npm test -- --config=playwright.owner.config.js
+      - run: npm test
+      - name: Verify core workflows in Firefox and WebKit
+        run: |
+          workflows='category edits validate|tenant live writes|order product links|reporting widgets filter|product transfers preview'
+          npm test -- --browser firefox --grep "$workflows"
+          npm test -- --browser webkit --grep "$workflows"
+      - name: Verify production assets in the extracted sandbox
+        env:
+          APP_ENV: prod
+          APP_DEBUG: '0'
+        run: |
+          php bin/console asset-map:compile
+          php bin/console cache:warmup
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          manifest = json.loads(Path("public/assets/manifest.json").read_text())
+          for asset in ("styles/themes/light.css", "controllers/modal_controller.js"):
+              path = manifest["@devgeek/beacon-admin/dist/" + asset]
+              if not Path("public" + path).is_file():
+                  raise SystemExit(f"Missing compiled asset: {path}")
+              print(path)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-failures
+          path: var/beacon/sandbox/test-results/
+
   # Gate job — all matrix jobs must pass for this single check to pass.
   # Use this job name in branch protection rules.
   ci-pass:
-    needs: [test, architecture, assets]
+    needs: [test, architecture, assets, installation, browser]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Verify all matrix jobs passed
-        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
         run: |
-          echo "One or more matrix jobs failed. CI cannot pass."
+          echo "A required CI job failed, was cancelled or was skipped."
           exit 1
       - name: CI passed
         run: echo "All CI checks passed"

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Devgeek\BeaconAdmin\Shared\UI\Twig;
 
+use Devgeek\BeaconAdmin\Shared\Domain\Contract\SizeAwareIcon;
 use Devgeek\BeaconAdmin\Shared\Domain\Icon as IconValue;
 use Devgeek\BeaconAdmin\Shared\Domain\IconRegistry;
 use Devgeek\BeaconAdmin\Shared\Domain\IconSize;
@@ -22,12 +23,12 @@ class Icon
 {
     public ?string $name = null;
     public ?string $alias = null;
-    public ?IconValue $icon = null;
+    public IconValue|SizeAwareIcon|null $icon = null;
     public IconSize $size = IconSize::Medium;
 
     public function __construct(
         private readonly IconRegistry $registry,
-        private readonly Environment $twig,
+        private readonly Environment $twig
     ) {
     }
 
@@ -43,12 +44,18 @@ class Icon
      */
     public function getResolved(): IconValue
     {
-        return match (true) {
+        $resolved = match (true) {
+            $this->icon instanceof SizeAwareIcon => IconValue::from($this->icon->getIconForSize($this->size)),
             null !== $this->icon => $this->icon,
             null !== $this->alias => $this->registry->resolveKey($this->alias),
             null !== $this->name => IconValue::named($this->name),
-            default => throw new \LogicException('An icon needs a "name", an "alias" or an "icon".'),
+            default => throw new \LogicException('An icon needs a "name", an "alias" or an "icon".')
         };
+        if (null !== $resolved->url && !UrlPolicy::allows($resolved->url)) {
+            throw new \InvalidArgumentException('An image icon must use a relative URL, http or https.');
+        }
+
+        return $resolved;
     }
 
     /**
@@ -57,13 +64,7 @@ class Icon
      */
     public function getImageUrl(): string
     {
-        $url = $this->getResolved()->url ?? '';
-
-        if (!UrlPolicy::allows($url)) {
-            throw new \InvalidArgumentException('An image icon must use a relative URL, http or https.');
-        }
-
-        return $url;
+        return $this->getResolved()->url ?? '';
     }
 
     public function canDraw(): bool

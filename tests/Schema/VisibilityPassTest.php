@@ -55,19 +55,33 @@ final class VisibilityPassTest extends DefinitionTestCase
             return false;
         };
         $under = 0;
-        $schema = Schema::make()->components([
-            Group::make()->key('hidden')->hidden()->schema([
-                Group::make()->key('inner')->hidden(static function () use (&$under): bool {
-                    ++$under;
+        $schema = Schema::make()
+            ->components([
+                Group::make()
+                    ->key('hidden')
+                    ->hidden()
+                    ->schema([
+                        Group::make()->key('inner')->hidden(static function () use (&$under): bool {
+                            ++$under;
 
-                    return false;
-                }),
-            ]),
-            Group::make()->key('locked')->disabled()->schema([
-                Group::make()->key('child')->hidden($counted)->schema([Text::make('x')->key('text')]),
-            ]),
-            Group::make()->key('empty')->hiddenWhenAllChildComponentsHidden()->schema([Text::make('x')->key('gone')->hidden()]),
-        ])->toDefinition();
+                            return false;
+                        }),
+                    ]),
+                Group::make()
+                    ->key('locked')
+                    ->disabled()
+                    ->schema([
+                        Group::make()
+                            ->key('child')
+                            ->hidden($counted)
+                            ->schema([Text::make('x')->key('text')]),
+                    ]),
+                Group::make()
+                    ->key('empty')
+                    ->hiddenWhenAllChildComponentsHidden()
+                    ->schema([Text::make('x')->key('gone')->hidden()]),
+            ])
+            ->toDefinition();
 
         $pass = $this->resolver()->resolve($schema, $this->context());
 
@@ -86,7 +100,9 @@ final class VisibilityPassTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testAHiddenComponentIsNotDisabledByItsOwnCondition(): void
     {
-        $schema = Schema::make()->components([Group::make()->key('g')->hidden()->disabled()])->toDefinition();
+        $schema = Schema::make()
+            ->components([Group::make()->key('g')->hidden()->disabled()])
+            ->toDefinition();
 
         $pass = $this->resolver()->resolve($schema, $this->context());
 
@@ -102,17 +118,25 @@ final class VisibilityPassTest extends DefinitionTestCase
      */
     public function testAClientHiddenFieldIsStillSubmittedButAServerHiddenOneIsIgnored(): void
     {
-        $serverHidden = new GroupDefinition(new ComponentKey('server'), slots: new ChildSlots(default: [new StateField('vat', 'vat')]), visibility: new Visibility(whenTruthy: ['is_company']));
-        $clientHidden = new GroupDefinition(new ComponentKey('client'), slots: new ChildSlots(default: [new StateField('other', 'other')]), visibility: new Visibility(browser: ClientCondition::equals('type', 'other')));
+        $serverHidden = new GroupDefinition(
+            new ComponentKey('server'),
+            slots: new ChildSlots(default: [new StateField('vat', 'vat')]),
+            visibility: new Visibility(whenTruthy: ['is_company'])
+        );
+        $clientHidden = new GroupDefinition(
+            new ComponentKey('client'),
+            slots: new ChildSlots(default: [new StateField('other', 'other')]),
+            visibility: new Visibility(browser: ClientCondition::equals('type', 'other'))
+        );
         $schema = new SchemaDefinition([$serverHidden, $clientHidden]);
         $state = new StateTree(['is_company' => false, 'type' => 'person', 'vat' => 'FR123', 'other' => 'kept']);
 
         $pass = $this->resolver()->resolve($schema, $this->context($state->toArray()));
-        $data = (new DehydrateState())(
-            (new CollectStateDeclarations())($schema),
+        $data = new DehydrateState()(
+            new CollectStateDeclarations()($schema),
             $state,
             /** @throws \OutOfBoundsException */
-            static fn (StateDeclaration $declaration): bool => $pass->isHidden($declaration->component),
+            static fn (StateDeclaration $declaration): bool => $pass->isHidden($declaration->component)
         );
 
         static::assertSame(['other' => 'kept'], $data->toArray());
@@ -121,9 +145,15 @@ final class VisibilityPassTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testAPassUsesTheKeysOfTheWalkerAndRefusesAnUnknownPath(): void
     {
-        $schema = Schema::make()->components([
-            Group::make()->key('wrapper')->nonInheritableKey()->hidden()->schema([Text::make('x')->key('city')]),
-        ])->toDefinition();
+        $schema = Schema::make()
+            ->components([
+                Group::make()
+                    ->key('wrapper')
+                    ->nonInheritableKey()
+                    ->hidden()
+                    ->schema([Text::make('x')->key('city')]),
+            ])
+            ->toDefinition();
 
         $pass = $this->resolver()->resolve($schema, $this->context());
 

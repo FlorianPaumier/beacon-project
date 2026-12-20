@@ -11,15 +11,16 @@ final readonly class ModalFormRequest
 {
     /**
      * @param list<ComponentDefinition> $components
-     * @param array<string, mixed> $initialData
+     * @param array<string, mixed>      $initialData
      */
+    // @mago-expect lint:excessive-parameter-list
     public function __construct(
         public string $key,
         public array $components,
         public array $initialData = [],
         public ?object $record = null,
         public bool $readOnly = false,
-        public ?string $template = null,
+        public ?string $template = null
     ) {
     }
 }

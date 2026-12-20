@@ -75,7 +75,13 @@ final class StaticContentBuilderTest extends TestCase
     /** @throws \Throwable */
     public function testEmptyStateCompilesToADefinition(): void
     {
-        $empty = EmptyState::make('No projects')->key('none')->description('Create one')->icon('lucide:folder')->compact()->contained(false)->hidden();
+        $empty = EmptyState::make('No projects')
+            ->key('none')
+            ->description('Create one')
+            ->icon('lucide:folder')
+            ->compact()
+            ->contained(false)
+            ->hidden();
         $definition = $empty->toDefinition();
 
         static::assertInstanceOf(EmptyStateDefinition::class, $definition);
@@ -96,7 +102,12 @@ final class StaticContentBuilderTest extends TestCase
     /** @throws \Throwable */
     public function testTextCompilesToADefinition(): void
     {
-        $text = Text::make('Hello')->key('hi')->color('success')->weight(TextWeight::Bold)->size(TextSize::Large)->badge();
+        $text = Text::make('Hello')
+            ->key('hi')
+            ->color('success')
+            ->weight(TextWeight::Bold)
+            ->size(TextSize::Large)
+            ->badge();
         $definition = $text->toDefinition();
 
         static::assertInstanceOf(TextDefinition::class, $definition);

@@ -23,7 +23,7 @@ final readonly class ViewDefinition implements ComponentDefinition
         public string $template,
         public array $data = [],
         private ChildSlots $slots = new ChildSlots(),
-        private Visibility $visibility = new Visibility(),
+        private Visibility $visibility = new Visibility()
     ) {
         if ('' === $template) {
             throw new \InvalidArgumentException('A view needs a template name.');

@@ -1,0 +1,74 @@
+{% use 'form_div_layout.html.twig' %}
+
+{% block form_row %}
+    <div class="bk-fo-field">
+        {{ form_label(form) }}
+        {% set descriptions = (attr['aria-describedby']|default('') ~ (help ? ' ' ~ id ~ '_help' : '') ~ (errors|length ? ' ' ~ id ~ '_errors' : ''))|trim %}
+        {% set widget_attr = descriptions ? attr|merge({'aria-describedby': descriptions}) : attr %}
+        {% if errors|length %}{% set widget_attr = widget_attr|merge({'aria-invalid': 'true'}) %}{% endif %}
+        {{ form_widget(form, {attr: widget_attr}) }}
+        {{ form_help(form) }}
+        {{ form_errors(form) }}
+    </div>
+{% endblock %}
+
+{% block form_widget_simple %}
+    {% if type|default('text') != 'hidden' %}
+        {% set attr = attr|merge({class: (attr.class|default('') ~ ' bk-input')|trim}) %}
+    {% endif %}
+    {{ parent() }}
+{% endblock %}
+
+{% block textarea_widget %}
+    {% set attr = attr|merge({class: (attr.class|default('') ~ ' bk-input')|trim}) %}
+    {{ parent() }}
+{% endblock %}
+
+{% block choice_widget_collapsed %}
+    {% set attr = attr|merge({class: (attr.class|default('') ~ ' bk-input')|trim}) %}
+    {{ parent() }}
+{% endblock %}
+
+{% block checkbox_row %}
+    <div class="bk-fo-field">
+        <label class="bk-check">
+            {% set descriptions = (attr['aria-describedby']|default('') ~ (help ? ' ' ~ id ~ '_help' : '') ~ (errors|length ? ' ' ~ id ~ '_errors' : ''))|trim %}
+            {% set widget_attr = descriptions ? attr|merge({'aria-describedby': descriptions}) : attr %}
+            {% if errors|length %}{% set widget_attr = widget_attr|merge({'aria-invalid': 'true'}) %}{% endif %}
+            {{ form_widget(form, {attr: widget_attr}) }}
+            {{ label }}
+        </label>
+        {{ form_help(form) }}
+        {{ form_errors(form) }}
+    </div>
+{% endblock %}
+
+{% block form_errors %}
+    {% if errors|length > 0 %}
+        <ul class="bk-error" id="{{ id }}_errors">
+            {% for error in errors %}
+                <li>{{ error.message == 'form.row_limit' ? 'form.row_limit'|trans({}, 'beacon_admin') : error.message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
+
+{% block collection_widget %}
+    {% set controller = '@devgeek/beacon-admin/repeater' %}
+    <div class="bk-stack" {{ stimulus_controller(controller, {name: full_name, limit: 100}) }}>
+        <div class="bk-stack" {{ stimulus_target(controller, 'rows') }}>
+            {% for key, row in form %}
+                {% include '@BeaconAdmin/form/repeater-row.html.twig' %}
+            {% endfor %}
+        </div>
+        {% if prototype is defined and not disabled %}
+            <template {{ stimulus_target(controller, 'prototype') }}>
+                {% include '@BeaconAdmin/form/repeater-row.html.twig' with {row: prototype, key: '__name__'} %}
+            </template>
+            <button type="button" class="bk-btn bk-neutral" {{ stimulus_action(controller, 'add') }} {{ stimulus_target(controller, 'add') }}>
+                {{ 'form.add_row'|trans({}, 'beacon_admin') }}
+            </button>
+        {% endif %}
+    </div>
+    {% do form.setRendered() %}
+{% endblock %}

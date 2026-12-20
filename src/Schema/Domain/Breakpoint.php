@@ -27,7 +27,7 @@ enum Breakpoint: string
             self::Medium => 768,
             self::Large => 1024,
             self::ExtraLarge => 1280,
-            self::TwoExtraLarge => 1536,
+            self::TwoExtraLarge => 1536
         };
     }
 }

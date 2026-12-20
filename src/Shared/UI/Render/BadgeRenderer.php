@@ -16,7 +16,7 @@ final readonly class BadgeRenderer implements DefinitionRenderer
     public function __construct(
         private Environment $twig,
         private DefinitionValues $values,
-        private IconResolver $icons,
+        private IconResolver $icons
     ) {
     }
 

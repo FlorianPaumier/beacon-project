@@ -34,7 +34,7 @@ enum ContainerBreakpoint: string
             self::Medium => 28,
             self::Large => 32,
             self::ExtraLarge => 36,
-            self::TwoExtraLarge => 42,
+            self::TwoExtraLarge => 42
         };
     }
 }

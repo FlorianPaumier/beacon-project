@@ -12,8 +12,20 @@ jobs:
   ci:
     uses: ./.github/workflows/ci.yml
 
-  release:
+  owner-approval:
     needs: ci
+    if: startsWith(github.ref_name, 'v0.') == false
+    runs-on: ubuntu-latest
+    environment: stable-release
+    steps:
+      - name: Verify explicit approval for this tag and revision
+        env:
+          APPROVED_RELEASE: ${{ secrets.APPROVED_RELEASE }}
+        run: test "$APPROVED_RELEASE" = "$GITHUB_REF_NAME@$GITHUB_SHA"
+
+  release:
+    needs: [ci, owner-approval]
+    if: always() && needs.ci.result == 'success' && (startsWith(github.ref_name, 'v0.') || needs.owner-approval.result == 'success')
     runs-on: ubuntu-latest
     permissions:
       contents: write

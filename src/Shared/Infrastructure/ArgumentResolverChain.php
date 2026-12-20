@@ -14,7 +14,7 @@ class ArgumentResolverChain implements ValueEvaluator
 {
     public function __construct(
         private readonly ServiceArgumentResolver $services,
-        private readonly DeclaredType $types = new DeclaredType(),
+        private readonly DeclaredType $types = new DeclaredType()
     ) {
     }
 
@@ -27,7 +27,7 @@ class ArgumentResolverChain implements ValueEvaluator
 
         $arguments = [];
 
-        foreach ((new \ReflectionFunction($value))->getParameters() as $parameter) {
+        foreach (new \ReflectionFunction($value)->getParameters() as $parameter) {
             $arguments[] = $this->argument($parameter, $context);
         }
 
@@ -44,7 +44,7 @@ class ArgumentResolverChain implements ValueEvaluator
         $type = $parameter->getType();
         $class = $type instanceof \ReflectionNamedType && !$type->isBuiltin() ? $type->getName() : null;
 
-        if (null !== $class && null !== $object = $context->typed($class)) {
+        if (null !== $class && null !== ($object = $context->typed($class))) {
             return $object;
         }
 
@@ -66,9 +66,13 @@ class ArgumentResolverChain implements ValueEvaluator
      * @throws UnresolvableParameter
      * @throws \ReflectionException
      */
-    private function fallback(\ReflectionParameter $parameter, ?\ReflectionType $type, ?string $class, EvaluationContext $context): mixed
-    {
-        if (null !== $class && null !== $service = $this->services->resolve($class)) {
+    private function fallback(
+        \ReflectionParameter $parameter,
+        ?\ReflectionType $type,
+        ?string $class,
+        EvaluationContext $context
+    ): mixed {
+        if (null !== $class && null !== ($service = $this->services->resolve($class))) {
             return $service;
         }
 
@@ -87,8 +91,12 @@ class ArgumentResolverChain implements ValueEvaluator
     /**
      * @throws UnresolvableParameter
      */
-    private function refuseUnsupported(\ReflectionParameter $parameter, ?\ReflectionType $type, ?string $class, EvaluationContext $context): void
-    {
+    private function refuseUnsupported(
+        \ReflectionParameter $parameter,
+        ?\ReflectionType $type,
+        ?string $class,
+        EvaluationContext $context
+    ): void {
         if (null !== $class && $context->isAmbiguous($class)) {
             throw UnresolvableParameter::ambiguous($parameter, $context->key);
         }

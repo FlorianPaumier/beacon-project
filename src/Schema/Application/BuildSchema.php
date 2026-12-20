@@ -17,7 +17,7 @@ use Devgeek\BeaconAdmin\Schema\Domain\SchemaDefinition;
 final readonly class BuildSchema
 {
     public function __construct(
-        private CollectStateDeclarations $declarations = new CollectStateDeclarations(),
+        private CollectStateDeclarations $declarations = new CollectStateDeclarations()
     ) {
     }
 

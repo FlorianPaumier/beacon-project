@@ -45,7 +45,7 @@ final class AcceptStateTest extends DefinitionTestCase
     {
         $definition = Schema::make()->statePath('data')->components($components)->toDefinition();
 
-        return (new BuildSchema())(static fn (): SchemaDefinition => $definition)->declarations;
+        return new BuildSchema()(static fn (): SchemaDefinition => $definition)->declarations;
     }
 
     /**
@@ -55,15 +55,20 @@ final class AcceptStateTest extends DefinitionTestCase
      */
     private function declarations(): array
     {
-        $definition = Schema::make()->statePath('data')->components([
-            StateInput::make('name'),
-            StateInput::make('tags'),
-            StateInput::make('frozen')->disabled(),
-            StateInput::make('locked')->disabled(static fn (StateReader $state): bool => $state->filled('/data.lock')),
-            StateInput::make('lock'),
-        ])->toDefinition();
+        $definition = Schema::make()
+            ->statePath('data')
+            ->components([
+                StateInput::make('name'),
+                StateInput::make('tags'),
+                StateInput::make('frozen')->disabled(),
+                StateInput::make('locked')->disabled(
+                    static fn (StateReader $state): bool => $state->filled('/data.lock')
+                ),
+                StateInput::make('lock'),
+            ])
+            ->toDefinition();
 
-        return (new BuildSchema())(static fn (): SchemaDefinition => $definition)->declarations;
+        return new BuildSchema()(static fn (): SchemaDefinition => $definition)->declarations;
     }
 
     /**
@@ -95,7 +100,10 @@ final class AcceptStateTest extends DefinitionTestCase
     {
         $state = $this->accept()($this->declarations(), ['data' => ['name' => 'Ada', 'tags' => ['a', ['deep' => 1]]]]);
 
-        static::assertSame(['data' => ['name' => 'Ada', 'tags' => ['a', ['deep' => 1]], 'frozen' => null]], $state->toArray());
+        static::assertSame(
+            ['data' => ['name' => 'Ada', 'tags' => ['a', ['deep' => 1]], 'frozen' => null]],
+            $state->toArray()
+        );
     }
 
     /** @return iterable<string, array{array<array-key, mixed>, string}> */
@@ -134,10 +142,13 @@ final class AcceptStateTest extends DefinitionTestCase
         $state = $this->accept()(
             $this->declarations(),
             ['data' => ['frozen' => 'changed', 'locked' => 'free', 'lock' => 'yes', 'name' => 'Ada']],
-            $baseline,
+            $baseline
         );
 
-        static::assertSame(['frozen' => 'kept', 'locked' => 'kept too', 'lock' => 'yes', 'name' => 'Ada'], $this->data($state));
+        static::assertSame(
+            ['frozen' => 'kept', 'locked' => 'kept too', 'lock' => 'yes', 'name' => 'Ada'],
+            $this->data($state)
+        );
     }
 
     /** @throws \Throwable */
@@ -151,7 +162,11 @@ final class AcceptStateTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testAConditionIsReadFromTheSubmittedState(): void
     {
-        $state = $this->accept()($this->declarations(), ['data' => ['locked' => 'free', 'lock' => '']], new StateTree(['data' => ['locked' => 'old']]));
+        $state = $this->accept()(
+            $this->declarations(),
+            ['data' => ['locked' => 'free', 'lock' => '']],
+            new StateTree(['data' => ['locked' => 'old']])
+        );
 
         static::assertSame('free', $this->field($state, 'locked'));
     }
@@ -160,28 +175,51 @@ final class AcceptStateTest extends DefinitionTestCase
     public function testAValueUnderADisabledContainerTakesTheBaseline(): void
     {
         $declarations = $this->declare([
-            Section::make('Locked')->key('locked')->disabled()->schema([StateInput::make('price')]),
-            Group::make()->key('on-edit')->disabledOn(Operation::edit())->schema([StateInput::make('stock')]),
+            Section::make('Locked')
+                ->key('locked')
+                ->disabled()
+                ->schema([StateInput::make('price')]),
+            Group::make()
+                ->key('on-edit')
+                ->disabledOn(Operation::edit())
+                ->schema([StateInput::make('stock')]),
             StateInput::make('name'),
         ]);
         $baseline = new StateTree(['data' => ['price' => 10, 'stock' => 3, 'name' => 'Ada']]);
         $submitted = ['data' => ['price' => 0, 'stock' => 99, 'name' => 'Grace']];
 
-        static::assertSame(['price' => 10, 'stock' => 3, 'name' => 'Grace'], $this->data($this->accept(Operation::edit())($declarations, $submitted, $baseline)));
-        static::assertSame(['price' => 10, 'stock' => 99, 'name' => 'Grace'], $this->data($this->accept(Operation::create())($declarations, $submitted, $baseline)));
+        static::assertSame(
+            ['price' => 10, 'stock' => 3, 'name' => 'Grace'],
+            $this->data($this->accept(Operation::edit())($declarations, $submitted, $baseline))
+        );
+        static::assertSame(
+            ['price' => 10, 'stock' => 99, 'name' => 'Grace'],
+            $this->data($this->accept(Operation::create())($declarations, $submitted, $baseline))
+        );
     }
 
     /** @throws \Throwable */
     public function testNothingUnderAHiddenContainerIsEvaluated(): void
     {
         $declarations = $this->declare([
-            Group::make()->key('gone')->hidden()->schema([
-                StateInput::make('note')->disabled(/** @throws \LogicException */ static fn (): bool => throw new \LogicException('A hidden subtree is evaluated.')),
-            ]),
+            Group::make()
+                ->key('gone')
+                ->hidden()
+                ->schema([
+                    StateInput::make('note')->disabled(
+                        /** @throws \LogicException */
+                        static fn (): bool => throw new \LogicException(
+                            'A hidden subtree is evaluated.'
+                        )
+                    ),
+                ]),
         ]);
 
         // A hidden component is locked: the typed value is put back from the (empty) baseline, and nothing is evaluated.
-        static::assertSame(['note' => null], $this->data($this->accept()($declarations, ['data' => ['note' => 'typed']])));
+        static::assertSame(
+            ['note' => null],
+            $this->data($this->accept()($declarations, ['data' => ['note' => 'typed']]))
+        );
     }
 
     /** @throws \Throwable */
@@ -190,7 +228,7 @@ final class AcceptStateTest extends DefinitionTestCase
         $state = $this->accept()(
             $this->declarations(),
             ['data' => ['locked' => 'forged', 'lock' => '']],
-            new StateTree(['data' => ['locked' => 'kept', 'lock' => 'yes']]),
+            new StateTree(['data' => ['locked' => 'kept', 'lock' => 'yes']])
         );
 
         static::assertSame('kept', $this->field($state, 'locked'));
@@ -204,7 +242,11 @@ final class AcceptStateTest extends DefinitionTestCase
             StateInput::make('name'),
         ]);
 
-        $state = $this->accept()($declarations, ['data' => ['internal' => 'forged', 'name' => 'Grace']], new StateTree(['data' => ['internal' => 'kept', 'name' => 'Ada']]));
+        $state = $this->accept()(
+            $declarations,
+            ['data' => ['internal' => 'forged', 'name' => 'Grace']],
+            new StateTree(['data' => ['internal' => 'kept', 'name' => 'Ada']])
+        );
 
         static::assertSame('kept', $this->field($state, 'internal'));
         static::assertSame('Grace', $this->field($state, 'name'));

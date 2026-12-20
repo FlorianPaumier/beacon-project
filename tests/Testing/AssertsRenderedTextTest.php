@@ -30,9 +30,33 @@ final class AssertsRenderedTextTest extends SchemaTestCase
         $schema = $this->schema();
         $guest = EvaluationContext::empty()->withNamed('role', 'guest');
 
-        $this->expectFailure(/** @throws \Throwable */ function () use ($guest, $schema): void { $this->assertHeadingShown($schema, 'Secret', $guest); }, 'Heading "Secret" is not shown');
-        $this->expectFailure(/** @throws \Throwable */ function () use ($guest, $schema): void { $this->assertHeadingNotShown($schema, 'Billing', $guest); }, 'Heading "Billing" is shown');
-        $this->expectFailure(/** @throws \Throwable */ function () use ($guest, $schema): void { $this->assertTextShown($schema, 'Nowhere', $guest); }, 'Text "Nowhere" is not shown');
-        $this->expectFailure(/** @throws \Throwable */ function () use ($guest, $schema): void { $this->assertTextNotShown($schema, 'Billing', $guest); }, 'Text "Billing" is shown');
+        $this->expectFailure(
+            /** @throws \Throwable */
+            function () use ($guest, $schema): void {
+                $this->assertHeadingShown($schema, 'Secret', $guest);
+            },
+            'Heading "Secret" is not shown'
+        );
+        $this->expectFailure(
+            /** @throws \Throwable */
+            function () use ($guest, $schema): void {
+                $this->assertHeadingNotShown($schema, 'Billing', $guest);
+            },
+            'Heading "Billing" is shown'
+        );
+        $this->expectFailure(
+            /** @throws \Throwable */
+            function () use ($guest, $schema): void {
+                $this->assertTextShown($schema, 'Nowhere', $guest);
+            },
+            'Text "Nowhere" is not shown'
+        );
+        $this->expectFailure(
+            /** @throws \Throwable */
+            function () use ($guest, $schema): void {
+                $this->assertTextNotShown($schema, 'Billing', $guest);
+            },
+            'Text "Billing" is shown'
+        );
     }
 }

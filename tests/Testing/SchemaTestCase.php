@@ -27,16 +27,21 @@ abstract class SchemaTestCase extends KernelTestCase
     /** @throws \Throwable */
     protected function schema(): SchemaDefinition
     {
-        return Schema::make()->components([
-            Section::make('Billing')->key('billing')->schema([
-                Group::make()->key('address')->schema([Section::make('City <b>')->key('city')]),
-                Section::make('Secret')->key('secret')->hidden(),
-                Section::make('Admin only')->key('admin')->visible(
-                    static fn (string $role): bool => 'admin' === $role,
-                ),
-            ]),
-            Section::make('Gone')->key('gone')->hidden()->schema([Section::make('Inner')->key('inner')]),
-        ])->toDefinition();
+        return Schema::make()
+            ->components([
+                Section::make('Billing')->key('billing')->schema([
+                    Group::make()->key('address')->schema([Section::make('City <b>')->key('city')]),
+                    Section::make('Secret')->key('secret')->hidden(),
+                    Section::make('Admin only')->key('admin')->visible(
+                        static fn (string $role): bool => 'admin' === $role
+                    ),
+                ]),
+                Section::make('Gone')
+                    ->key('gone')
+                    ->hidden()
+                    ->schema([Section::make('Inner')->key('inner')]),
+            ])
+            ->toDefinition();
     }
 
     /** @throws \Throwable */

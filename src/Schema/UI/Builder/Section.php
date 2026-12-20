@@ -283,7 +283,9 @@ class Section extends ComponentBuilder implements DefinesComponent
     public function toDefinition(?ComponentKey $fallbackKey = null): ComponentDefinition
     {
         if ($this->persistCollapsed && null === $this->getKey()) {
-            throw new \InvalidArgumentException('A section that remembers its state needs an explicit key(): the heading may change, the key must not.');
+            throw new \InvalidArgumentException(
+                'A section that remembers its state needs an explicit key(): the heading may change, the key must not.'
+            );
         }
 
         return new SectionDefinition(
@@ -300,7 +302,7 @@ class Section extends ComponentBuilder implements DefinesComponent
             visibility: $this->toVisibility(),
             disablement: $this->toDisablement(),
             placement: $this->getPlacement(),
-            icon: $this->icon,
+            icon: $this->icon
         );
     }
 }

@@ -32,7 +32,11 @@ final readonly class IconRegistry
 
         foreach ($overrides as $key => $name) {
             if (!\array_key_exists($key, $icons)) {
-                throw new \InvalidArgumentException(\sprintf('Unknown icon alias "%s": known aliases are %s.', $key, implode(', ', array_keys($icons))));
+                throw new \InvalidArgumentException(\sprintf(
+                    'Unknown icon alias "%s": known aliases are %s.',
+                    $key,
+                    implode(', ', array_keys($icons))
+                ));
             }
 
             $icons[$key] = Icon::named($name);

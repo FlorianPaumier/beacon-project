@@ -88,7 +88,10 @@ final class IconDomainTest extends TestCase
             [$set, $name] = explode(':', $icon->name);
             static::assertSame('heroicons', $set, 'The bundle only ships Heroicons.');
             // @mago-expect analysis:possibly-null-operand
-            static::assertFileExists(\dirname(__DIR__, levels: 2).'/assets/icons/heroicons/'.$name.'.svg', $alias->getKey());
+            static::assertFileExists(
+                \dirname(__DIR__, levels: 2).'/assets/icons/heroicons/'.$name.'.svg',
+                $alias->getKey()
+            );
         }
     }
 
@@ -124,7 +127,7 @@ final class IconDomainTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        (new IconRegistry(SharedIconAlias::cases()))->resolveKey('shared.nothing');
+        new IconRegistry(SharedIconAlias::cases())->resolveKey('shared.nothing');
     }
 
     /** @throws \Throwable */

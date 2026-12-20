@@ -21,7 +21,10 @@ final class FreeSlotsTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testAFreeSlotKeepsItsChildrenAndNumbersTheirKeysAfterTheFixedSlots(): void
     {
-        $definition = Chart::make('c')->childComponents([Text::make('d')], ChildSlot::Footer)->childComponents([Text::make('s1'), Text::make('s2')], 'side')->toDefinition();
+        $definition = Chart::make('c')
+            ->childComponents([Text::make('d')], ChildSlot::Footer)
+            ->childComponents([Text::make('s1'), Text::make('s2')], 'side')
+            ->toDefinition();
 
         static::assertInstanceOf(ChartDefinition::class, $definition);
         static::assertSame(['text-1', 'text-2'], Keys::of($definition->slots()->in('side')));
@@ -56,13 +59,15 @@ final class FreeSlotsTest extends DefinitionTestCase
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        (new ChildSlots())->with('a b', []);
+        new ChildSlots()->with('a b', []);
     }
 
     /** @throws \Throwable */
     public function testTheWalkerSeesFreeSlots(): void
     {
-        $definition = Schema::make()->components([Chart::make('c')->childComponents([Text::make('x')->key('x')], 'side')])->toDefinition();
+        $definition = Schema::make()
+            ->components([Chart::make('c')->childComponents([Text::make('x')->key('x')], 'side')])
+            ->toDefinition();
         $chart = $definition->components[0] ?? null;
 
         static::assertNotNull($chart);
@@ -72,10 +77,21 @@ final class FreeSlotsTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testBeaconSlotPrintsAFreeSlotAndEscapesItsChildren(): void
     {
-        $html = $this->render(Chart::make('c')->heading('H')->childComponents([Text::make('<i>x</i>')->key('x')], 'side')->toDefinition());
+        $html = $this->render(
+            Chart::make('c')
+                ->heading('H')
+                ->childComponents([Text::make('<i>x</i>')->key('x')], 'side')
+                ->toDefinition()
+        );
 
-        static::assertMatchesRegularExpression('#<aside><span[^>]*id="bk-c.x"[^>]*>&lt;i&gt;x&lt;/i&gt;</span></aside>#', $html);
-        static::assertStringContainsString('<aside></aside>', $this->render(Chart::make('d')->heading('H')->toDefinition()));
+        static::assertMatchesRegularExpression(
+            '#<aside><span[^>]*id="bk-c.x"[^>]*>&lt;i&gt;x&lt;/i&gt;</span></aside>#',
+            $html
+        );
+        static::assertStringContainsString(
+            '<aside></aside>',
+            $this->render(Chart::make('d')->heading('H')->toDefinition())
+        );
     }
 
     /** @throws \Throwable */

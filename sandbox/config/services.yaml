@@ -1,0 +1,34 @@
+imports:
+    - { resource: '../vendor/devgeek/beacon-admin/config/panels.php' }
+services:
+    _defaults: { autowire: true, autoconfigure: true }
+    PDO:
+        class: PDO
+        arguments: ['sqlite:%kernel.project_dir%/var/%kernel.environment%.sqlite']
+    Devgeek\BeaconAdmin\Form\UI\Upload\PrivateUploads:
+        factory: ['App\ReturnUploads', storage]
+        arguments: { $privateDirectory: '%kernel.project_dir%/var/uploads-%kernel.environment%' }
+    App\ReturnUploads: { public: true }
+    App\OrderChoices: { public: true }
+    App\Dashboard: ~
+    App\RecordVoter: ~
+    Devgeek\BeaconAdmin\Auth\UI\AccountController: { public: true }
+    Devgeek\BeaconAdmin\Panel\UI\Panel:
+        factory: ['@App\Dashboard', panel]
+        tags: [beacon.panel]
+    Devgeek\BeaconAdmin\Notification\Application\Port\InboxReader:
+        factory: ['@App\Dashboard', inbox]
+    App\ProductTransfers: { public: true }
+    App\Language: ~
+    App\Stores: ~
+    Devgeek\BeaconAdmin\Panel\UI\TenantResolver: '@App\Stores'
+    sandbox.north:
+        class: Devgeek\BeaconAdmin\Panel\UI\Panel
+        factory: ['@App\Stores', panel]
+        arguments: ['north']
+        tags: [beacon.panel]
+    sandbox.south:
+        class: Devgeek\BeaconAdmin\Panel\UI\Panel
+        factory: ['@App\Stores', panel]
+        arguments: ['south']
+        tags: [beacon.panel]

@@ -13,8 +13,10 @@ use Symfony\UX\LiveComponent\Attribute\LiveListener;
 #[AsLiveComponent('BeaconAdmin:Notification:ToastHost', template: '@BeaconAdmin/components/Toasts.html.twig')]
 class ToastHost extends Toasts
 {
-    public function __construct(private readonly FlashQueue $queue, int $max = 3)
-    {
+    public function __construct(
+        private readonly FlashQueue $queue,
+        int $max = 3
+    ) {
         parent::__construct($max);
     }
 

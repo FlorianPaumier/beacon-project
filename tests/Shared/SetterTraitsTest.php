@@ -39,7 +39,11 @@ final class SetterTraitsTest extends TestCase
     public function testTextSettersTakeLiteralsLabelsAndClosures(): void
     {
         $closure = static fn (): string => 'later';
-        $builder = FullBuilder::make()->tooltip('Hint')->placeholder(Label::trans('ph'))->badge(3)->badgeTooltip($closure);
+        $builder = FullBuilder::make()
+            ->tooltip('Hint')
+            ->placeholder(Label::trans('ph'))
+            ->badge(3)
+            ->badgeTooltip($closure);
 
         static::assertEquals(Label::literal('Hint'), $builder->getTooltip());
         static::assertEquals(Label::trans('ph'), $builder->getPlaceholder());
@@ -81,7 +85,12 @@ final class SetterTraitsTest extends TestCase
     /** @throws \Throwable */
     public function testTypographyAndWidth(): void
     {
-        $builder = FullBuilder::make()->weight('bold')->fontFamily(FontFamily::Mono)->lineClamp(2)->wrap(false)->width('2xl');
+        $builder = FullBuilder::make()
+            ->weight('bold')
+            ->fontFamily(FontFamily::Mono)
+            ->lineClamp(2)
+            ->wrap(false)
+            ->width('2xl');
 
         static::assertSame(FontWeight::Bold, $builder->getWeight());
         static::assertSame(FontFamily::Mono, $builder->getFontFamily());
@@ -153,11 +162,19 @@ final class SetterTraitsTest extends TestCase
     /** @throws \Throwable */
     public function testExtraAttributesReplaceOrMerge(): void
     {
-        $builder = FullBuilder::make()->extraAttributes(['class' => 'a', 'data-x' => 1, 'hidden' => true, 'title' => null]);
+        $builder = FullBuilder::make()->extraAttributes([
+            'class' => 'a',
+            'data-x' => 1,
+            'hidden' => true,
+            'title' => null,
+        ]);
         static::assertSame(['class' => 'a', 'data-x' => '1', 'hidden' => true], $builder->getExtraAttributes());
 
         $builder->extraAttributes(['class' => 'b', 'aria-label' => 'Go'], merge: true);
-        static::assertSame(['class' => 'a b', 'data-x' => '1', 'hidden' => true, 'aria-label' => 'Go'], $builder->getExtraAttributes());
+        static::assertSame(
+            ['class' => 'a b', 'data-x' => '1', 'hidden' => true, 'aria-label' => 'Go'],
+            $builder->getExtraAttributes()
+        );
 
         $builder->extraAttributes(['id' => 'z']);
         static::assertSame(['id' => 'z'], $builder->getExtraAttributes());
@@ -214,7 +231,12 @@ final class SetterTraitsTest extends TestCase
     /** @throws \Throwable */
     public function testAttributeValuesAreEscapedWhenPrinted(): void
     {
-        $html = ExtraAttributes::toHtml(['title' => '"><script>x</script>', 'hidden' => true, 'data-n' => 5, 'id' => null]);
+        $html = ExtraAttributes::toHtml([
+            'title' => '"><script>x</script>',
+            'hidden' => true,
+            'data-n' => 5,
+            'id' => null,
+        ]);
 
         static::assertSame(' title="&quot;&gt;&lt;script&gt;x&lt;/script&gt;" hidden data-n="5"', $html);
     }

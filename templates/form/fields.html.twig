@@ -1,0 +1,24 @@
+{% form_theme form '@BeaconAdmin/form/theme.html.twig' %}
+{% if summary|default([]) %}
+    <ul class="bk-error" role="alert">
+        {% for path,messages in summary %}
+            {% set field = form %}
+            {% set labels = [] %}
+            {% for part in path|split('.') %}
+                {% set field = field.children[part] ?? null %}
+                {% set labels = labels|merge([field.vars.label|default(part|replace({'_':' '})|capitalize)]) %}
+            {% endfor %}
+            {% for message in messages %}
+                <li>{% if path %}{{ labels|join(' / ') }} · {% endif %}{{ message }}</li>
+            {% endfor %}
+        {% endfor %}
+    </ul>
+{% else %}
+    {{ form_errors(form) }}
+{% endif %}
+{% if schema is defined %}
+    {{ bk_render(schema, context) }}
+    {{ form_rest(form) }}
+{% else %}
+    {{ form_widget(form) }}
+{% endif %}

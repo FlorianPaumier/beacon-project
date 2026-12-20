@@ -15,7 +15,6 @@ use Devgeek\BeaconAdmin\Shared\Domain\ComponentKey;
 final readonly class GroupDefinition implements ComponentDefinition, Disableable, KeyInheritance, Placeable
 {
     // @mago-expect lint:excessive-parameter-list
-    // @mago-expect analysis:unhandled-thrown-type
     public function __construct(
         private ComponentKey $key,
         private ?StatePath $statePath = null,
@@ -24,7 +23,7 @@ final readonly class GroupDefinition implements ComponentDefinition, Disableable
         private Disablement $disablement = new Disablement(),
         private GridPlacement $placement = new GridPlacement(),
         private bool $inheritsKey = true,
-        public ?ResponsiveValue $columns = null,
+        public ?ResponsiveValue $columns = null
     ) {
     }
 

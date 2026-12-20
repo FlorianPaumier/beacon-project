@@ -23,7 +23,9 @@ class SecurityTestKernel extends TestKernel
         $services = $container->services();
         $services->set('security.token_storage', PersistentTokenStorage::class)->public();
         $services->set(GrantingVoter::class);
-        $services->set('test.access_decision_manager', AccessDecisionManager::class)->args([[service(GrantingVoter::class)]]);
+        $services->set('test.access_decision_manager', AccessDecisionManager::class)->args([[service(
+            GrantingVoter::class
+        )]]);
         $services->set('security.authorization_checker', AuthorizationChecker::class)
             ->args([service('security.token_storage'), service('test.access_decision_manager')])
             ->public();

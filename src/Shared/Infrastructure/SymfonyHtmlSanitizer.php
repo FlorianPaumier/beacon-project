@@ -23,13 +23,12 @@ class SymfonyHtmlSanitizer implements HtmlSanitizer
     public function __construct()
     {
         $this->sanitizer = new SymfonySanitizer(
-            new HtmlSanitizerConfig()
-                ->allowSafeElements()
+            new HtmlSanitizerConfig()->allowSafeElements()
                 ->allowRelativeLinks()
                 ->allowRelativeMedias()
                 ->allowLinkSchemes(['http', 'https', 'mailto'])
                 ->allowMediaSchemes(['http', 'https'])
-                ->withMaxInputLength(self::MAX_INPUT_LENGTH),
+                ->withMaxInputLength(self::MAX_INPUT_LENGTH)
         );
     }
 

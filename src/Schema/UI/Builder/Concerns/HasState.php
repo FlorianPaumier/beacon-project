@@ -107,7 +107,7 @@ trait HasState
         return new StatePolicy(
             dehydrated: $this->dehydrated,
             disabled: $disabled,
-            dehydratedWhenHidden: $this->dehydratedWhenHidden,
+            dehydratedWhenHidden: $this->dehydratedWhenHidden
         );
     }
 }

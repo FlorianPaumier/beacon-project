@@ -14,7 +14,7 @@ final readonly class FlexRenderer implements DefinitionRenderer
 {
     public function __construct(
         private Environment $twig,
-        private ComponentRendering $rendering,
+        private ComponentRendering $rendering
     ) {
     }
 
@@ -43,7 +43,13 @@ final readonly class FlexRenderer implements DefinitionRenderer
         return $this->twig->render('@BeaconAdmin/render/flex.html.twig', [
             'id' => $path->htmlId(),
             'from' => $definition->from->value,
-            'body' => $this->rendering->children([...$slots->header, ...$slots->default, ...$slots->footer], $path, $this->rendering->level(), $context, flex: true),
+            'body' => $this->rendering->children(
+                [...$slots->header, ...$slots->default, ...$slots->footer],
+                $path,
+                $this->rendering->level(),
+                $context,
+                flex: true
+            ),
         ]);
     }
 }

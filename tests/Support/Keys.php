@@ -23,7 +23,9 @@ final class Keys
         $definitions = [];
 
         foreach ($components as $offset => $component) {
-            $definitions[] = $component->toDefinition($component->getKey() ?? new ComponentKey(\sprintf('%s-%d', $component->getKeyPrefix(), $offset)));
+            $definitions[] = $component->toDefinition(
+                $component->getKey() ?? new ComponentKey(\sprintf('%s-%d', $component->getKeyPrefix(), $offset))
+            );
         }
 
         return new SchemaDefinition($definitions);

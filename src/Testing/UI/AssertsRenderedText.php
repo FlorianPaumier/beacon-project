@@ -24,20 +24,26 @@ trait AssertsRenderedText
      *
      * @throws \Throwable
      */
-    protected function assertHeadingShown(SchemaDefinition $schema, string $heading, ?EvaluationContext $context = null): void
-    {
+    protected function assertHeadingShown(
+        SchemaDefinition $schema,
+        string $heading,
+        ?EvaluationContext $context = null
+    ): void {
         static::assertTrue(
             $this->hasHeading($this->renderDefinition($schema, $context), $heading),
-            \sprintf('Heading "%s" is not shown.', $heading),
+            \sprintf('Heading "%s" is not shown.', $heading)
         );
     }
 
     /** @throws \Throwable */
-    protected function assertHeadingNotShown(SchemaDefinition $schema, string $heading, ?EvaluationContext $context = null): void
-    {
+    protected function assertHeadingNotShown(
+        SchemaDefinition $schema,
+        string $heading,
+        ?EvaluationContext $context = null
+    ): void {
         static::assertFalse(
             $this->hasHeading($this->renderDefinition($schema, $context), $heading),
-            \sprintf('Heading "%s" is shown.', $heading),
+            \sprintf('Heading "%s" is shown.', $heading)
         );
     }
 
@@ -48,13 +54,24 @@ trait AssertsRenderedText
      */
     protected function assertTextShown(SchemaDefinition $schema, string $text, ?EvaluationContext $context = null): void
     {
-        static::assertStringContainsString($text, $this->visibleText($this->renderDefinition($schema, $context)), \sprintf('Text "%s" is not shown.', $text));
+        static::assertStringContainsString(
+            $text,
+            $this->visibleText($this->renderDefinition($schema, $context)),
+            \sprintf('Text "%s" is not shown.', $text)
+        );
     }
 
     /** @throws \Throwable */
-    protected function assertTextNotShown(SchemaDefinition $schema, string $text, ?EvaluationContext $context = null): void
-    {
-        static::assertStringNotContainsString($text, $this->visibleText($this->renderDefinition($schema, $context)), \sprintf('Text "%s" is shown.', $text));
+    protected function assertTextNotShown(
+        SchemaDefinition $schema,
+        string $text,
+        ?EvaluationContext $context = null
+    ): void {
+        static::assertStringNotContainsString(
+            $text,
+            $this->visibleText($this->renderDefinition($schema, $context)),
+            \sprintf('Text "%s" is shown.', $text)
+        );
     }
 
     private function hasHeading(string $html, string $heading): bool

@@ -56,7 +56,7 @@ class StateInput extends ComponentBuilder implements DefinesComponent
             policy: $this->toStatePolicy($this->disabled),
             afterHydrated: $this->getAfterStateHydrated(),
             dehydrateUsing: $this->getDehydrateStateUsing(),
-            visibility: $this->toVisibility(),
+            visibility: $this->toVisibility()
         );
     }
 }

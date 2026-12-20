@@ -1,4 +1,4 @@
 {% set resolved = this.resolved %}
-{% if resolved.isImage %}<img {{ attributes.defaults({class: 'bk-icon bk-icon-img bk-icon-' ~ size.value}) }} src="{{ this.imageUrl }}" alt="{{ resolved.alt }}">
-{% elseif this.canDraw %}{{ ux_icon(resolved.name, {class: 'bk-icon bk-icon-' ~ size.value}|merge(attributes.all)) }}
+{% if resolved.isImage %}<img {{ attributes.defaults({class: 'bk-icon bk-icon-img bk-icon-' ~ size.value}) }} src="{{ resolved.url }}" alt="{{ resolved.alt }}">
+{% elseif this.canDraw %}{% include '@BeaconAdmin/components/_named_icon.html.twig' %}
 {% endif %}

@@ -18,7 +18,7 @@ final readonly class StatePath
     private function __construct(
         public string $value,
         public bool $isAbsolute,
-        public int $levelsUp = 0,
+        public int $levelsUp = 0
     ) {
     }
 
@@ -71,10 +71,17 @@ final readonly class StatePath
 
         $segments = $container->segments();
         if ($this->levelsUp > \count($segments)) {
-            throw new \InvalidArgumentException(\sprintf('A state path going %d level(s) up climbs above the root from "/%s".', $this->levelsUp, $container->value));
+            throw new \InvalidArgumentException(\sprintf(
+                'A state path going %d level(s) up climbs above the root from "/%s".',
+                $this->levelsUp,
+                $container->value
+            ));
         }
 
-        $segments = [...\array_slice($segments, offset: 0, length: \count($segments) - $this->levelsUp), ...$this->segments()];
+        $segments = [
+            ...\array_slice($segments, offset: 0, length: \count($segments) - $this->levelsUp),
+            ...$this->segments(),
+        ];
 
         return new self(implode('.', $segments), isAbsolute: true);
     }
@@ -87,7 +94,11 @@ final readonly class StatePath
 
     public function equals(self $other): bool
     {
-        return $this->value === $other->value && $this->isAbsolute === $other->isAbsolute && $this->levelsUp === $other->levelsUp;
+        return
+            $this->value === $other->value
+            && $this->isAbsolute === $other->isAbsolute
+            && $this->levelsUp === $other->levelsUp
+        ;
     }
 
     /** @throws \InvalidArgumentException */
@@ -95,7 +106,10 @@ final readonly class StatePath
     {
         // "." joins segments; "/" and "../" only mark the kind of path.
         if ('' !== $dotted && 1 !== preg_match('/^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\z/', $dotted)) {
-            throw new \InvalidArgumentException(\sprintf('Invalid state path "%s": use segments of letters, digits, "-" or "_" joined with ".".', $input));
+            throw new \InvalidArgumentException(\sprintf(
+                'Invalid state path "%s": use segments of letters, digits, "-" or "_" joined with ".".',
+                $input
+            ));
         }
 
         return $dotted;

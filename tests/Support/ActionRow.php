@@ -7,7 +7,8 @@ namespace Devgeek\BeaconAdmin\Tests\Support;
 /** @internal */
 final readonly class ActionRow
 {
-    public function __construct(public string $id)
-    {
+    public function __construct(
+        public string $id
+    ) {
     }
 }

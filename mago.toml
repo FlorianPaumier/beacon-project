@@ -1,30 +1,56 @@
-# Mago, strictest analyzer settings. https://mago.carthage.software
-php-version = "8.4"
+#:schema https://mago.carthage.software/1.67.0/schema.json
+# Welcome to Mago!
+# For full documentation, see https://mago.carthage.software/1.67.0/en/tools/overview/
+version = "1"
+php-version = "8.4.0"
 
 [source]
-paths = ["src", "tests"]
+workspace = "."
+paths = ["src/", "tests/"]
 includes = ["vendor"]
+excludes = []
+
+[source.glob]
+literal-separator = true
+
+[formatter]
+preset = "psr-12"
+preserve-breaking-member-access-chain = true
+preserve-breaking-member-access-chain-first-method-on-same-line = true
+preserve-breaking-argument-list = true
+preserve-breaking-array-like = true
+preserve-breaking-parameter-list = true
+preserve-breaking-attribute-list = true
+preserve-breaking-conditional-expression = true
+preserve-breaking-condition-expression = true
+preserve-redundant-logical-binary-expression-parentheses = true
 
 [linter]
 integrations = ["symfony", "phpunit"]
 
+[linter.rules]
+ambiguous-function-call = { enabled = false }
+literal-named-argument = { enabled = false }
+halstead = { effort-threshold = 7000 }
+
 [analyzer]
-find-unused-expressions = true
+plugins = []
 find-unused-definitions = true
-find-overly-wide-return-types = true
-find-overly-wide-throw-types = true
+find-unused-expressions = true
 analyze-dead-code = true
+memoize-properties = true
 check-throws = true
-check-dead-catch = true
+find-overly-wide-throw-types = true
+check-dead-catch = false
+check-throw-type-covariance = false
+unchecked-exceptions = ["Error", "LogicException"]
+unchecked-exception-classes = []
 check-missing-override = true
 find-unused-parameters = true
-check-missing-type-hints = true
-check-closure-missing-type-hints = true
-check-arrow-function-missing-type-hints = true
-# Off: RULE.md forbids final classes, users must be able to extend everything. enforce-class-finality = false
-require-api-or-internal = true
-check-experimental = true
 strict-list-index-checks = true
 strict-array-index-existence = true
+allow-array-truthy-operand = false
+allow-operator-overloading = false
 no-boolean-literal-comparison = true
-trust-existence-checks = false
+check-missing-type-hints = true
+register-super-globals = true

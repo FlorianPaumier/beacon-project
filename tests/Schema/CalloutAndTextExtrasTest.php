@@ -27,13 +27,18 @@ final class CalloutAndTextExtrasTest extends DefinitionTestCase
     {
         $html = $this->render(Callout::make('Heads up')->key('c')->status($status)->toDefinition());
 
-        static::assertMatchesRegularExpression('#<span class="bk-sr-only">'.preg_quote($prefix, delimiter: '#').'</span>\s*<h3>Heads up</h3>#', $html);
+        static::assertMatchesRegularExpression(
+            '#<span class="bk-sr-only">'.preg_quote($prefix, delimiter: '#').'</span>\s*<h3>Heads up</h3>#',
+            $html
+        );
     }
 
     /** @throws \Throwable */
     public function testACustomColorKeepsTheStatusPrefix(): void
     {
-        $html = $this->render(Callout::make('x')->key('c')->status(CalloutStatus::Danger)->color('gray')->toDefinition());
+        $html = $this->render(
+            Callout::make('x')->key('c')->status(CalloutStatus::Danger)->color('gray')->toDefinition()
+        );
 
         static::assertStringContainsString('Error:', $html);
     }
@@ -42,8 +47,14 @@ final class CalloutAndTextExtrasTest extends DefinitionTestCase
     public function testTheRoleIsOptInAndAnnouncesLateCallouts(): void
     {
         static::assertStringNotContainsString('role=', $this->render(Callout::make('x')->key('c')->toDefinition()));
-        static::assertStringContainsString('role="status"', $this->render(Callout::make('x')->key('c')->role(CalloutRole::Status)->toDefinition()));
-        static::assertStringContainsString('role="alert"', $this->render(Callout::make('x')->key('c')->role('alert')->toDefinition()));
+        static::assertStringContainsString(
+            'role="status"',
+            $this->render(Callout::make('x')->key('c')->role(CalloutRole::Status)->toDefinition())
+        );
+        static::assertStringContainsString(
+            'role="alert"',
+            $this->render(Callout::make('x')->key('c')->role('alert')->toDefinition())
+        );
         static::assertSame(CalloutRole::Alert, Callout::make()->role('alert')->getRole());
     }
 

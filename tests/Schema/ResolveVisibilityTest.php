@@ -37,7 +37,10 @@ final class ResolveVisibilityTest extends DefinitionTestCase
     public function testHiddenWinsOverVisible(): void
     {
         $group = Group::make()->key('g')->hidden()->visible()->toDefinition();
-        $shown = Group::make()->key('g')->visible(static fn (): bool => true)->toDefinition();
+        $shown = Group::make()
+            ->key('g')
+            ->visible(static fn (): bool => true)
+            ->toDefinition();
         $notVisible = Group::make()->key('g')->visible(false)->toDefinition();
 
         static::assertTrue($this->resolver()->isHidden($group, $this->context()));
@@ -51,7 +54,13 @@ final class ResolveVisibilityTest extends DefinitionTestCase
         $this->expectException(\UnexpectedValueException::class);
         $this->expectExceptionMessageIsOrContains('"hidden" must be a bool, string given');
 
-        $this->resolver()->isHidden(Group::make()->key('g')->hidden(static fn (): string => 'yes')->toDefinition(), $this->context());
+        $this->resolver()->isHidden(
+            Group::make()
+                ->key('g')
+                ->hidden(static fn (): string => 'yes')
+                ->toDefinition(),
+            $this->context()
+        );
     }
 
     /** @throws \Throwable */
@@ -63,7 +72,10 @@ final class ResolveVisibilityTest extends DefinitionTestCase
         static::assertTrue($this->resolver()->isHidden($hiddenOnEdit, $this->context(operation: Operation::edit())));
         static::assertFalse($this->resolver()->isHidden($hiddenOnEdit, $this->context(operation: Operation::create())));
         static::assertFalse($this->resolver()->isHidden($hiddenOnEdit, $this->context()));
-        static::assertFalse($this->resolver()->isHidden($visibleOnCreate, $this->context(operation: Operation::create())));
+        static::assertFalse($this->resolver()->isHidden(
+            $visibleOnCreate,
+            $this->context(operation: Operation::create())
+        ));
         static::assertTrue($this->resolver()->isHidden($visibleOnCreate, $this->context(operation: Operation::edit())));
         // Without an operation, a component that is visible only on some of them stays hidden.
         static::assertTrue($this->resolver()->isHidden($visibleOnCreate, $this->context()));
@@ -75,8 +87,14 @@ final class ResolveVisibilityTest extends DefinitionTestCase
         $truthy = Group::make()->key('g')->whenTruthy('is_company', 'vat_payer')->toDefinition();
         $falsy = Group::make()->key('g')->whenFalsy('archived')->toDefinition();
 
-        static::assertFalse($this->resolver()->isHidden($truthy, $this->context(['is_company' => true, 'vat_payer' => 'yes'])));
-        static::assertTrue($this->resolver()->isHidden($truthy, $this->context(['is_company' => true, 'vat_payer' => '0'])));
+        static::assertFalse($this->resolver()->isHidden($truthy, $this->context([
+            'is_company' => true,
+            'vat_payer' => 'yes',
+        ])));
+        static::assertTrue($this->resolver()->isHidden($truthy, $this->context([
+            'is_company' => true,
+            'vat_payer' => '0',
+        ])));
         static::assertTrue($this->resolver()->isHidden($truthy, $this->context()));
         static::assertFalse($this->resolver()->isHidden($falsy, $this->context(['archived' => []])));
         static::assertFalse($this->resolver()->isHidden($falsy, $this->context()));
@@ -89,21 +107,31 @@ final class ResolveVisibilityTest extends DefinitionTestCase
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessageIsOrContains('needs a StateReader');
 
-        $this->resolver()->isHidden(Group::make()->key('g')->whenTruthy('a')->toDefinition(), EvaluationContext::empty());
+        $this->resolver()->isHidden(
+            Group::make()->key('g')->whenTruthy('a')->toDefinition(),
+            EvaluationContext::empty()
+        );
     }
 
     /** @throws \Throwable */
     public function testALayoutCanHideWhenEveryChildIsHidden(): void
     {
-        $layout = Group::make()->key('g')->hiddenWhenAllChildComponentsHidden()->schema([
-            Text::make('a')->key('a')->hidden(),
-            Text::make('b')->key('b')->whenTruthy('show'),
-        ])->toDefinition();
+        $layout = Group::make()
+            ->key('g')
+            ->hiddenWhenAllChildComponentsHidden()
+            ->schema([
+                Text::make('a')->key('a')->hidden(),
+                Text::make('b')->key('b')->whenTruthy('show'),
+            ])
+            ->toDefinition();
 
         static::assertTrue($this->resolver()->isHidden($layout, $this->context()));
         static::assertFalse($this->resolver()->isHidden($layout, $this->context(['show' => true])));
         // With nothing inside, there is nothing to show.
-        static::assertTrue($this->resolver()->isHidden(Group::make()->key('e')->hiddenWhenAllChildComponentsHidden()->toDefinition(), $this->context()));
+        static::assertTrue($this->resolver()->isHidden(
+            Group::make()->key('e')->hiddenWhenAllChildComponentsHidden()->toDefinition(),
+            $this->context()
+        ));
         static::assertFalse($this->resolver()->isHidden(Group::make()->key('e')->toDefinition(), $this->context()));
     }
 
@@ -112,7 +140,10 @@ final class ResolveVisibilityTest extends DefinitionTestCase
     {
         $plain = Group::make()->key('g')->toDefinition();
         $disabled = Group::make()->key('g')->disabled()->toDefinition();
-        $byClosure = Group::make()->key('g')->disabled(static fn (): bool => true)->toDefinition();
+        $byClosure = Group::make()
+            ->key('g')
+            ->disabled(static fn (): bool => true)
+            ->toDefinition();
         $onEdit = Group::make()->key('g')->disabledOn(Operation::edit())->toDefinition();
 
         static::assertFalse($this->resolver()->isDisabled($plain, $this->context()));

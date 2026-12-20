@@ -1,7 +1,7 @@
 {
     "name": "devgeek/beacon-admin",
     "type": "symfony-bundle",
-    "description": "Admin panel components for Symfony. Early development: theming and a Twig/Live UI kit.",
+    "description": "Server-driven admin panels for Symfony with fluent resources, tables, forms and dashboards.",
     "keywords": [
         "admin",
         "dashboard",
@@ -19,31 +19,35 @@
     ],
     "require": {
         "php": ">=8.4",
+        "ext-fileinfo": "*",
         "ext-intl": "*",
         "psr/container": "^2.0",
         "symfony/asset": "^7.4|^8.0",
         "symfony/asset-mapper": "^7.4|^8.0",
         "symfony/config": "^7.4|^8.0",
         "symfony/dependency-injection": "^7.4|^8.0",
+        "symfony/form": "^7.4|^8.0",
         "symfony/framework-bundle": "^7.4|^8.0",
         "symfony/html-sanitizer": "^7.4|^8.0",
         "symfony/http-kernel": "^7.4|^8.0",
         "symfony/routing": "^7.4|^8.0",
+        "symfony/security-csrf": "^7.4|^8.0",
         "symfony/security-core": "^7.4|^8.0",
         "symfony/stimulus-bundle": "^3.0",
         "symfony/translation": "^7.4|^8.0",
+        "symfony/twig-bridge": "^7.4|^8.0",
         "symfony/twig-bundle": "^7.4|^8.0",
         "symfony/ux-live-component": "^3.0",
         "symfony/ux-twig-component": "^3.0",
+        "symfony/validator": "^7.4|^8.0",
         "twig/twig": "^3.23"
-    },
-    "suggest": {
-        "phpunit/phpunit": "Needed to use the helpers of Devgeek\\BeaconAdmin\\Testing in your tests (development dependency)"
     },
     "require-dev": {
         "brianium/paratest": "^7.8",
         "carthage-software/mago": "^1.62",
         "deptrac/deptrac": "^4.0",
+        "doctrine/dbal": "^4.6",
+        "doctrine/orm": "^3.6",
         "friendsofphp/php-cs-fixer": "^3.75",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.0",
@@ -56,9 +60,16 @@
         "symfony/browser-kit": "^7.4|^8.0",
         "symfony/css-selector": "^7.4|^8.0",
         "symfony/filesystem": "^7.4|^8.0",
+        "symfony/maker-bundle": "^1.64",
+        "symfony/security-http": "^7.4|^8.0",
         "symfony/ux-icons": "^2.0"
     },
     "suggest": {
+        "doctrine/dbal": "Use the bounded Doctrine table source with DBAL 4.6 or later.",
+        "doctrine/orm": "Use the optional scoped ORM record store with Doctrine ORM 3.6 or later.",
+        "phpunit/phpunit": "Use the public Beacon testing helpers in your test suite.",
+        "symfony/maker-bundle": "Generate Beacon panels, pages and resource factories in development.",
+        "symfony/security-bundle": "Use Symfony form login with the optional account screens.",
         "symfony/ux-icons": "Renders icons (Beacon\\Icon, icon buttons). Without it icons are not drawn."
     },
     "config": {

@@ -15,7 +15,7 @@ final readonly class Disablement
     /** @param list<Operation> $disabledOn */
     public function __construct(
         public bool|\Closure $disabled = false,
-        public array $disabledOn = [],
+        public array $disabledOn = []
     ) {
     }
 }

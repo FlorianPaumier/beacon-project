@@ -31,6 +31,7 @@ class Tabs extends ComponentBuilder implements DefinesComponent
 
     private int|string|null $activeTab = null;
 
+    private bool $wizard = false;
     private bool $vertical = false;
 
     private bool $contained = true;
@@ -68,6 +69,13 @@ class Tabs extends ComponentBuilder implements DefinesComponent
     public function activeTab(int|string $tab): static
     {
         $this->activeTab = $tab;
+
+        return $this;
+    }
+
+    public function wizard(): static
+    {
+        $this->wizard = true;
 
         return $this;
     }
@@ -153,7 +161,9 @@ class Tabs extends ComponentBuilder implements DefinesComponent
     public function toDefinition(?ComponentKey $fallbackKey = null): ComponentDefinition
     {
         if ($this->persistTab && null === $this->getKey()) {
-            throw new \InvalidArgumentException('Tabs that remember the selected tab need an explicit key(): the label may change, the key must not.');
+            throw new \InvalidArgumentException(
+                'Tabs that remember the selected tab need an explicit key(): the label may change, the key must not.'
+            );
         }
 
         return new TabsDefinition(
@@ -162,12 +172,13 @@ class Tabs extends ComponentBuilder implements DefinesComponent
             activeKey: \is_string($this->activeTab) ? new ComponentKey($this->activeTab) : null,
             activePosition: \is_int($this->activeTab) ? $this->activeTab : null,
             vertical: $this->vertical,
+            wizard: $this->wizard,
             contained: $this->contained,
             slots: $this->compileChildSlots(),
             visibility: $this->toVisibility(),
             disablement: $this->toDisablement(),
             persistTab: $this->persistTab,
-            queryParam: $this->queryParam,
+            queryParam: $this->queryParam
         );
     }
 }

@@ -20,7 +20,7 @@ final readonly class EvaluationContext
         public ?ComponentKey $key,
         private array $typed = [],
         private array $named = [],
-        private array $lazy = [],
+        private array $lazy = []
     ) {
     }
 
@@ -83,6 +83,6 @@ final readonly class EvaluationContext
     public function named(string $name): mixed
     {
         // shortcut: suppliers run on every ask. Memoize when a costly supplier appears.
-        return \array_key_exists($name, $this->lazy) ? ($this->lazy[$name])() : $this->named[$name] ?? null;
+        return \array_key_exists($name, $this->lazy) ? $this->lazy[$name]() : $this->named[$name] ?? null;
     }
 }

@@ -13,7 +13,7 @@ final readonly class ButtonLeafRenderer implements DefinitionRenderer
 {
     public function __construct(
         private ComponentRendering $rendering,
-        private DefinitionExtension $registry,
+        private DefinitionExtension $registry
     ) {
     }
 
@@ -37,6 +37,12 @@ final readonly class ButtonLeafRenderer implements DefinitionRenderer
             return '';
         }
 
-        return '<span id="'.htmlspecialchars($path->htmlId()).'">'.$this->registry->render($definition->button, $context).'</span>';
+        return
+            '<span id="'
+            .htmlspecialchars($path->htmlId())
+            .'">'
+            .$this->registry->render($definition->button, $context)
+            .'</span>'
+        ;
     }
 }

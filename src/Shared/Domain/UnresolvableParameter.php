@@ -13,7 +13,7 @@ final class UnresolvableParameter extends \RuntimeException
             'Cannot resolve closure parameter "%s $%s"%s: the type is ambiguous, several context objects match it. Name the parameter after a named value or type it more narrowly.',
             (string) ($parameter->getType() ?? 'mixed'),
             $parameter->getName(),
-            null === $key ? '' : ' of component "'.$key->value.'"',
+            null === $key ? '' : ' of component "'.$key->value.'"'
         ));
     }
 
@@ -23,7 +23,7 @@ final class UnresolvableParameter extends \RuntimeException
             'Cannot resolve closure parameter "%s $%s"%s.',
             (string) ($parameter->getType() ?? 'mixed'),
             $parameter->getName(),
-            null === $key ? '' : ' of component "'.$key->value.'"',
+            null === $key ? '' : ' of component "'.$key->value.'"'
         ));
     }
 }

@@ -24,9 +24,14 @@ final class EvaluationTest extends TestCase
     public function testTypeWinsOverName(): void
     {
         $typed = new \ArrayObject();
-        $context = EvaluationContext::empty()->withTyped($typed)->withNamed('record', new \ArrayObject());
+        $context = EvaluationContext::empty()
+            ->withTyped($typed)
+            ->withNamed('record', new \ArrayObject());
 
-        static::assertSame($typed, $this->chain()->evaluate(static fn (\ArrayObject $record): object => $record, $context));
+        static::assertSame($typed, $this->chain()->evaluate(
+            static fn (\ArrayObject $record): object => $record,
+            $context
+        ));
     }
 
     /** @throws \Throwable */
@@ -49,8 +54,14 @@ final class EvaluationTest extends TestCase
 
         static::assertSame([3.0, $service, null, 5, null], $this->chain($service)->evaluate(
             /** @return list<mixed> */
-            static fn (float $state, \stdClass $service, ?int $wrong, int $limit = 5, ?\DateTimeInterface $at = null): array => [$state, $service, $wrong, $limit, $at],
-            $context,
+            static fn (
+                float $state,
+                \stdClass $service,
+                ?int $wrong,
+                int $limit = 5,
+                ?\DateTimeInterface $at = null
+            ): array => [$state, $service, $wrong, $limit, $at],
+            $context
         ));
     }
 
@@ -60,7 +71,7 @@ final class EvaluationTest extends TestCase
         $context = EvaluationContext::empty()->withLazy(
             'total',
             /** @throws \LogicException */
-            static fn (): never => throw new \LogicException('asked'),
+            static fn (): never => throw new \LogicException('asked')
         );
 
         static::assertSame(1, $this->chain()->evaluate(static fn (): int => 1, $context));
@@ -72,8 +83,6 @@ final class EvaluationTest extends TestCase
     public static function unresolvable(): iterable
     {
         yield 'mixed without source' => [static fn (mixed $missing): mixed => $missing];
-        // @mago-expect analysis:missing-parameter-type
-        // @mago-expect analysis:missing-return-type
         yield 'untyped without source' => [static fn ($missing) => $missing];
         yield 'no source' => [static fn (int $missing): int => $missing];
         yield 'union without a name' => [static fn (int|string $missing = 1): int|string => $missing];
@@ -111,7 +120,7 @@ final class EvaluationTest extends TestCase
     {
         return new ArgumentResolverChain(new class($service) implements ServiceArgumentResolver {
             public function __construct(
-                private readonly ?object $service,
+                private readonly ?object $service
             ) {
             }
 

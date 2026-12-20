@@ -16,11 +16,14 @@ final readonly class ImageDefinition implements ComponentDefinition
         public string|\Closure $url,
         public Label|\Closure $alt,
         public ?string $size = null,
-        private Visibility $visibility = new Visibility(),
+        private Visibility $visibility = new Visibility()
     ) {
         // The size ends up in a style attribute: only plain lengths pass.
         if (null !== $size && 1 !== preg_match('/^\d+(\.\d+)?(px|rem|em|%)\z/', $size)) {
-            throw new \InvalidArgumentException(\sprintf('Invalid image size "%s": use a number followed by px, rem, em or %%.', $size));
+            throw new \InvalidArgumentException(\sprintf(
+                'Invalid image size "%s": use a number followed by px, rem, em or %%.',
+                $size
+            ));
         }
     }
 

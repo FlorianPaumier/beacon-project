@@ -26,7 +26,7 @@ final class AuthorizerTest extends TestCase
         $this->tokens = new TokenStorage();
         $this->authorizer = new SecurityAuthorizer(
             new AuthorizationChecker($this->tokens, new AccessDecisionManager([new GrantingVoter()])),
-            $this->tokens,
+            $this->tokens
         );
     }
 
@@ -93,7 +93,10 @@ final class AuthorizerTest extends TestCase
     /** @throws \Throwable */
     public function testEveryRecordAbilityHasAUniqueAttribute(): void
     {
-        $attributes = array_map(static fn (RecordAbility $ability): string => $ability->attribute(), RecordAbility::cases());
+        $attributes = array_map(
+            static fn (RecordAbility $ability): string => $ability->attribute(),
+            RecordAbility::cases()
+        );
 
         static::assertSame($attributes, array_values(array_unique($attributes)));
         static::assertSame('beacon.record.view_any', RecordAbility::ViewAny->attribute());

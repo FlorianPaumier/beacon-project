@@ -13,11 +13,14 @@ final readonly class ComponentKey
 {
     /** @throws \InvalidArgumentException */
     public function __construct(
-        public string $value,
+        public string $value
     ) {
         // "." is left out: it joins keys into a path.
         if (1 !== preg_match('/^[A-Za-z0-9_-]+\z/', $value)) {
-            throw new \InvalidArgumentException(\sprintf('Invalid component key "%s": use letters, digits, "-" or "_".', $value));
+            throw new \InvalidArgumentException(\sprintf(
+                'Invalid component key "%s": use letters, digits, "-" or "_".',
+                $value
+            ));
         }
     }
 }

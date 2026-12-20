@@ -39,7 +39,10 @@ final class TabsPersistenceTest extends DefinitionTestCase
     {
         $html = $this->render(self::tabs()->persistTab()->toDefinition());
 
-        static::assertStringContainsString('data-devgeek--beacon-admin--tabs-storage-key-value="beacon:tabs:bk-account"', $html);
+        static::assertStringContainsString(
+            'data-devgeek--beacon-admin--tabs-storage-key-value="beacon:tabs:bk-account"',
+            $html
+        );
         static::assertStringNotContainsString('query-param-value', $html);
     }
 
@@ -96,10 +99,16 @@ final class TabsPersistenceTest extends DefinitionTestCase
     public function testTheTabKeysComeFromTheRebuiltSchemaAndNothingElse(): void
     {
         // The browser can only select a tab that was rendered: a hidden tab has no button to match.
-        $html = $this->render(Tabs::make()->key('t')->persistTabInQueryString()->tabs([
-            Tab::make('A')->key('a'),
-            Tab::make('B')->key('b')->hidden(),
-        ])->toDefinition());
+        $html = $this->render(
+            Tabs::make()
+                ->key('t')
+                ->persistTabInQueryString()
+                ->tabs([
+                    Tab::make('A')->key('a'),
+                    Tab::make('B')->key('b')->hidden(),
+                ])
+                ->toDefinition()
+        );
 
         static::assertStringContainsString('data-key="a"', $html);
         static::assertStringNotContainsString('data-key="b"', $html);

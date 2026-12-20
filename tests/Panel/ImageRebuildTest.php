@@ -28,14 +28,18 @@ final class ImageRebuildTest extends TestCase
         ]));
 
         try {
-            new BeaconAdminBundle()->getContainerExtension()?->load([], $container);
+            new BeaconAdminBundle()->getContainerExtension()
+                ?->load([], $container);
         } finally {
             $filesystem->remove($directory);
         }
 
         $watched = array_values(array_filter(
             $container->getResources(),
-            static fn (ResourceInterface $resource): bool => str_ends_with((string) $resource, needle: 'beacon/images/logo.png'),
+            static fn (ResourceInterface $resource): bool => str_ends_with(
+                (string) $resource,
+                needle: 'beacon/images/logo.png'
+            )
         ));
 
         // Watching the content too would rebuild the debug container on every save of the image.

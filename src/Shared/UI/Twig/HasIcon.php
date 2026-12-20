@@ -40,7 +40,9 @@ trait HasIcon
     public function checkIconOnly(): void
     {
         if ($this->iconOnly && (null === $this->icon || '' === trim($this->label ?? ''))) {
-            throw new \LogicException('An icon-only component needs an "icon" and a "label": the label is its accessible name.');
+            throw new \LogicException(
+                'An icon-only component needs an "icon" and a "label": the label is its accessible name.'
+            );
         }
     }
 }

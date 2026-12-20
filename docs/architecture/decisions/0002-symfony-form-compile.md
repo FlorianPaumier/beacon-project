@@ -1,6 +1,6 @@
 # 0002: Schemas compile to Symfony Form
 
-Status: accepted. The Phase 0 spikes were skipped: the maintainer judged them doable, so nothing here is prototyped.
+Status: accepted with the modal adapter described below.
 
 ## Context
 
@@ -8,7 +8,7 @@ Filament schemas own state, validation and rendering. Symfony already provides v
 
 ## Decision
 
-Field definitions compile to a Symfony Form type, used by a LiveComponent through `ComponentWithFormTrait`. There is one form system only.
+Field definitions compile to a Symfony Form. The action host keeps a writable array of form values and rebuilds the form through `ModalFormFactory` before validation. The adapter supplies a Symfony Form view to Twig in its presentation context and returns plain validated data and errors through the port.
 
 The compiler lives in `Form/UI/FormType`. Symfony Form types and `FormInterface` are part of the delivery mechanism, and UI may not reference Infrastructure.
 
@@ -16,4 +16,4 @@ The compiler lives in `Form/UI/FormType`. Symfony Form types and `FormInterface`
 
 - Form Domain stays free of Symfony.
 - Behaviour with no Form equivalent needs custom types or form events.
-- Action modals reach this compiler through the `ModalFormFactory` port. Its signature must not expose Symfony types.
+- Action modals reach this compiler through the `ModalFormFactory` port. Its signature stays independent of Symfony. [Form integration tests](../../../tests/Form/SchemaFormTest.php)

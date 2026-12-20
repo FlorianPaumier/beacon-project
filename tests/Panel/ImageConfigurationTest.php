@@ -45,7 +45,8 @@ final class ImageConfigurationTest extends TestCase
 
         // A path the AssetMapper does not know comes back without a hash, and without an error.
         foreach (self::FILES as $key => $file) {
-            $pattern = '~beacon-admin/images/'.preg_replace('~\.(\w+)$~', replacement: '-[^/]+\.$1', subject: $file).'$~';
+            $pattern =
+                '~beacon-admin/images/'.preg_replace('~\.(\w+)$~', replacement: '-[^/]+\.$1', subject: $file).'$~';
 
             static::assertMatchesRegularExpression($pattern, $urls[$key] ?? '', $key);
         }
@@ -143,7 +144,7 @@ final class ImageConfigurationTest extends TestCase
                 string $environment,
                 bool $debug,
                 private readonly array $config,
-                private readonly string $directory,
+                private readonly string $directory
             ) {
                 parent::__construct($environment, $debug);
             }
@@ -158,10 +159,16 @@ final class ImageConfigurationTest extends TestCase
             #[\Override]
             public function registerContainerConfiguration(LoaderInterface $loader): void
             {
-                $loader->load(/** @throws \Throwable */ function (ContainerBuilder $container): void {
-                    $container->loadFromExtension('framework', ['test' => true, 'asset_mapper' => ['paths' => ['assets/']]]);
-                    $container->loadFromExtension('beacon_admin', $this->config);
-                });
+                $loader->load(
+                    /** @throws \Throwable */
+                    function (ContainerBuilder $container): void {
+                        $container->loadFromExtension('framework', [
+                            'test' => true,
+                            'asset_mapper' => ['paths' => ['assets/']],
+                        ]);
+                        $container->loadFromExtension('beacon_admin', $this->config);
+                    }
+                );
             }
 
             #[\Override]
@@ -184,12 +191,14 @@ final class ImageConfigurationTest extends TestCase
             $services = $kernel->getContainer()->get('test.service_container');
             /** @var Environment $twig */
             $twig = $services->get('twig');
-            $lines = $twig->createTemplate('{% for key, path in beacon_images %}{{ key }} {{ asset(path)|raw }}{{ "\\n" }}{% endfor %}')->render();
+            $lines = $twig->createTemplate(
+                '{% for key, path in beacon_images %}{{ key }} {{ asset(path)|raw }}{{ "\\n" }}{% endfor %}'
+            )->render();
             $urls = [];
 
             foreach (explode("\n", trim($lines)) as $line) {
-                [$key, $url] = explode(' ', $line, limit: 2) + [1 => ''];
-                $urls[$key] = $url;
+                $parts = explode(' ', $line, limit: 2);
+                $urls[$parts[0]] = $parts[1] ?? '';
             }
 
             return $urls;

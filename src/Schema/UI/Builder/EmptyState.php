@@ -133,7 +133,7 @@ class EmptyState extends ComponentBuilder implements DefinesComponent
             compact: $this->compact,
             contained: $this->contained,
             slots: $this->compileChildSlots(),
-            visibility: $this->toVisibility(),
+            visibility: $this->toVisibility()
         );
     }
 }

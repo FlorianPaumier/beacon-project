@@ -8,12 +8,12 @@ namespace Devgeek\BeaconAdmin\Action\Application;
 final readonly class ModalFormResult
 {
     /**
-     * @param array<string, mixed> $data
+     * @param array<string, mixed>        $data
      * @param array<string, list<string>> $errors
      */
     public function __construct(
         public array $data = [],
-        public array $errors = [],
+        public array $errors = []
     ) {
     }
 }

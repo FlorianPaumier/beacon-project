@@ -16,7 +16,7 @@ class ImageExtension extends AbstractExtension implements GlobalsInterface
 {
     /** @param array<string, string> $images image key to asset path or URL */
     public function __construct(
-        private readonly array $images,
+        private readonly array $images
     ) {
     }
 

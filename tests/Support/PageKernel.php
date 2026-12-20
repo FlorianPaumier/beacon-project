@@ -16,5 +16,6 @@ class PageKernel extends TestKernel
         parent::configureContainer($container);
 
         $container->services()->set(SchemaPage::class)->autowire()->autoconfigure();
+        $container->services()->set(TablePage::class)->autowire()->autoconfigure();
     }
 }

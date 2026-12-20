@@ -12,7 +12,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 class SymfonyUrlGenerator implements UrlGenerator
 {
     public function __construct(
-        private readonly UrlGeneratorInterface $router,
+        private readonly UrlGeneratorInterface $router
     ) {
     }
 
@@ -22,7 +22,10 @@ class SymfonyUrlGenerator implements UrlGenerator
         try {
             return $this->router->generate($route, $parameters, UrlGeneratorInterface::ABSOLUTE_PATH);
         } catch (ExceptionInterface $exception) {
-            throw new \InvalidArgumentException(\sprintf('Cannot generate a URL for route "%s": %s', $route, $exception->getMessage()), previous: $exception);
+            throw new \InvalidArgumentException(
+                \sprintf('Cannot generate a URL for route "%s": %s', $route, $exception->getMessage()),
+                previous: $exception
+            );
         }
     }
 }

@@ -44,8 +44,12 @@ trait RendersDefinitions
      *
      * @throws \Throwable
      */
-    protected function assertRenderFails(object $definition, string $exception, string $message, ?EvaluationContext $context = null): void
-    {
+    protected function assertRenderFails(
+        object $definition,
+        string $exception,
+        string $message,
+        ?EvaluationContext $context = null
+    ): void {
         try {
             $this->renderDefinition($definition, $context);
         } catch (\Throwable $thrown) {

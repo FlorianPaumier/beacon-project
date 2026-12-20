@@ -24,7 +24,7 @@ enum InvoiceStatus: string implements HasLabel, HasColor, HasIcon, HasDescriptio
         return match ($this) {
             self::Draft => 'Draft',
             self::Paid => Label::trans('invoice.status.paid', domain: 'messages'),
-            self::Void => null,
+            self::Void => null
         };
     }
 
@@ -34,7 +34,7 @@ enum InvoiceStatus: string implements HasLabel, HasColor, HasIcon, HasDescriptio
         return match ($this) {
             self::Draft => 'gray',
             self::Paid => Color::Success,
-            self::Void => 'mauve',
+            self::Void => 'mauve'
         };
     }
 

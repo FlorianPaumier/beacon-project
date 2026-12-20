@@ -131,7 +131,7 @@ class Text extends ComponentBuilder implements DefinesComponent
             copyableState: $this->copyableState,
             copyMessage: $this->copyMessage,
             copyMessageDuration: $this->copyMessageDuration,
-            visibility: $this->toVisibility(),
+            visibility: $this->toVisibility()
         );
     }
 }

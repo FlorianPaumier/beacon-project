@@ -94,7 +94,7 @@ trait HasPlacement
             grow: $this->grow,
             alignment: $this->alignment,
             width: $this->width,
-            verticalAlignment: $this->verticalAlignment,
+            verticalAlignment: $this->verticalAlignment
         );
     }
 }

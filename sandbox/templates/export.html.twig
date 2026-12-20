@@ -1,0 +1,13 @@
+<!doctype html>
+<html {% include '@BeaconAdmin/theme/language.html.twig' %}>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ 'Product transfers'|trans }}</title>{% include '@BeaconAdmin/theme/stylesheets.html.twig' %}</head>
+<body class="bk"><main class="bk-section">
+    <a href="{{ path('product_transfers') }}">{{ 'Product transfers'|trans }}</a>
+    <h1>{{ 'Export products'|trans }} · {{ exportId|slice(0, 8) }}</h1>
+    {% if available %}
+        <a class="bk-btn" href="{{ path('product_transfers', {download: exportId}) }}" data-turbo="false">{{ 'Download CSV (one hour)'|trans }}</a>
+    {% else %}
+        <p role="status">{{ 'This download has expired. Create a new export.'|trans }}</p>
+    {% endif %}
+</main></body></html>

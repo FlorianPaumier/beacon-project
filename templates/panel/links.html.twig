@@ -1,0 +1,8 @@
+<nav class="bk-row" aria-label="{{ label }}">
+    {% for key in keys ?? actions|keys %}
+        {% if menu[key] is defined %}
+            <a class="{{ actions is defined ? 'bk-btn' : 'bk-link' }}" href="{{ path(panel.route, {page: key}) }}"
+               {% if menu[key] == page %}aria-current="page"{% endif %}>{{ actions[key] ?? menu[key].label }}</a>
+        {% endif %}
+    {% endfor %}
+</nav>

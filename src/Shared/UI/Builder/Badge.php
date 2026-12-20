@@ -24,7 +24,7 @@ class Badge extends ComponentBuilder
     use CanSetLabel;
 
     protected function __construct(
-        private readonly string $name,
+        private readonly string $name
     ) {
         parent::__construct();
     }
@@ -51,7 +51,7 @@ class Badge extends ComponentBuilder
             color: $this->getColor() ?? Color::Primary,
             icon: $this->getIcon(),
             iconPosition: $this->getIconPosition(),
-            hiddenLabel: $this->isHiddenLabel(),
+            hiddenLabel: $this->isHiddenLabel()
         );
     }
 }

@@ -16,7 +16,14 @@ final class DefinitionRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testButtonRenders(): void
     {
-        $html = $this->render(Button::make('go')->label('Go')->color('danger')->size('sm')->outlined()->toDefinition());
+        $html = $this->render(
+            Button::make('go')
+                ->label('Go')
+                ->color('danger')
+                ->size('sm')
+                ->outlined()
+                ->toDefinition()
+        );
 
         static::assertStringContainsString('<button', $html);
         static::assertStringContainsString('bk-btn bk-color-danger bk-size-sm bk-outlined', $html);
@@ -72,7 +79,11 @@ final class DefinitionRenderTest extends DefinitionTestCase
     /** @throws \Throwable */
     public function testClosureMayReturnALabel(): void
     {
-        $html = $this->render(Badge::make('b')->label(static fn (): Label => Label::trans('some.key'))->toDefinition());
+        $html = $this->render(
+            Badge::make('b')
+                ->label(static fn (): Label => Label::trans('some.key'))
+                ->toDefinition()
+        );
 
         static::assertStringContainsString('>some.key</span>', $html);
     }

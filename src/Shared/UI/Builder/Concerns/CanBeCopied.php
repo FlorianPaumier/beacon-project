@@ -48,7 +48,10 @@ trait CanBeCopied
     public function copyMessageDuration(int|\Closure $milliseconds): static
     {
         if (\is_int($milliseconds) && $milliseconds < 1) {
-            throw new \InvalidArgumentException(\sprintf('The copy message duration must be at least 1 millisecond, got %d.', $milliseconds));
+            throw new \InvalidArgumentException(\sprintf(
+                'The copy message duration must be at least 1 millisecond, got %d.',
+                $milliseconds
+            ));
         }
 
         $this->copyMessageDuration = $milliseconds;

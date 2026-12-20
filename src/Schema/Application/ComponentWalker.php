@@ -47,7 +47,12 @@ final class ComponentWalker
 
             $placed[] = new PlacedComponent($child, $path, $own, $ancestors);
 
-            array_push($placed, ...$this->walkChildren($child->slots()->all(), $parent->base($child), $own ?? $container, [...$ancestors, $child]));
+            array_push($placed, ...$this->walkChildren(
+                $child->slots()->all(),
+                $parent->base($child),
+                $own ?? $container,
+                [...$ancestors, $child]
+            ));
         }
 
         return $placed;

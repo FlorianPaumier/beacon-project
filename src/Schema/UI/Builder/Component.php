@@ -35,7 +35,9 @@ abstract class Component extends ComponentBuilder implements DefinesComponent
      */
     public function childComponents(array $components, ChildSlot|string $slot = ChildSlot::Default): static
     {
-        return $slot instanceof ChildSlot ? $this->setChildComponents($slot, $components) : $this->setNamedChildComponents($slot, $components);
+        return $slot instanceof ChildSlot
+            ? $this->setChildComponents($slot, $components)
+            : $this->setNamedChildComponents($slot, $components);
     }
 
     /** The prefix of the fallback key, such as "chart-0". Override it to name the component. */

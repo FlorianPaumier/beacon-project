@@ -18,7 +18,7 @@ final readonly class BuiltSchema
     public function __construct(
         public SchemaDefinition $definition,
         public ComponentLocator $locator,
-        public array $declarations,
+        public array $declarations
     ) {
     }
 }

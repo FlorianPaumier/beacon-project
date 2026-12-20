@@ -88,7 +88,7 @@ class Image extends ComponentBuilder implements DefinesComponent
             url: $this->url,
             alt: $this->alt,
             size: $this->size,
-            visibility: $this->toVisibility(),
+            visibility: $this->toVisibility()
         );
     }
 }

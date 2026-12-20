@@ -14,5 +14,5 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         ->set(SessionFlashSender::class)
         ->alias(NotificationSender::class, SessionFlashSender::class)
         ->alias(FlashQueue::class, SessionFlashSender::class)
-        ->set(ToastHost::class)->arg('$max', $settings['toasts_max']);
+        ->set(Devgeek\BeaconAdmin\Notification\UI\Live\Bell::class)->set(ToastHost::class)->arg('$max', $settings['toasts_max']);
 };

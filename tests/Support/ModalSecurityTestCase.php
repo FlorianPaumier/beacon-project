@@ -35,9 +35,17 @@ abstract class ModalSecurityTestCase extends KernelTestCase
     /** @param array<string, mixed> $props */
     protected function modal(array $props = []): TestLiveComponent
     {
-        return $this->createLiveComponent('BeaconAdmin:Modal', $props + [
-            'name' => 'edit', 'title' => 'Edit', 'label' => 'Open', 'template' => 'panel.html.twig', 'context' => ['name' => 'Ada'],
-            'ability' => RecordAbility::class.'::View',
-        ]);
+        return $this->createLiveComponent(
+            'BeaconAdmin:Modal',
+            $props
+            + [
+                'name' => 'edit',
+                'title' => 'Edit',
+                'label' => 'Open',
+                'template' => 'panel.html.twig',
+                'context' => ['name' => 'Ada'],
+                'ability' => RecordAbility::class.'::View',
+            ]
+        );
     }
 }

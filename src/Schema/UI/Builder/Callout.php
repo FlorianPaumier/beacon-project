@@ -169,7 +169,7 @@ class Callout extends ComponentBuilder implements DefinesComponent
             icon: $this->icon,
             role: $this->role,
             slots: $this->compileChildSlots(),
-            visibility: $this->toVisibility(),
+            visibility: $this->toVisibility()
         );
     }
 }

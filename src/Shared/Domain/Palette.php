@@ -18,13 +18,17 @@ final readonly class Palette
      *
      * @throws \InvalidArgumentException unless all eleven shades are there
      */
-    public function __construct(public array $shades)
-    {
+    public function __construct(
+        public array $shades
+    ) {
         $keys = array_keys($shades);
         sort($keys);
 
         if ($keys !== self::SHADES) {
-            throw new \InvalidArgumentException(\sprintf('A palette needs exactly the shades %s.', implode(', ', self::SHADES)));
+            throw new \InvalidArgumentException(\sprintf('A palette needs exactly the shades %s.', implode(
+                ', ',
+                self::SHADES
+            )));
         }
     }
 

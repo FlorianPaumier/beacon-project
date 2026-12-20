@@ -37,7 +37,12 @@ class Chart extends Component
     #[\Override]
     public function toDefinition(?ComponentKey $fallbackKey = null): ComponentDefinition
     {
-        return new ChartDefinition($this->resolveKey($fallbackKey), $this->heading, $this->compileChildSlots(), $this->toVisibility());
+        return new ChartDefinition(
+            $this->resolveKey($fallbackKey),
+            $this->heading,
+            $this->compileChildSlots(),
+            $this->toVisibility()
+        );
     }
 
     #[\Override]

@@ -16,7 +16,16 @@ final class StateStoreTest extends TestCase
     private function store(): StateStore
     {
         return StateStore::from(new StateTree([
-            'data' => ['name' => 'Ada', 'age' => 36, 'ships' => true, 'born' => '2000-01-02', 'suit' => 'h', 'empty' => '', 'zero' => 0, 'list' => []],
+            'data' => [
+                'name' => 'Ada',
+                'age' => 36,
+                'ships' => true,
+                'born' => '2000-01-02',
+                'suit' => 'h',
+                'empty' => '',
+                'zero' => 0,
+                'list' => [],
+            ],
             'other' => 5,
         ]));
     }

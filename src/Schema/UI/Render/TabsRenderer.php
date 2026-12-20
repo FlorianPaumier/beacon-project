@@ -24,7 +24,7 @@ final readonly class TabsRenderer implements DefinitionRenderer
     public function __construct(
         private Environment $twig,
         private DefinitionValues $values,
-        private ComponentRendering $rendering,
+        private ComponentRendering $rendering
     ) {
     }
 
@@ -54,7 +54,11 @@ final readonly class TabsRenderer implements DefinitionRenderer
 
         foreach ($definition->slots()->default as $tab) {
             if (!$tab instanceof TabDefinition) {
-                throw new \InvalidArgumentException(\sprintf('%s: only tabs can be placed in tabs, got %s.', $subject, $tab::class));
+                throw new \InvalidArgumentException(\sprintf(
+                    '%s: only tabs can be placed in tabs, got %s.',
+                    $subject,
+                    $tab::class
+                ));
             }
 
             $tabPath = $path->child($tab->key());
@@ -89,6 +93,7 @@ final readonly class TabsRenderer implements DefinitionRenderer
             'values' => $values,
             'label' => $this->values->scope($subject, $context)->label('label', $definition->label),
             'vertical' => $definition->vertical,
+            'wizard' => $definition->wizard,
             'contained' => $definition->contained,
             'tabs' => $tabs,
         ]);
@@ -112,7 +117,13 @@ final readonly class TabsRenderer implements DefinitionRenderer
             'icon' => $tab->icon,
             'disabled' => $this->rendering->isDisabled($tab, $subject, $context),
             'badge' => $scope->nullableString('badge', $tab->badge),
-            'body' => $this->rendering->fragment($this->rendering->children($tab->slots()->default, $path, $this->rendering->level(), $context, columns: $columns)),
+            'body' => $this->rendering->fragment($this->rendering->children(
+                $tab->slots()->default,
+                $path,
+                $this->rendering->level(),
+                $context,
+                columns: $columns
+            )),
             'style' => $multiple ? PlacementStyle::responsive('columns', $columns) : null,
             'container' => null !== $columns && $multiple && [] !== $columns->container,
             'active' => false,

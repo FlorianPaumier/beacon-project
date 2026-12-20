@@ -8,7 +8,7 @@ namespace Devgeek\BeaconAdmin\Tests\Support;
 final readonly class Note
 {
     public function __construct(
-        public string $text,
+        public string $text
     ) {
     }
 }

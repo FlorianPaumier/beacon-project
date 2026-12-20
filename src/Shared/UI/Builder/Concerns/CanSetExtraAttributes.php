@@ -33,7 +33,9 @@ trait CanSetExtraAttributes
 
         $attributes = ExtraAttributes::validate($attributes);
         $current = $this->extraAttributes;
-        $this->extraAttributes = $merge && \is_array($current) ? ExtraAttributes::merge($current, $attributes) : $attributes;
+        $this->extraAttributes = $merge && \is_array($current)
+            ? ExtraAttributes::merge($current, $attributes)
+            : $attributes;
 
         return $this;
     }

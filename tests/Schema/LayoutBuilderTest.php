@@ -19,12 +19,14 @@ final class LayoutBuilderTest extends TestCase
     /** @throws \Throwable */
     public function testSchemaDerivesFallbackKeysFromTypeAndPosition(): void
     {
-        $definition = Schema::make()->components([
-            Section::make('A'),
-            Grid::make(),
-            Section::make('B')->key('b'),
-            Group::make(),
-        ])->toDefinition();
+        $definition = Schema::make()
+            ->components([
+                Section::make('A'),
+                Grid::make(),
+                Section::make('B')->key('b'),
+                Group::make(),
+            ])
+            ->toDefinition();
 
         static::assertSame(['section-0', 'grid-1', 'b', 'group-3'], Keys::of($definition->components));
     }
@@ -60,7 +62,11 @@ final class LayoutBuilderTest extends TestCase
     /** @throws \Throwable */
     public function testGridAndGroupCompile(): void
     {
-        $grid = Grid::make(3)->key('layout')->visible(false)->schema([Group::make()->key('inner')])->toDefinition();
+        $grid = Grid::make(3)
+            ->key('layout')
+            ->visible(false)
+            ->schema([Group::make()->key('inner')])
+            ->toDefinition();
 
         static::assertInstanceOf(GridDefinition::class, $grid);
         static::assertSame(['default' => 1, 'lg' => 3], $grid->columns->values);

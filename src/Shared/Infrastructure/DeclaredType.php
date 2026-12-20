@@ -54,7 +54,7 @@ class DeclaredType
             'callable' => \is_callable($value),
             'object' => \is_object($value),
             'null' => false,
-            default => $value instanceof ($type->getName()),
+            default => $value instanceof ($type->getName())
         };
     }
 }

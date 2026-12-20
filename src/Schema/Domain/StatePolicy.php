@@ -22,7 +22,7 @@ final readonly class StatePolicy
         public bool|\Closure $dehydrated = true,
         public bool|\Closure $disabled = false,
         public bool|\Closure $validated = true,
-        public bool $dehydratedWhenHidden = false,
+        public bool $dehydratedWhenHidden = false
     ) {
     }
 }

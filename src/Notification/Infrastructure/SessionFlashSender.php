@@ -18,10 +18,16 @@ final readonly class SessionFlashSender implements FlashQueue, NotificationSende
     private const string KEY = 'beacon_admin.notifications';
     private const int MAX_PENDING = 50;
 
-    public function __construct(private RequestStack $requests)
-    {
+    public function __construct(
+        private RequestStack $requests
+    ) {
     }
 
+    /**
+     * @throws \Symfony\Component\HttpFoundation\Exception\SessionNotFoundException
+     * @throws \LogicException
+     */
+    #[\Override]
     public function send(NotificationMessage $message): void
     {
         $bag = $this->flashBag($this->requests->getSession());
@@ -30,6 +36,11 @@ final readonly class SessionFlashSender implements FlashQueue, NotificationSende
         $bag->set(self::KEY, \array_slice($messages, offset: -self::MAX_PENDING));
     }
 
+    /**
+     * @throws \Symfony\Component\HttpFoundation\Exception\SessionNotFoundException
+     * @throws \LogicException
+     */
+    #[\Override]
     public function pull(): array
     {
         $request = $this->requests->getCurrentRequest();
@@ -38,15 +49,19 @@ final readonly class SessionFlashSender implements FlashQueue, NotificationSende
         }
 
         $messages = [];
+        // @mago-expect analysis:mixed-assignment
         foreach ($this->flashBag($request->getSession())->get(self::KEY) as $entry) {
-            if (\is_array($entry) && \is_string($entry['title'] ?? null) && \is_string($entry['color'] ?? null)) {
-                $messages[] = new NotificationMessage($entry['title'], Color::tryFrom($entry['color']) ?? Color::Info);
+            if (!(\is_array($entry) && \is_string($entry['title'] ?? null) && \is_string($entry['color'] ?? null))) {
+                continue;
             }
+
+            $messages[] = new NotificationMessage($entry['title'], Color::tryFrom($entry['color']) ?? Color::Info);
         }
 
         return $messages;
     }
 
+    /** @throws \LogicException */
     private function flashBag(SessionInterface $session): FlashBagInterface
     {
         if (!$session instanceof FlashBagAwareSessionInterface) {

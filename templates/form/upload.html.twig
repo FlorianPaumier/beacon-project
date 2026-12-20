@@ -1,0 +1,11 @@
+<div id="{{ field.vars.id }}_upload" class="bk-fo-field" {{ stimulus_controller('@devgeek/beacon-admin/upload') }}
+     data-url="{{ path(upload.route) }}" data-limit="{{ upload.limit }}" data-token="{{ csrf_token('beacon.upload.' ~ upload.scope) }}"
+     data-remove="{{ 'form.remove_row'|trans({}, 'beacon_admin') }}" data-retry="{{ 'form.retry'|trans({}, 'beacon_admin') }}">
+    {{ form_widget(field) }}
+    <label>{{ field.vars.label }}
+        <input class="bk-input" type="file" {% if upload.limit > 1 %}multiple{% endif %} {% if field.vars.disabled %}disabled{% endif %}>
+    </label>
+    <div class="bk-stack" data-live-ignore id="{{ field.vars.id }}_files" aria-live="polite"></div>
+    {{ form_help(field) }}
+    {{ form_errors(field) }}
+</div>

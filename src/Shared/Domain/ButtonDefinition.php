@@ -29,7 +29,7 @@ final readonly class ButtonDefinition
         public Label|\Closure|null $tooltip = null,
         public Label|int|\Closure|null $badge = null,
         public Color|\Closure|null $badgeColor = null,
-        public Label|\Closure|null $badgeTooltip = null,
+        public Label|\Closure|null $badgeTooltip = null
     ) {
     }
 }

@@ -1,0 +1,19 @@
+{% set dashboard = page.widgets is defined %}
+<div class="bk-widgets{{ dashboard ? ' bk-cols' : '' }}" {% if dashboard %}style="--bk-columns-lg:12"{% endif %}>
+{% set section = null %}
+{% for item in widgets %}
+    {% if dashboard and item.layout.section and item.layout.section != section %}
+        {% set section = item.layout.section %}
+        <h2 style="grid-column:1/-1">{{ section }}</h2>
+    {% endif %}
+    <section class="bk-section{{ dashboard ? ' bk-cell' : '' }}" {% if dashboard %}style="--bk-span-lg:{{ item.layout.span }}"{% endif %}>
+        <h2>{{ item.label }}</h2>
+        {% if item.layout.actions %}{% include '@BeaconAdmin/panel/links.html.twig' with {actions:item.layout.actions,label:item.label} %}{% endif %}
+        {% if item.lazy is not null %}
+            {{ component('BeaconAdmin:Widget', {loading:'lazy',panelKey:panel.key,pageKey:page.key,index:item.lazy,filter:filter}) }}
+        {% else %}
+            {% include '@BeaconAdmin/widget/content.html.twig' %}
+        {% endif %}
+    </section>
+{% endfor %}
+</div>
