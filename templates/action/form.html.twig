@@ -1,4 +1,4 @@
-<form class="bk-stack" data-model="*" {{ live_action('submitAction:prevent', {}, {}, 'submit') }}>
+<form class="bk-stack" data-model="norender|*" {{ live_action('submitAction:prevent', {}, {}, 'submit') }}>
     {% if modal.template %}{% include modal.template with modal.form only %}{% endif %}
     <div class="bk-row">
         {% if not modal.action.modal.readOnly %}
