@@ -1,6 +1,6 @@
 # Colors
 
-Context: Shared · Phase: 1 · Status: planned
+Context: Shared · Phase: 1 · Status: built (0.3)
 
 ## Filament concept
 Colors are named palettes of eleven shades (50 to 950) in OKLCH. Components refer to a name such as `primary` or `danger`; shades are picked to meet WCAG contrast. Sources: `core/colors.md`.

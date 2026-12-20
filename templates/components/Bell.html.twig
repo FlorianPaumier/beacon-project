@@ -1,0 +1,35 @@
+<div {{ attributes }} {% if this.inbox %}data-poll="delay(30000)|$render"{% endif %}>
+{% if this.inbox %}
+    {% set center = this.center %}
+    {% set unread = this.inbox.unread %}
+    {% set batch = this.linkedInbox ? this.linkedInbox.linkedPage(this.page) : null %}
+    {% set items = batch ? batch.items : (center ? center.page(this.page) : this.inbox.latest) %}
+    <details class="bk-notifications">
+        <summary>{{ 'inbox.title'|trans({}, 'beacon_admin') }} <span aria-live="polite">({{ unread }})</span></summary>
+        <div class="bk-popover">
+            {% if center and unread %}
+                <button class="bk-btn bk-neutral bk-size-sm" type="button" {{ live_action('readAll') }}>{{ 'inbox.all'|trans({}, 'beacon_admin') }}</button>
+            {% endif %}
+            {% for item in items %}
+                {% set link = batch ? item.link : (center ? center.link(item.event) : null) %}
+                <article class="bk-stack">
+                    {% if link %}<small class="bk-muted">{{ link.category }}</small>{% endif %}
+                    <span{% if item.seen %} class="bk-muted"{% endif %}>{{ item.body }}</span>
+                    <div class="bk-row">
+                        {% if link %}<button class="bk-btn bk-size-sm" type="button" {{ live_action('follow',{event:item.event}) }}>{{ link.label }}</button>{% endif %}
+                        {% if not item.seen %}<button class="bk-btn bk-neutral bk-size-sm" type="button" {{ live_action('read',{event:item.event}) }}>{{ 'inbox.read'|trans({}, 'beacon_admin') }}</button>{% endif %}
+                    </div>
+                </article>
+            {% else %}{{ 'inbox.empty'|trans({}, 'beacon_admin') }}{% endfor %}
+            {% if center %}
+                <div class="bk-row">
+                    {% if this.page > 1 %}<button class="bk-btn bk-neutral" type="button" {{ live_action('browse',{page:this.page-1}) }}>{{ 'inbox.newer'|trans({}, 'beacon_admin') }}</button>{% endif %}
+                    {% if batch ? batch.more : (items|length == 25 and this.page < 10000 and center.page(this.page + 1) is not empty) %}
+                        <button class="bk-btn bk-neutral" type="button" {{ live_action('browse',{page:this.page+1}) }}>{{ 'inbox.older'|trans({}, 'beacon_admin') }}</button>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </details>
+{% endif %}
+</div>

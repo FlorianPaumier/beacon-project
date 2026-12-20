@@ -1,0 +1,22 @@
+{% if filter.template is defined %}
+    {% include filter.template with {filter:filter, model:model, selected:selected} only %}
+{% elseif filter.type is defined %}
+    <fieldset class="bk-row">
+        <legend>{{ filter.label }}</legend>
+        {% for bound in ['min','max'] %}
+            <label class="bk-fo-field">{{ ('table.' ~ bound)|trans({}, 'beacon_admin') }}
+                <input type="{{ filter.type }}" class="bk-input" data-model="{{ model }}.{{ bound }}" value="{{ attribute(selected,bound)|default('') }}">
+            </label>
+        {% endfor %}
+    </fieldset>
+{% else %}
+    <label class="bk-fo-field">
+        {{ filter.label }}
+        <select class="bk-input" data-model="{{ model }}{{ filter.multiple ? '[]' : '' }}" {% if filter.multiple %}multiple{% endif %}>
+            {% if not filter.multiple %}<option value="">{{ 'table.any'|trans({}, 'beacon_admin') }}</option>{% endif %}
+            {% for value,label in filter.options %}
+                <option value="{{ value }}" {% if (value ~ '') in (selected is iterable ? selected : [selected]) %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </label>
+{% endif %}

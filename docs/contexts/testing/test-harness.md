@@ -1,6 +1,6 @@
 # Test harness
 
-Context: Testing · Phase: 1 · Status: planned
+Context: Testing · Phase: 1 (page recipes: 4) · Status: built (0.3)
 
 ## Filament concept
 UI tests drive server components directly, authenticated, with recipes for list, create, edit, view and relation pages. Sources: `core/testing.md`, `core/testing-overview.md`, `core/testing-resources.md`.
@@ -73,3 +73,16 @@ final class CreateInvoiceTest extends WebTestCase
 - No equivalent of asserting that a nested component class was rendered is planned beyond `data-bk-key`.
 - Every page must be tested as a forbidden user too. A helper `assertForbidden()` will cover both page load and live actions, if the test helper exposes the status code.
 - Accessibility checks in browser tests need a tool that is not chosen.
+- Built in 0.3: only the kernel-level part. `Testing\UI\RendersDefinitions` renders any definition with `bk_render()` in the host's kernel (`BeaconAdminBundle` and `TwigBundle` registered). `BeaconTestCase`, `InteractsWithBeacon`, `PageTester`, authentication, recording fakes and the `data-bk-*` hooks wait for the page work of phase 4. The bundle never loads `src/Testing` as services; PHPUnit and `symfony/framework-bundle` come from the host's development dependencies.
+
+### Not built
+Phase 1 is the kernel-level part, which is built. Everything below needs pages that do not exist before phase 4, or the contexts that fake.
+
+| Item | Phase | Reason |
+|---|---|---|
+| `BeaconTestCase`, `InteractsWithBeacon`, `PageTester`, `actingAs()`, `assertForbidden()` | 4 | They drive a Resource or custom page through the live component test helper; no page class exists before Panel and Resource |
+| `data-bk-key`, `data-bk-record`, `data-bk-column`, `data-bk-action` hooks | 4 | The renderers use `id` attributes today; the hooks arrive with the first page and table markup, so that one contract covers them all |
+| Recording fakes (`NotificationSender`, `JobDispatcher`, `FileStorage`) | 5 | Each needs its port, which Notification, Form and Shared's job port bring (phases 2 and 5) |
+| Page recipes for list, create, edit, view and relation pages | 4 | Resource decides the page and action names |
+| Panther accessibility and browser checks | 4 | Needs the application shell; the tool is not chosen |
+| Pest plugin, several panels, tenancy | deferred | Not planned |

@@ -1,0 +1,2 @@
+{% set text = iconOnly ? '' : label %}{% set accessible = iconOnly ? label : null %}
+<twig:BeaconAdmin:Badge :color="color" :icon="icon" :iconPosition="iconPosition" :iconOnly="iconOnly" :label="accessible">{{ text }}</twig:BeaconAdmin:Badge>

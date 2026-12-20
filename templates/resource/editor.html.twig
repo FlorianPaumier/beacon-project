@@ -1,0 +1,15 @@
+<header class="bk-page-heading">
+    <h1>{{ modal.heading|bk_label }} · {{ resource.singularLabel }}</h1>
+</header>
+{% if modal.description %}<p class="bk-muted">{{ modal.description|bk_label }}</p>{% endif %}
+<form class="bk-stack bk-table-card" data-model="*" data-bk-editor {{ live_action('submitAction:prevent', {}, {}, 'submit') }}>
+    {% if modal.template %}{% include modal.template with modal.form only %}{% endif %}
+    <div class="bk-row">
+        {% if not modal.action.modal.readOnly %}
+            <button type="submit" class="bk-btn">{{ 'resource.save'|trans({}, 'beacon_admin') }}</button>
+            {% set after = mountedAction.name == 'create' ? 'another' : 'continue' %}
+            <button data-bk-save type="button" class="bk-btn bk-neutral" {{ live_action('submitAction', {after:after}) }}>{{ ('resource.' ~ after)|trans({}, 'beacon_admin') }}</button>
+        {% endif %}
+        <a class="bk-btn bk-neutral" href="{{ indexUrl }}">{{ 'action.cancel'|trans({}, 'beacon_admin') }}</a>
+    </div>
+</form>

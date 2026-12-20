@@ -1,0 +1,60 @@
+{% set colors = ['primary','success','warning','danger','info','muted'] %}
+{% set step = 560 / (chart.labels|length) %}
+{% set count = chart.datasets|length %}
+{% set stacked = chart.type == 'stacked' %}
+{% set round = chart.type == 'doughnut' %}
+<figure style="margin:0">
+    <svg viewBox="0 0 600 220" width="100%" role="img" aria-label="{{ label }}">
+        {% if not round %}
+            <path d="M20 12V188H580" fill="none" stroke="currentColor" opacity=".25"/>
+            <text x="20" y="210" font-size="13" fill="currentColor">{{ chart.labels|first }}</text>
+            {% if chart.labels|length > 1 %}<text x="580" y="210" text-anchor="end" font-size="13" fill="currentColor">{{ chart.labels|last }}</text>{% endif %}
+        {% endif %}
+        {% set totals = [] %}
+        {% for name,points in chart.datasets %}
+            {% set series = loop.index0 %}
+            {% set color = 'var(--bk-' ~ colors[series] ~ ')' %}
+            {% set line = [] %}
+            {% set offset = 0 %}
+            {% set peak = round ? max(points) : 0 %}
+            {% set sum = peak > 0 ? points|reduce((carry,v) => carry + v / peak, 0) : 0 %}
+            {% for value in points %}
+                {% set i = loop.index0 %}
+                {% set x = 20 + step * (i + 0.5) %}
+                {% set height = chart.maximum > 0 ? (value / chart.maximum) * 172 : 0 %}
+                {% set y = 188 - height %}
+                {% set title = name ~ ' · ' ~ chart.labels[i] ~ ' · ' ~ value %}
+                {% if round and sum > 0 %}
+                    {% set portion = ((value / peak) / sum) * 100 %}
+                    <circle cx="300" cy="110" r="{{ 100 - (series + 0.5) * (72 / count) }}" transform="rotate(-90 300 110)" fill="none" pathLength="100" stroke="var(--bk-{{ colors[i % 6] }})" stroke-width="{{ 60 / count }}" stroke-dasharray="{{ portion }} {{ 100 - portion }}" stroke-dashoffset="{{ -offset }}"><title>{{ title }}</title></circle>
+                    {% set offset = offset + portion %}
+                {% elseif chart.type == 'bar' or stacked %}
+                    {% set width = step * 0.8 / (stacked ? 1 : count) %}
+                    {% set base = stacked ? totals['p' ~ i]|default(0) : 0 %}
+                    <rect x="{{ 20 + step * (i + 0.1) + (stacked ? 0 : series * width) }}" y="{{ y - base }}" width="{{ width }}" height="{{ height }}" fill="{{ color }}"><title>{{ title }}</title></rect>
+                    {% set totals = totals|merge({('p' ~ i):base + height}) %}
+                {% elseif not round %}
+                    {% set line = line|merge([x ~ ',' ~ y]) %}
+                    <circle cx="{{ x }}" cy="{{ y }}" r="4" fill="{{ color }}"><title>{{ title }}</title></circle>
+                {% endif %}
+            {% endfor %}
+            {% if line %}
+                {% if chart.type == 'area' %}
+                    <polygon points="{{ 20 + step / 2 }},188 {{ line|join(' ') }} {{ 580 - step / 2 }},188" fill="{{ color }}" opacity=".15" pointer-events="none"/>
+                {% endif %}
+                <polyline points="{{ line|join(' ') }}" stroke="{{ color }}" stroke-width="2" fill="none" pointer-events="none"/>
+            {% endif %}
+        {% endfor %}
+    </svg>
+    <figcaption class="bk-row">
+        {% for key,value in (round ? chart.labels : chart.datasets) %}
+            <span><span aria-hidden="true" style="color:var(--bk-{{ colors[loop.index0 % 6] }})">●</span> {{ round ? value : key }}</span>
+        {% endfor %}
+    </figcaption>
+    <details><summary>{{ label }}</summary>
+        <div class="bk-ta-wrap"><table class="bk-ta">
+            <thead><tr><th scope="col">{{ label }}</th>{% for name in chart.datasets|keys %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+            <tbody>{% for i,name in chart.labels %}<tr><th scope="row">{{ name }}</th>{% for points in chart.datasets %}<td>{{ points[i] }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+        </table></div>
+    </details>
+</figure>

@@ -1,0 +1,32 @@
+deptrac:
+  paths: [./src]
+  # macOS metadata files on external volumes are not PHP.
+  exclude_files: ['#/\._#']
+  layers:
+    - { name: Shared, collectors: [{ type: directory, value: 'src/Shared/.*' }] }
+    - { name: Schema, collectors: [{ type: directory, value: 'src/Schema/.*' }] }
+    - { name: Notification, collectors: [{ type: directory, value: 'src/Notification/.*' }] }
+    - { name: Action, collectors: [{ type: directory, value: 'src/Action/.*' }] }
+    - { name: Form, collectors: [{ type: directory, value: 'src/Form/.*' }] }
+    - { name: Infolist, collectors: [{ type: directory, value: 'src/Infolist/.*' }] }
+    - { name: Table, collectors: [{ type: directory, value: 'src/Table/.*' }] }
+    - { name: Widget, collectors: [{ type: directory, value: 'src/Widget/.*' }] }
+    - { name: Panel, collectors: [{ type: directory, value: 'src/Panel/.*' }] }
+    - { name: Resource, collectors: [{ type: directory, value: 'src/Resource/.*' }] }
+    - { name: Auth, collectors: [{ type: directory, value: 'src/Auth/.*' }] }
+    - { name: Transfer, collectors: [{ type: directory, value: 'src/Transfer/.*' }] }
+    - { name: Testing, collectors: [{ type: directory, value: 'src/Testing/.*' }] }
+  ruleset:
+    Shared: ~
+    Schema: [Shared]
+    Notification: [Shared]
+    Action: [Shared, Schema, Notification]
+    Form: [Shared, Schema, Action]
+    Infolist: [Shared, Schema, Action]
+    Table: [Shared, Schema, Action, Form]
+    Widget: [Shared, Schema, Action, Table]
+    Panel: [Shared, Schema, Action, Notification, Form, Widget]
+    Resource: [Shared, Schema, Action, Notification, Form, Infolist, Table, Widget, Panel]
+    Auth: [Shared, Schema, Action, Notification, Form, Panel]
+    Transfer: [Shared, Schema, Action, Form, Table, Notification]
+    Testing: [Shared, Schema, Notification, Action, Form, Infolist, Table, Widget, Panel, Resource, Auth, Transfer]

@@ -22,6 +22,8 @@ The repository is mounted read-only in the containers, so tools there cannot rew
 | `make stan` | PHPStan, level 6 |
 | `make mago` | Mago linter and strict analyzer |
 | `make cs` | PHP CS Fixer (PHP 8.4 and 8.5) |
+| `make assets` | Compiles `assets/src/` into `assets/dist/`; commit both |
+| `make deptrac` | Layer and context dependency rules |
 | `make check` | All of the above |
 
 If a Docker build fails with an `xattr ._...` error on macOS, run `dot_clean -m docker`.

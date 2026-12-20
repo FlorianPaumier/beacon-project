@@ -1,0 +1,30 @@
+{% set controller = '@devgeek/beacon-admin/field' %}
+{% set attr = field.vars.attr %}
+{% if debounce is not null %}
+    {% set attr = attr|merge({'data-model':'debounce(' ~ debounce ~ ')|' ~ field.vars.full_name}) %}
+{% endif %}
+{% if upload %}
+    {% include '@BeaconAdmin/form/upload.html.twig' %}
+{% elseif not field.vars.disabled and (attr['data-bk-editor-kind'] is defined or attr['data-bk-searchable'] is defined or attr['data-bk-relationship'] is defined) %}
+    <div {{ stimulus_controller(controller) }}>
+        {% if attr['data-bk-relationship'] is defined %}
+            <input type="search" class="bk-input" aria-label="{{ 'table.search_resource'|trans({label:field.vars.label}, 'beacon_admin') }}" {{ stimulus_action(controller,'search','input') }} {{ stimulus_action(controller,'search','focus') }}>
+            <button type="button" data-more="{{ 'form.more'|trans({}, 'beacon_admin') }}" data-retry="{{ 'form.retry'|trans({}, 'beacon_admin') }}" hidden class="bk-btn bk-neutral" {{ stimulus_action(controller,'more','click') }}>{{ 'form.more'|trans({}, 'beacon_admin') }}</button>
+            {% if attr['data-bk-create'] is defined %}
+                <button type="button" class="bk-btn bk-neutral" data-token="{{ csrf_token('beacon.relationship.' ~ attr['data-bk-create']) }}" {{ stimulus_action(controller,'create','click') }}>{{ 'form.create_related'|trans({}, 'beacon_admin') }}</button>
+            {% endif %}
+            <span role="status" data-related-error="{{ 'form.related_request_failed'|trans({}, 'beacon_admin') }}"></span>
+        {% elseif attr['data-bk-searchable'] is defined %}
+            <input type="search" class="bk-input" aria-label="{{ 'table.search_resource'|trans({label:field.vars.label}, 'beacon_admin') }}" {{ stimulus_action(controller,'filter','input') }}>
+        {% else %}
+            <div class="bk-row">
+                {% for format in ['bold','italic'] %}
+                    <button type="button" class="bk-btn bk-neutral" data-format="{{ format }}" {{ stimulus_action(controller,'format','click') }}>{{ ('form.' ~ format)|trans({}, 'beacon_admin') }}</button>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {{ form_row(field, {attr:attr}) }}
+    </div>
+{% else %}
+    {{ form_row(field, {attr:attr}) }}
+{% endif %}

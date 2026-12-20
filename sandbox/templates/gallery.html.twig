@@ -1,0 +1,51 @@
+<section class="bk-section">
+    <h2>{{ 'Actions and status'|trans }}</h2>
+    {% for tone in ['primary', 'success', 'warning', 'danger', 'info', 'gray'] %}
+        <div class="bk-row">
+            <twig:BeaconAdmin:Button :color="tone">{{ tone|capitalize|trans }}</twig:BeaconAdmin:Button>
+            <twig:BeaconAdmin:Button :color="tone" outlined>{{ 'Outlined'|trans }}</twig:BeaconAdmin:Button>
+            <twig:BeaconAdmin:Badge :color="tone">{{ tone|capitalize|trans }}</twig:BeaconAdmin:Badge>
+        </div>
+    {% endfor %}
+    <div class="bk-row">
+        <twig:BeaconAdmin:Button size="sm">{{ 'Small'|trans }}</twig:BeaconAdmin:Button>
+        <twig:BeaconAdmin:Button neutral>{{ 'Neutral'|trans }}</twig:BeaconAdmin:Button>
+        <twig:BeaconAdmin:Button disabled>{{ 'Disabled'|trans }}</twig:BeaconAdmin:Button>
+        <twig:BeaconAdmin:Button loading>{{ 'Saving'|trans }}</twig:BeaconAdmin:Button>
+    </div>
+</section>
+<section class="bk-section">
+    <h2>{{ 'Order details'|trans }}</h2>
+    <twig:BeaconAdmin:Field :label="'Customer'|trans" for="customer" :help="'Use the billing name.'|trans">
+        <twig:BeaconAdmin:Input id="customer" value="Alex Morgan" />
+    </twig:BeaconAdmin:Field>
+    <label>{{ 'Delivery'|trans }}
+        <select class="bk-input"><option>{{ 'Standard'|trans }}</option><option>{{ 'Express'|trans }}</option></select>
+    </label>
+    <twig:BeaconAdmin:Field :label="'Product name'|trans" for="product" :error="'Enter a product name before saving.'|trans">
+        <twig:BeaconAdmin:Input id="product" invalid />
+    </twig:BeaconAdmin:Field>
+    <twig:BeaconAdmin:Callout color="warning" :title="'Low stock'|trans">{{ 'Only two notebooks remain.'|trans }}</twig:BeaconAdmin:Callout>
+</section>
+<section class="bk-section">
+    <h2>{{ 'Navigation and feedback'|trans }}</h2>
+    <div class="bk-row">
+        <twig:BeaconAdmin:TabsItem active>{{ 'Orders'|trans }}</twig:BeaconAdmin:TabsItem>
+        <twig:BeaconAdmin:TabsItem>{{ 'Returns'|trans }}</twig:BeaconAdmin:TabsItem>
+    </div>
+    <div class="bk-row">
+        <twig:BeaconAdmin:Popover id="options" :label="'Options'|trans">
+            <twig:BeaconAdmin:Menu>
+                <twig:BeaconAdmin:MenuItem>{{ 'Print receipt'|trans }}</twig:BeaconAdmin:MenuItem>
+                <twig:BeaconAdmin:MenuItem>{{ 'Download invoice'|trans }}</twig:BeaconAdmin:MenuItem>
+            </twig:BeaconAdmin:Menu>
+        </twig:BeaconAdmin:Popover>
+        <span class="bk-has-tooltip">
+            <twig:BeaconAdmin:Button neutral aria-describedby="hint">{{ 'Shipping'|trans }}</twig:BeaconAdmin:Button>
+            <twig:BeaconAdmin:Tooltip id="hint">{{ 'Two business days'|trans }}</twig:BeaconAdmin:Tooltip>
+        </span>
+    </div>
+    <twig:BeaconAdmin:Skeleton :width="65" />
+    <twig:BeaconAdmin:EmptyState :title="'No returns'|trans">{{ 'New returns appear here.'|trans }}</twig:BeaconAdmin:EmptyState>
+    <twig:BeaconAdmin:Pagination :page="2" :pages="6" />
+</section>

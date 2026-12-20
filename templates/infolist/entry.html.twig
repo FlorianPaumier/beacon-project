@@ -1,0 +1,41 @@
+<div id="{{ id }}" class="bk-component bk-infolist-entry">
+    <div id="{{ id }}-label" class="bk-infolist-label">{{ label|bk_label }}</div>
+    <div role="group" aria-labelledby="{{ id }}-label">
+        {% if value is null or value is same as('') or value is same as([]) %}
+            <span class="bk-muted">{{ placeholder }}</span>
+        {% elseif template %}
+            {% include template with {id:id, label:label, value:value} only %}
+        {% elseif kind == 'gallery' %}
+            <div class="bk-row">
+                {% for src in value %}<img src="{{ src }}" alt="{{ label|bk_label }} {{ loop.index }}" width="96" loading="lazy">{% endfor %}
+            </div>
+        {% elseif kind == 'image' %}
+            <img src="{{ value }}" alt="{{ label|bk_label }}" loading="lazy">
+        {% elseif kind == 'icon' %}
+            <span role="img" aria-label="{{ label|bk_label }}"><twig:BeaconAdmin:Icon :name="value" /></span>
+        {% elseif kind == 'color' %}
+            <span class="bk-infolist-swatch" style="background-color: {{ value }}" aria-hidden="true"></span> {{ value }}
+        {% elseif kind == 'key_value' %}
+            <dl class="bk-infolist-values">
+                {% for key, text in value %}<dt>{{ key }}</dt><dd>{{ text ?? placeholder }}</dd>{% endfor %}
+            </dl>
+        {% elseif kind == 'repeatable' %}
+            <ul class="bk-infolist-rows">
+                {% for row in value %}<li>{{ row }}</li>{% endfor %}
+            </ul>
+        {% elseif copy or url %}
+            {% if url %}<a class="bk-link" href="{{ url }}">{{ value }}</a>{% endif %}
+            {% if copy %}
+                {% include '@BeaconAdmin/render/text.html.twig' with {
+                    id:id ~ '-text', content:url ? '' : value, tooltip:null, copyable:true,
+                    copy_text:value, copy_duration:2000, color:'primary', badge:badge and not url,
+                    classes:'', inner_classes:''
+                } only %}
+            {% endif %}
+        {% elseif badge %}
+            <twig:BeaconAdmin:Badge>{{ value }}</twig:BeaconAdmin:Badge>
+        {% else %}
+            {{ value }}
+        {% endif %}
+    </div>
+</div>

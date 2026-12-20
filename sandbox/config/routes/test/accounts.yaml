@@ -1,0 +1,5 @@
+account_test:
+    path: /admin/account-test/{screen}
+    controller: Devgeek\BeaconAdmin\Auth\UI\AccountController
+    requirements: { screen: 'profile|password|recover|register|reset' }
+    methods: [GET, POST]

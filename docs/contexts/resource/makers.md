@@ -1,6 +1,6 @@
 # Makers and commands
 
-Context: Resource · Phase: 4 · Status: planned
+Context: Resource · Phase: 4 · Status: basic resource, panel and page makers available
 
 ## Filament concept
 
@@ -23,9 +23,14 @@ MakerBundle is optional (`suggest`); the makers are registered only when it is i
 
 ## Usage
 
+Run `php bin/console make:beacon:resource Customer` to create `config/beacon/customer.php`. See the [integration guide](../../integration.md#generate-a-resource).
+
+Run `php bin/console make:beacon:panel Staff` and `php bin/console make:beacon:page Settings` to [generate a panel and page](../../integration.md#generate-a-panel-and-page).
+
+## Planned commands and options
+
 ```bash
 php bin/console make:beacon:resource Customer --generate --view
-php bin/console make:beacon:page Settings
 php bin/console make:beacon:voter Customer
 ```
 
@@ -44,7 +49,7 @@ php bin/console make:beacon:voter Customer
 | Filament command | Beacon |
 |---|---|
 | Resource, page | `make:beacon:resource`, `make:beacon:page` |
-| Panel | `make:beacon:panel` (proposed) |
+| Panel | `make:beacon:panel` |
 | Relation manager, cluster | Deferred with the feature |
 | Theme | Recipe in [theming](../panel/theming.md) |
 | User | Use Symfony's `make:user` and a host command |

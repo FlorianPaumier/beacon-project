@@ -1,1 +1,2 @@
-<a {{ attributes.defaults({class: 'bk-link'}) }} href="{{ href }}">{% block content %}{% endblock %}</a>
+{% set body %}{% if icon and (iconOnly or iconPosition.value == 'before') %}{{ component('BeaconAdmin:Icon', {icon: icon, size: 'xs'}) }}{% endif %}{% if not iconOnly %}{% block content %}{% endblock %}{% endif %}{% if icon and not iconOnly and iconPosition.value == 'after' %}{{ component('BeaconAdmin:Icon', {icon: icon, size: 'xs'}) }}{% endif %}{% endset %}
+<a {{ attributes.defaults({class: 'bk-link'}) }} href="{{ href }}"{% if iconOnly %} aria-label="{{ label }}"{% endif %}>{{ body }}</a>

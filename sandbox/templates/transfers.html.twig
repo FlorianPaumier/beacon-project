@@ -1,0 +1,66 @@
+<!doctype html>
+<html {% include '@BeaconAdmin/theme/language.html.twig' %}>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ 'Product transfers'|trans }}</title>{% include '@BeaconAdmin/theme/stylesheets.html.twig' %}</head>
+<body class="bk"><main class="bk-section">
+<a href="/admin/products">{{ 'Products'|trans }}</a><h1>{{ 'Product transfers'|trans }}</h1>
+{% if not exporting %}
+    {% for row,error in errors %}<p role="alert">{% if row %}{{ 'Row'|trans }} {{ row }} · {% endif %}{{ error|trans }}</p>{% endfor %}
+{% endif %}
+{% if retry %}
+    <p>{{ 'Paste the corrected CSV in its original row order. Only failed rows will be retried.'|trans }}</p>
+    <a href="{{ app.request.pathInfo }}">{{ 'Start a new import'|trans }}</a>
+{% endif %}
+<form method="post" action="{{ app.request.pathInfo }}" class="bk-section">
+    <input type="hidden" name="_token" value="{{ csrf_token('products.transfer') }}">
+    <input type="hidden" name="retry" value="{{ retry }}">
+    <label>{{ 'CSV with headers (100 rows maximum)'|trans }}<textarea rows="6" class="bk-input" name="csv">{{ csv }}</textarea></label>
+    <button class="bk-btn" name="action" value="map">{{ 'Read headers'|trans }}</button>
+    {% for header in headers %}
+        <label>{{ header }}<select name="mapping[]" class="bk-input">
+            {% for field,label in {name:'Name',detail:'SKU','':'Ignore'} %}
+                <option value="{{ field }}" {% if (mapping ? mapping[header] ?? '' : ['name','detail'][loop.parent.loop.index0] ?? '') == field %}selected{% endif %}>{{ label|trans }}</option>
+            {% endfor %}
+        </select></label>
+    {% endfor %}
+    <label>{{ 'Duplicates'|trans }}<select name="duplicates"><option value="reject">{{ 'Report error'|trans }}</option><option value="skip" {{ duplicates == 'skip' ? 'selected' }}>{{ 'Skip'|trans }}</option></select></label>
+    {% if headers %}<button class="bk-btn" name="action" value="preview">{{ 'Preview'|trans }}</button>{% endif %}
+    {% if preview %}
+        <ol>{% for position,row in preview %}<li value="{{ position }}">{{ row.name ?? '—' }} · {{ row.detail ?? '—' }}{% if skipped[position] is defined %} · {{ 'Skip'|trans }}{% endif %}</li>{% endfor %}</ol>
+        <button class="bk-btn" name="action" value="import">{{ (retry ? 'Retry failed rows' : 'Import products')|trans }}</button>
+    {% endif %}
+</form>
+<h2>{{ 'Recent imports'|trans }}</h2>
+{% for run in imports %}
+    <p>{{ run.status|trans }} · {{ run.processed }} {{ 'processed'|trans }} · {{ run.failed }} {{ 'failed'|trans }}
+        {% if run.failed %}<a href="?retry={{ run.id }}">{{ 'Review failed rows'|trans }} · {{ run.id|slice(0, 8) }}</a>{% endif %}
+    </p>
+{% endfor %}
+<h2>{{ 'Export products'|trans }}</h2>
+<form method="post" action="{{ app.request.pathInfo }}#export" class="bk-section" id="export">
+    {% if exporting %}
+        {% for error in errors %}<p role="alert">{{ error|trans }}</p>{% endfor %}
+    {% endif %}
+    <input type="hidden" name="_token" value="{{ csrf_token('products.transfer') }}">
+    <label>{{ 'Search names'|trans }}<input name="search" value="{{ search }}" class="bk-input"></label>
+    <label><input type="checkbox" name="columns[]" value="name" {{ 'name' in columns ? 'checked' }}>{{ 'Name'|trans }}</label>
+    <label><input type="checkbox" name="columns[]" value="detail" {{ 'detail' in columns ? 'checked' }}>{{ 'SKU'|trans }}</label>
+    <button class="bk-btn" name="action" value="choose">{{ 'Choose products'|trans }}</button>
+    {% if choices is null %}
+        <button class="bk-btn" name="action" value="export">{{ 'Export CSV'|trans }}</button>
+    {% else %}
+        <fieldset>
+            <legend>{{ 'Matching products'|trans }}</legend>
+            {% for key,product in choices.rows %}
+                <label><input type="checkbox" name="keys[]" value="{{ key }}">{{ product.name }} · {{ product.detail }}</label>
+            {% else %}
+                <p>{{ 'No matching products'|trans }}</p>
+            {% endfor %}
+            {% if choices.hasMore %}<p>{{ 'Showing the first 100 products. Narrow your search to see more.'|trans }}</p>{% endif %}
+        </fieldset>
+        {% if choices.rows %}<button class="bk-btn" name="action" value="selected">{{ 'Export selected CSV'|trans }}</button>{% endif %}
+        <a href="{{ app.request.pathInfo }}#export">{{ 'Reset selection'|trans }}</a>
+    {% endif %}
+</form>
+{% for run in exports %}<p>{{ run.status|trans }} <a href="?download={{ run.id }}">{{ 'Download CSV (one hour)'|trans }} · {{ run.id|slice(0, 8) }}</a></p>{% endfor %}
+</main></body></html>

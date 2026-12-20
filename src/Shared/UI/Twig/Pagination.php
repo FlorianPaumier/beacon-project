@@ -36,7 +36,7 @@ class Pagination
         $previous = 0;
 
         foreach ($wanted as $number) {
-            if ($number > $previous + 1) {
+            if ($number > ($previous + 1)) {
                 $items[] = null;
             }
 

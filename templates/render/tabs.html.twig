@@ -1,0 +1,19 @@
+<div class="bk-component bk-stack{{ vertical ? ' bk-tabs-vertical' : '' }}{{ contained ? ' bk-tabs-contained' : '' }}" id="{{ id }}">
+    <div class="bk-tabs" role="tablist"{% if label %} aria-label="{{ label }}"{% endif %}{% if vertical %} aria-orientation="vertical"{% endif %} {{ stimulus_controller('@devgeek/beacon-admin/tabs', values) }} {{ stimulus_action('@devgeek/beacon-admin/tabs', 'move', 'keydown') }}>
+        {% for tab in tabs %}
+            <button class="bk-tab" type="button" role="tab" id="{{ tab.id }}-tab" aria-controls="{{ tab.id }}" aria-selected="{{ tab.active ? 'true' : 'false' }}" tabindex="{{ tab.active ? 0 : -1 }}" data-key="{{ tab.key }}" {{ stimulus_action('@devgeek/beacon-admin/tabs', 'select', 'click') }}>{% if tab.icon %}<span class="bk-tab-icon"><twig:BeaconAdmin:Icon :name="tab.icon" /></span>{% endif %}{{ tab.label }}{% if tab.badge %} <twig:BeaconAdmin:Badge>{{ tab.badge }}</twig:BeaconAdmin:Badge>{% endif %}</button>
+        {% endfor %}
+    </div>
+    <div class="bk-tabs-panels">
+        {% for tab in tabs %}
+            <div class="bk-tabs-panel" role="tabpanel" id="{{ tab.id }}" aria-labelledby="{{ tab.id }}-tab" tabindex="0"{{ tab.active ? '' : ' hidden' }}>{% if tab.disabled %}<fieldset class="bk-conditional bk-conditional--disabled" disabled>{% endif %}{% if tab.style %}{% if tab.container %}<div class="bk-container">{% endif %}<div class="bk-grid bk-cols{{ tab.container ? ' bk-cols--container' : '' }}" style="{{ tab.style }}">{{ tab.body }}</div>{% if tab.container %}</div>{% endif %}{% else %}{{ tab.body }}{% endif %}{% if tab.disabled %}</fieldset>{% endif %}
+                {% if wizard %}
+                    <div class="bk-row">
+                        {% if not loop.first %}<button type="button" class="bk-btn bk-neutral" data-bk-step="-1">{{ 'table.previous'|trans({}, 'beacon_admin') }}</button>{% endif %}
+                        {% if not loop.last %}<button type="button" class="bk-btn" data-bk-step="1">{{ 'table.next'|trans({}, 'beacon_admin') }}</button>{% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</div>

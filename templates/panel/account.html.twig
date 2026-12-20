@@ -1,0 +1,44 @@
+{% set personal = menu|filter(item => item.userMenu and item.key not in panel.menu.hidden) %}
+{% if otherPanels %}
+    <details class="bk-dropdown"><summary>{{ panel.tenant is null ? 'ui.switch_panel'|trans({}, 'beacon_admin') : 'ui.switch_tenant'|trans({}, 'beacon_admin') }}</summary>
+        <nav class="bk-menu" aria-label="{{ 'ui.panels'|trans({}, 'beacon_admin') }}">
+            {% for other in otherPanels %}<a class="bk-nav" href="{{ path(other.route) }}">{{ other.brand }}</a>{% endfor %}
+        </nav>
+    </details>
+{% endif %}
+{% if panel.menu.themeSwitcher %}
+    <select disabled class="bk-input bk-theme-picker" aria-label="{{ 'ui.theme'|trans({}, 'beacon_admin') }}" data-bk-pref="theme" data-bk-theme-picker {{ stimulus_action('@devgeek/beacon-admin/panel','save','change') }}>
+        {% for name,file in beacon_theme.stylesheets %}
+            <option value="{{ name }}" data-url="{{ asset(file) }}" {% if name == bk_theme_name %}selected{% endif %}>{{ name|capitalize }}</option>
+        {% endfor %}
+        <option value="system">{{ 'ui.system'|trans({}, 'beacon_admin') }}</option>
+    </select>
+{% endif %}
+{% if personal or panel.menu.logoutRoute or preferenceKey %}
+    <details class="bk-dropdown">
+        <summary aria-label="{{ 'ui.account'|trans({}, 'beacon_admin') }}">{% if identity %}{{ component('BeaconAdmin:Avatar', {name: identity}) }}{% else %}{{ 'ui.account'|trans({}, 'beacon_admin') }}{% endif %}</summary>
+        <nav class="bk-menu" aria-label="{{ 'ui.account'|trans({}, 'beacon_admin') }}">
+            {% for item in personal %}{% include '@BeaconAdmin/panel/item.html.twig' %}{% endfor %}
+            <label class="bk-check">
+                <input type="checkbox" data-bk-pref="compact-tables" {{ stimulus_action('@devgeek/beacon-admin/panel','save','change') }}>
+                {{ 'ui.compact_tables'|trans({}, 'beacon_admin') }}
+            </label>
+            {% if preferenceKey %}
+                {% if (page.hasDetail is defined and not operation) or page.widgets is defined %}
+                    <div class="bk-stack" data-views="{{ page.key }}">
+                        <label>{{ 'preferences.view'|trans({}, 'beacon_admin') }} <input class="bk-input" maxlength="48" data-view-name></label>
+                        <button type="button" data-save-view>{{ 'preferences.save'|trans({}, 'beacon_admin') }}</button>
+                        <div class="bk-stack" data-saved-views></div>
+                    </div>
+                {% endif %}
+                <button type="button" data-reset-preferences>{{ 'preferences.reset'|trans({}, 'beacon_admin') }}</button>
+            {% endif %}
+            {% if panel.menu.logoutRoute %}
+                <form method="post" action="{{ path(panel.menu.logoutRoute) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                    <button type="submit">{{ 'ui.sign_out'|trans({}, 'beacon_admin') }}</button>
+                </form>
+            {% endif %}
+        </nav>
+    </details>
+{% endif %}

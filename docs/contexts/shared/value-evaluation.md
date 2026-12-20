@@ -1,6 +1,6 @@
 # Value evaluation
 
-Context: Shared · Phase: 1 · Status: planned
+Context: Shared · Phase: 1 · Status: built (0.3)
 
 ## Filament concept
 Most settings accept a literal or a closure. The closure declares what it needs as parameters and the framework injects them. Sources: `core/utility-injection.md`, `core/component-base-and-evaluation.md`.
@@ -23,11 +23,11 @@ Only `\Closure` instances will be evaluated. Strings and arrays that look callab
 
 | Step | Source | Condition |
 |---|---|---|
-| 1 | Typed objects in the context | Parameter has a class type that matches an entry |
+| 1 | Typed objects in the context | Parameter has a class type that matches an entry; when several match and none is exact, the parameter is ambiguous: a named value (step 2) may still resolve it, else `UnresolvableParameter` |
 | 2 | Named values in the context | Parameter name matches; the value may be `null`; a declared type must accept it |
 | 3 | `ServiceArgumentResolver` | Parameter has a class type the locator offers |
 | 4 | Parameter default | A default exists |
-| 5 | `null` | The type is nullable |
+| 5 | `null` | The type is nullable and not `mixed` (`?Foo`, `?int`); `mixed` and untyped parameters never fall back to `null` |
 | 6 | Throw `UnresolvableParameter` | Everything else |
 
 Scalar types never match at step 1. Union and intersection types will throw unless a name matches; this can be relaxed later.
@@ -49,7 +49,7 @@ Shared defines the mechanism only. Each context adds names to the context it pas
 Builders will store closures untouched in definitions. A use case or a UI component holding the evaluator resolves them at render or execution time. Builders and definitions never call a container. Definitions are rebuilt on every request and never serialized.
 
 ### Which services are injectable
-The locator will hold only services that opt in, by tag or bundle configuration. A private service that did not opt in cannot be injected. Doctrine entities are never created or fetched by the resolver: a record is injected only when the caller supplies it.
+The locator holds only the services listed under `beacon_admin.closure_services`. A private service that did not opt in cannot be injected. Doctrine entities are never created or fetched by the resolver: a record is injected only when the caller supplies it.
 
 ## Usage
 

@@ -1,0 +1,14 @@
+{% set modal = this.actionModal %}
+{% if modal %}
+    <dialog open id="bk-action-{{ modal.key }}" class="{{ modal.action.modal.slideOver ? 'bk-slideover' : 'bk-modal' }}"
+        aria-modal="true" aria-labelledby="bk-action-{{ modal.key }}-title"
+        {% if modal.description %}aria-describedby="bk-action-{{ modal.key }}-description"{% endif %}
+        {% if modal.action.modal.width %}data-bk-width="{{ modal.action.modal.width.value }}"{% endif %}
+        {{ stimulus_controller('@devgeek/beacon-admin/modal') }}
+        {{ stimulus_action('@devgeek/beacon-admin/modal', 'cancel', 'cancel') }}
+        {{ stimulus_action('@devgeek/beacon-admin/modal', 'backdrop', 'click') }}>
+        <h2 id="bk-action-{{ modal.key }}-title">{{ modal.heading|bk_label }}</h2>
+        {% if modal.description %}<p id="bk-action-{{ modal.key }}-description" class="bk-muted">{{ modal.description|bk_label }}</p>{% endif %}
+        {% include '@BeaconAdmin/action/form.html.twig' %}
+    </dialog>
+{% endif %}

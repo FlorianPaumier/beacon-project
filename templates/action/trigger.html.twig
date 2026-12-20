@@ -1,0 +1,10 @@
+{% set action = this.actionTrigger(name, recordKey|default(null)) %}
+{% if action %}
+    {% if resource is defined and resource.usesPages and name in ['create', 'edit'] %}
+        <a class="bk-btn bk-color-{{ action.color.value }}" href="{{ path(this.route, this.listState|merge({page:pageKey, operation:name, record:action.recordKey})) }}">{{ action.label|bk_label }}</a>
+    {% else %}
+    <button class="bk-btn bk-color-{{ action.color.value }}" type="button" {{ live_action('openAction', {name: action.name, recordKey: action.recordKey}) }}>
+        {{ action.label|bk_label }}
+    </button>
+    {% endif %}
+{% endif %}

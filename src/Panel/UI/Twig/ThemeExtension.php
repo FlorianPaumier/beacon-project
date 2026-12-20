@@ -17,7 +17,7 @@ class ThemeExtension extends AbstractExtension implements GlobalsInterface
     /** @param array<string, string> $stylesheets theme name to asset path or URL */
     public function __construct(
         private readonly string $default,
-        private readonly array $stylesheets,
+        private readonly array $stylesheets
     ) {
     }
 

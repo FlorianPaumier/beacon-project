@@ -16,4 +16,16 @@ Makefile             export-ignore
 compose.yaml         export-ignore
 mago.toml            export-ignore
 /docker              export-ignore
+/package.json        export-ignore
+/bun.lock            export-ignore
+/.swcrc              export-ignore
+/tools               export-ignore
+/recipe              export-ignore
+/tsconfig.json       export-ignore
 CHANGELOG.md         export-ignore
+/sandbox             export-ignore
+/screenshots          export-ignore
+/.playwright-mcp      export-ignore
+/.superpowers         export-ignore
+/.remember            export-ignore
+/deptrac.*.yaml       export-ignore

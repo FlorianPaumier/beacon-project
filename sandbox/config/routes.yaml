@@ -1,0 +1,35 @@
+home:
+    path: /
+    controller: Symfony\Bundle\FrameworkBundle\Controller\RedirectController
+    defaults: { route: login }
+login:
+    path: /login
+    controller: Devgeek\BeaconAdmin\Auth\UI\AccountController
+    defaults: { screen: login }
+order_product_choices:
+    path: /admin/choices/orders/{order}/products
+    controller: App\OrderChoices::products
+    methods: [GET]
+order_choices:
+    path: /admin/choices/orders
+    controller: App\OrderChoices
+    methods: [GET, POST]
+return_upload:
+    path: /admin/returns/photos
+    controller: App\ReturnUploads
+    methods: [POST]
+panel:
+    resource: 'Devgeek\BeaconAdmin\Panel\UI\PanelController::routes'
+    type: service
+logout:
+    path: /logout
+    methods: [POST]
+product_export:
+    path: /admin/tools/transfers/{exportId}
+    controller: App\ProductTransfers
+    requirements: { exportId: '[a-f0-9]{32}' }
+    methods: [GET]
+product_transfers:
+    path: /admin/tools/transfers
+    controller: App\ProductTransfers
+    methods: [GET, POST]

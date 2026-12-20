@@ -1,6 +1,6 @@
 # Schema tree
 
-Context: Schema · Phase: 1 · Status: spike
+Context: Schema · Phase: 1 · Status: built in 0.3
 
 ## Filament concept
 A schema holds a tree of components that is rendered, filled, validated and read back as one unit. Forms, infolists, filters and modals are all schemas. Sources: `forms/schemas-overview.md`, `forms/schemas-livewire-integration.md`.
@@ -67,4 +67,5 @@ The Twig component name is a proposal.
 - Re-rendering one schema or one component alone is dropped: the root LiveComponent will re-render as a whole.
 - Disabling a whole schema will mean no value from it is accepted. Returning an empty state array is not copied.
 - Translatable-content drivers are dropped for now.
+- Built in 0.3: `ComponentDefinition` (key, state path, visibility, child slots), `SchemaDefinition` (components, heading level, state path), `Builder\Schema` and `ComponentLocator`. Builders share `Shared\UI\Builder\ComponentBuilder` and a `DefinesComponent` interface instead of an abstract `Builder\Component`. `SchemaRenderer` runs `KeyCollisionGuard`, starts at the schema's heading level and renders the components through `bk_render()`, so children may be any definition a renderer supports. Also built: `Operation` (`create`, `edit`, `view` or a custom lowercase name; `Schema::operation()` stores it on `SchemaDefinition`), `BuildSchema` (runs a factory that makes the definition, refuses duplicate keys, returns a `BuiltSchema` with the definition, the `ComponentLocator` and the state declarations) and the `Schema\UI\Live\SchemaHost` trait. A host declares `schemas()` (name to closure that receives a `Schema` builder) and `schemaEvaluator()`, and may override `schemaOperation()` and `stateSource()`. It rebuilds every schema on each request, exposes `schema($name)` and `schemaContext()` to the template (render with `bk_render(this.schema('product'), this.schemaContext())`, so state rules get the `StateReader` and `visibleOn`/`hiddenOn` the `Operation`; without it a state rule throws and `visibleOn` hides), `submittedState()` to its actions and `locateComponent()`, which refuses an unknown key (404) and a component hidden or disabled by itself or an ancestor (403), as decided by `ResolveVisibility`. `Schema::toDefinition()` runs `KeyCollisionGuard` and throws `DuplicateComponentKey` on a shared absolute key. There is no `Schema` Twig component: `bk_render()` and the renderers replace it. Not built (later): caching schemas beyond one request (phase 2, with the LiveComponent spike, because a cached tree holds closures that cannot be serialised).
 - Spike: rebuilding the tree and locating a component by key inside a repeater row must be proven (see [ADR 0001](../../architecture/decisions/0001-livecomponent.md)).

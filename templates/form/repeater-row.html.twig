@@ -1,0 +1,10 @@
+<fieldset class="bk-stack" data-beacon-row="{{ key }}">
+    {{ form_widget(row) }}
+    {% if not disabled %}
+        <div class="bk-row">
+            <button type="button" class="bk-btn bk-neutral" data-direction="up" {{ stimulus_action(controller, 'move') }}>{{ 'form.move_up'|trans({}, 'beacon_admin') }}</button>
+            <button type="button" class="bk-btn bk-neutral" data-direction="down" {{ stimulus_action(controller, 'move') }}>{{ 'form.move_down'|trans({}, 'beacon_admin') }}</button>
+            <button type="button" class="bk-btn bk-neutral" {{ stimulus_action(controller, 'remove') }}>{{ 'form.remove_row'|trans({}, 'beacon_admin') }}</button>
+        </div>
+    {% endif %}
+</fieldset>

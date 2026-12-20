@@ -30,14 +30,23 @@ final class LiveComponentTest extends KernelTestCase
     public function testModalOpensAndCloses(): void
     {
         $modal = $this->createLiveComponent('BeaconAdmin:Modal', [
-            'name' => 'edit', 'title' => 'Edit', 'template' => 'panel.html.twig', 'context' => ['name' => 'Ada'],
+            'name' => 'edit',
+            'title' => 'Edit',
+            'template' => 'panel.html.twig',
+            'context' => ['name' => 'Ada'],
         ]);
 
         static::assertStringNotContainsString('<dialog', (string) $modal->render());
         static::assertStringContainsString('Panel for Ada', (string) $modal->call('show')->render());
         static::assertStringNotContainsString('<dialog', (string) $modal->call('close')->render());
-        static::assertStringNotContainsString('<dialog', (string) $modal->emit('beacon:modal:open', ['name' => 'other'])->render());
-        static::assertStringContainsString('<dialog', (string) $modal->emit('beacon:modal:open', ['name' => 'edit'])->render());
+        static::assertStringNotContainsString(
+            '<dialog',
+            (string) $modal->emit('beacon:modal:open', ['name' => 'other'])->render()
+        );
+        static::assertStringContainsString(
+            '<dialog',
+            (string) $modal->emit('beacon:modal:open', ['name' => 'edit'])->render()
+        );
     }
 
     /** @throws \Throwable */
@@ -46,7 +55,10 @@ final class LiveComponentTest extends KernelTestCase
         $tabs = $this->createLiveComponent('BeaconAdmin:Tabs', ['tabs' => self::TABS]);
 
         static::assertStringContainsString('Panel for Ada', (string) $tabs->render());
-        static::assertStringContainsString('Panel for nobody', (string) $tabs->call('select', ['key' => 'two'])->render());
+        static::assertStringContainsString(
+            'Panel for nobody',
+            (string) $tabs->call('select', ['key' => 'two'])->render()
+        );
     }
 
     public function testUnknownTabIsRefused(): void
@@ -60,7 +72,9 @@ final class LiveComponentTest extends KernelTestCase
     /** @throws \Throwable */
     public function testToastsArePushedEscapedAndDismissed(): void
     {
-        $toasts = $this->createLiveComponent('BeaconAdmin:Toasts', ['initial' => [['message' => 'Saved', 'color' => 'success']]]);
+        $toasts = $this->createLiveComponent('BeaconAdmin:Toasts', [
+            'initial' => [['message' => 'Saved', 'color' => 'success']],
+        ]);
         $toasts->emit('beacon:toast', ['message' => '<script>x</script>', 'color' => '"><b>']);
         $html = (string) $toasts->render();
 
@@ -68,7 +82,10 @@ final class LiveComponentTest extends KernelTestCase
         static::assertStringContainsString('bk-color-info', $html);
         static::assertStringContainsString('&lt;script&gt;', $html);
         static::assertStringNotContainsString('<script>', $html);
-        static::assertStringNotContainsString('Saved', $toasts->call('dismiss', ['id' => 1])->render()->crawler()->text());
+        static::assertStringNotContainsString(
+            'Saved',
+            $toasts->call('dismiss', ['id' => 1])->render()->crawler()->text()
+        );
     }
 
     /** @throws \Throwable */
@@ -110,12 +127,20 @@ final class LiveComponentTest extends KernelTestCase
             preg_match('/data-live-props-value="([^"]*)"/', $html, $found);
             /** @var array<string, mixed> $props */
             $props = json_decode(html_entity_decode($found[1] ?? ''), associative: true, flags: \JSON_THROW_ON_ERROR);
-            $data = ['data' => json_encode(['props' => $props, 'updated' => new \stdClass(), 'args' => new \stdClass()], \JSON_THROW_ON_ERROR)];
+            $data = ['data' => json_encode(
+                ['props' => $props, 'updated' => new \stdClass(), 'args' => new \stdClass()],
+                \JSON_THROW_ON_ERROR
+            )];
             $accept = ['HTTP_ACCEPT' => 'application/vnd.live-component+html'];
             $url = '/admin/_components/BeaconAdmin:Modal/show';
 
             $forged = $kernel->handle(Request::create($url, 'POST', $data, server: $accept));
-            $genuine = $kernel->handle(Request::create($url, 'POST', $data, server: $accept + ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']));
+            $genuine = $kernel->handle(Request::create(
+                $url,
+                'POST',
+                $data,
+                server: $accept + ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']
+            ));
 
             static::assertGreaterThanOrEqual(400, $forged->getStatusCode());
             static::assertSame(200, $genuine->getStatusCode(), (string) $genuine->getContent());

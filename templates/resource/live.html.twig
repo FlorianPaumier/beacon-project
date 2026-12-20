@@ -1,0 +1,61 @@
+<div {{ attributes.defaults({class: 'bk-stack bk-resource'}) }}>
+    {% set resource = this.resource %}
+    {% set rowActions = resource.actions|filter(action => action.recordRequired)|keys %}
+    {% set indexUrl = path(this.route, this.listState|merge({page:pageKey})) %}
+    {% set editing = resource.usesPages and mountedAction.name|default('') in ['create','edit'] %}
+    {% if editing %}
+        {% include '@BeaconAdmin/resource/editor.html.twig' with {modal:this.actionModal} %}
+    {% elseif viewKey is not null %}
+        {% set details = this.detail %}
+        <a class="bk-link" href="{{ indexUrl }}">{{ resource.label }}</a>
+        <header class="bk-page-heading">
+        <h1>{{ resource.recordTitle(details.record) }}</h1>
+        {% if resource.badgeKey and details.data[resource.badgeKey] is defined %}
+            <twig:BeaconAdmin:Badge>{{ details.data[resource.badgeKey] }}</twig:BeaconAdmin:Badge>
+        {% endif %}
+        {% for name in rowActions %}
+            {% include '@BeaconAdmin/action/trigger.html.twig' with {recordKey: viewKey} %}
+        {% endfor %}
+        </header>
+        {% if resource.descriptionKey and details.data[resource.descriptionKey] is defined %}
+            <p class="bk-muted">{{ details.data[resource.descriptionKey] }}</p>
+        {% endif %}
+        {% set sections = this.sections(details.record) %}
+        {% if sections %}
+            {% set params = this.listState|merge({page:pageKey,operation:'view',record:viewKey}) %}
+            <nav class="bk-row">
+                <a class="bk-tab" href="{{ path(this.route,params) }}" {% if section == '' %}aria-current="page"{% endif %}>{{ 'resource.details'|trans({}, 'beacon_admin') }}</a>
+                {% for key,entry in sections %}
+                    <a class="bk-tab" href="{{ path(this.route,params|merge({section:key})) }}" {% if section == key %}aria-current="page"{% endif %}>{{ entry.label }}</a>
+                {% endfor %}
+            </nav>
+        {% endif %}
+        {% if section != '' %}
+            {% include sections[section].template with {record:details.record,resource:resource} only %}
+        {% else %}
+        <section class="bk-table-card">{{ bk_render(details) }}</section>
+        {% if resource.managers %}
+            {% set managers = this.managers(details.record) %}
+            {% if managers %}{% include '@BeaconAdmin/resource/relationships.html.twig' %}{% endif %}
+        {% endif %}
+        {% endif %}
+    {% else %}
+        {% if resource.navigationGroup %}<p class="bk-muted">{{ resource.navigationGroup }} / {{ resource.label }}</p>{% endif %}
+        <header class="bk-page-heading">
+        {% if relation %}
+            {% set table = this.tableView %}
+            <h2>{{ resource.label }}{% if table.total is not null %} ({{ table.total }}){% endif %}</h2>
+        {% else %}
+            <h1>{{ heading ?? resource.label }}</h1>
+        {% endif %}
+        {% for name, action in resource.actions %}
+            {% if not action.recordRequired %}{% include '@BeaconAdmin/action/trigger.html.twig' %}{% endif %}
+        {% endfor %}
+        </header>
+        {% if subheading %}<p class="bk-muted">{{ subheading }}</p>{% endif %}
+        {% set table = table ?? this.tableView %}
+        {% set inline = table.inline and mountedAction.name|default('') == 'edit' and table.rows[mountedAction.recordKey] is defined %}
+        {% include '@BeaconAdmin/table/table.html.twig' with {detailRoute: not relation and resource.hasDetail ? this.route : null} %}
+    {% endif %}
+    {% if not editing and not inline|default(false) %}{% include '@BeaconAdmin/action/modal.html.twig' %}{% endif %}
+</div>

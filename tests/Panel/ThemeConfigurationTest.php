@@ -18,36 +18,57 @@ use Twig\Environment;
 final class ThemeConfigurationTest extends TestCase
 {
     /** @throws \Throwable */
-    public function testBuiltInThemesAreLinkedByDefault(): void
+    public function testOnlyTheDefaultThemeBundleIsLinked(): void
     {
         $html = $this->render([]);
 
-        static::assertMatchesRegularExpression('~styles/base-[^"]+\.css~', $html);
-        static::assertMatchesRegularExpression('~styles/themes/light-[^"]+\.css~', $html);
-        static::assertMatchesRegularExpression('~styles/themes/dark-[^"]+\.css~', $html);
-        static::assertMatchesRegularExpression('~styles/themes/monokai-[^"]+\.css~', $html);
+        static::assertMatchesRegularExpression('~dist/styles/themes/light-[^"]+\.css~', $html);
+        static::assertSame(1, substr_count($html, needle: '<link rel="stylesheet"'));
         static::assertStringContainsString('default:light', $html);
     }
 
     /** @throws \Throwable */
     public function testUserThemesAreAddedAndOverrideBuiltInOnes(): void
     {
-        $html = $this->render(['theme' => [
-            'default' => 'deep-sea',
-            'stylesheets' => ['deep-sea' => 'https://example.test/sea.css', 'dark' => 'https://example.test/night.css'],
-        ]]);
+        $html = $this->render([
+            'theme' => [
+                'default' => 'deep-sea',
+                'stylesheets' => [
+                    'deep-sea' => 'https://example.test/sea.css',
+                    'dark' => 'https://example.test/night.css',
+                ],
+            ],
+        ]);
 
+        static::assertSame(1, substr_count($html, needle: '<link rel="stylesheet"'));
         static::assertStringContainsString('default:deep-sea', $html);
         static::assertStringContainsString('https://example.test/sea.css', $html);
-        static::assertStringContainsString('https://example.test/night.css', $html);
-        static::assertStringNotContainsString('styles/themes/dark', $html);
-        static::assertStringContainsString('styles/themes/light', $html);
+        static::assertStringNotContainsString('https://example.test/night.css', $html);
+        static::assertStringNotContainsString('styles/themes/', $html);
+
+        $override = $this->render([
+            'theme' => [
+                'stylesheets' => ['dark' => 'https://example.test/night.css'],
+            ],
+        ], 'dark');
+        static::assertStringContainsString('https://example.test/night.css', $override);
+        static::assertStringNotContainsString('styles/themes/', $override);
+    }
+
+    /** @throws \Throwable */
+    public function testConfiguredBuiltInThemeReplacesLight(): void
+    {
+        $html = $this->render(['theme' => ['default' => 'monokai']]);
+        static::assertMatchesRegularExpression('~dist/styles/themes/monokai-[^"]+\.css~', $html);
+        static::assertSame(1, substr_count($html, needle: 'styles/themes/'));
     }
 
     /** @throws \Throwable */
     public function testUnknownDefaultThemeIsRefused(): void
     {
-        static::assertStringContainsString('Unknown default theme', $this->failure(['theme' => ['default' => 'missing']]));
+        static::assertStringContainsString('Unknown default theme', $this->failure(['theme' => [
+            'default' => 'missing',
+        ]]));
     }
 
     /** @throws \Throwable */
@@ -87,14 +108,14 @@ final class ThemeConfigurationTest extends TestCase
      *
      * @throws \Throwable
      */
-    private function render(array $config): string
+    private function render(array $config, ?string $theme = null): string
     {
         $kernel = new class('test', false, $config) extends Kernel {
             /** @param array<string, mixed> $config */
             public function __construct(
                 string $environment,
                 bool $debug,
-                private readonly array $config,
+                private readonly array $config
             ) {
                 parent::__construct($environment, $debug);
             }
@@ -109,10 +130,13 @@ final class ThemeConfigurationTest extends TestCase
             #[\Override]
             public function registerContainerConfiguration(LoaderInterface $loader): void
             {
-                $loader->load(/** @throws \Throwable */ function (ContainerBuilder $container): void {
-                    $container->loadFromExtension('framework', ['test' => true]);
-                    $container->loadFromExtension('beacon_admin', $this->config);
-                });
+                $loader->load(
+                    /** @throws \Throwable */
+                    function (ContainerBuilder $container): void {
+                        $container->loadFromExtension('framework', ['test' => true]);
+                        $container->loadFromExtension('beacon_admin', $this->config);
+                    }
+                );
             }
 
             #[\Override]
@@ -132,8 +156,10 @@ final class ThemeConfigurationTest extends TestCase
             /** @var Environment $twig */
             $twig = $services->get('twig');
 
-            return $twig->createTemplate('default:{{ beacon_theme.default }}')->render()
-                .$twig->render('@BeaconAdmin/theme/stylesheets.html.twig');
+            return
+                $twig->createTemplate('default:{{ beacon_theme.default }}')->render()
+                .$twig->render('@BeaconAdmin/theme/stylesheets.html.twig', ['bk_theme_name' => $theme])
+            ;
         } finally {
             $kernel->shutdown();
             $filesystem->remove($kernel->getProjectDir());

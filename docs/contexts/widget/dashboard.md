@@ -61,3 +61,5 @@ protected function data(WidgetContext $context): array
 - Per-widget span refers to the page grid.
 - Persisted filters are keyed by user and dashboard; tenant keys are deferred.
 - Panel documentation needs a page covering the dashboard page and its filters.
+
+See the release guides for [widget loading](../../releases/0.34.0.md), [statistics](../../releases/0.35.0.md), [charts](../../releases/0.36.0.md) and [tables](../../releases/0.37.0.md).

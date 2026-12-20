@@ -1,0 +1,12 @@
+<div class="bk-stack">
+    <div role="tablist" class="bk-row" {{ stimulus_controller('@devgeek/beacon-admin/tabs', {queryParam:'relationship'}) }} {{ stimulus_action('@devgeek/beacon-admin/tabs','move','keydown') }}>
+        {% for key,label in managers %}
+            <button type="button" role="tab" class="bk-tab" id="manager-{{ key }}-tab" aria-controls="manager-{{ key }}" aria-selected="{{ loop.first ? 'true' : 'false' }}" tabindex="{{ loop.first ? 0 : -1 }}" data-key="{{ key }}" {{ stimulus_action('@devgeek/beacon-admin/tabs','select','click') }}>{{ label }}</button>
+        {% endfor %}
+    </div>
+    {% for key,label in managers %}
+        <section id="manager-{{ key }}" role="tabpanel" aria-labelledby="manager-{{ key }}-tab" {% if not loop.first %}hidden{% endif %}>
+            {{ component('BeaconAdmin:Resource', {key:pageKey ~ '-' ~ viewKey ~ '-' ~ key, panelKey:panelKey, pageKey:pageKey, relation:{parent:viewKey,manager:key}}) }}
+        </section>
+    {% endfor %}
+</div>

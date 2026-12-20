@@ -1,0 +1,46 @@
+{% trans_default_domain 'beacon_admin' %}
+{% set sign_in = 'login.submit'|trans %}
+{% set brand = brand ?? 'Beacon' %}
+<!doctype html>
+<html {% include '@BeaconAdmin/theme/language.html.twig' %}>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ sign_in }} · {{ brand }}{% endblock %}</title>
+    {% include '@BeaconAdmin/theme/stylesheets.html.twig' %}
+    {% block head %}{% endblock %}
+</head>
+<body class="bk bk-login" data-bk-theme="{{ bk_theme_name ?? beacon_theme.default }}">
+    <main class="bk-login-main">
+        <div class="bk-login-brand">
+            {% block branding %}
+                {% if logo_url is defined %}<img src="{{ logo_url }}" alt="" height="36">{% endif %}
+                {{ brand }}
+            {% endblock %}
+        </div>
+        <section class="bk-login-card" aria-labelledby="login-title">
+            <h1 id="login-title">{% block heading %}{{ sign_in }}{% endblock %}</h1>
+            {% block introduction %}{% endblock %}
+            {% if error|default(false) %}
+                <p role="alert">{{ 'login.failed'|trans }}</p>
+            {% endif %}
+            <form method="post"{% if login_action is defined %} action="{{ login_action }}"{% endif %}>
+                <label for="login-email">
+                    {{ identifier_label ?? 'login.username'|trans }}
+                    <input class="bk-input" id="login-email" type="{{ identifier_type ?? 'text' }}"
+                           name="_username" value="{{ last_username ?? '' }}" autocomplete="username" required>
+                </label>
+                <label for="login-password">
+                    {{ 'login.password'|trans }}
+                    <input class="bk-input" id="login-password" type="password" name="_password" autocomplete="current-password" required>
+                </label>
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                {% block options %}{% endblock %}
+                <button class="bk-btn" type="submit">{% block submit %}{{ sign_in }}{% endblock %}</button>
+            </form>
+            {% block alternatives %}{% endblock %}
+        </section>
+        {% block links %}{% endblock %}
+    </main>
+</body>
+</html>

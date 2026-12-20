@@ -1,0 +1,27 @@
+security:
+    password_hashers:
+        Symfony\Component\Security\Core\User\InMemoryUser: auto
+    providers:
+        sandbox:
+            memory:
+                users:
+                    admin: { password: '$2y$12$EbhF8Qb/69y3CvLM.Yfx1eaLoabiOAG0JR62U/xcQid23vHLcmGHm', roles: [ROLE_ADMIN] }
+                    editor: { password: '$2y$12$EbhF8Qb/69y3CvLM.Yfx1eaLoabiOAG0JR62U/xcQid23vHLcmGHm', roles: [ROLE_EDITOR] }
+                    reader: { password: '$2y$12$EbhF8Qb/69y3CvLM.Yfx1eaLoabiOAG0JR62U/xcQid23vHLcmGHm', roles: [ROLE_READER] }
+    role_hierarchy:
+        ROLE_ADMIN: ROLE_EDITOR
+        ROLE_EDITOR: ROLE_READER
+    firewalls:
+        main:
+            lazy: true
+            form_login:
+                login_path: login
+                check_path: login
+                enable_csrf: true
+                default_target_path: /admin
+            logout:
+                path: /logout
+                target: /login
+                enable_csrf: true
+    access_control:
+        - { path: '^/(admin|_components)', roles: ROLE_READER }

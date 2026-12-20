@@ -9,9 +9,17 @@
 [![Symfony](https://img.shields.io/badge/symfony-7.4%20%7C%208-000000.svg)](composer.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> **Early development.** Theming and a UI component kit work. Panels, resources, forms and tables do not exist yet. Expect breaking changes before 1.0.
+> **Early development.** The working tree includes panels, resources, forms, tables and optional extensions. Expect breaking changes before 1.0.
+
+## Try the reference application
+
+Run `sh sandbox/bin/start` and open [Beacon Supply](http://127.0.0.1:8196/login). See the [sandbox guide](sandbox/README.md) for demo accounts, ExFAT setup and browser tests.
 
 ## What works today
+
+[Evaluation guide](docs/releases/0.49.0.md) · [Validation report](docs/releases/0.52.0.md) · [0.9.0 baseline](docs/releases/0.9.0.md) · [Roadmap to 1.0](docs/roadmap.md)
+
+[Set up an admin panel](docs/integration.md) with scoped CRUD, search, dashboard widgets, account screens, transfers and an inbox.
 
 - A base stylesheet with `bk-` component classes
 - Light, dark and Monokai themes, plus your own
@@ -20,14 +28,11 @@
 
 ## Installation
 
-PHP 8.4+ and Symfony 7.4 or 8, with AssetMapper and Twig. There is no release yet, so install from the repository:
+PHP 8.4+ and Symfony 7.4 or 8, with AssetMapper and Twig. For this unreleased checkout, run these commands from a sibling Symfony application. Composer links the local bundle, including uncommitted changes.
 
 ```bash
-composer config repositories.beacon vcs https://github.com/FlorianPaumier/beacon-project
-```
-
-```bash
-composer require devgeek/beacon-admin:0.2.x-dev
+composer config repositories.beacon path ../beacon-project
+composer require 'devgeek/beacon-admin:*@dev'
 ```
 
 Without Symfony Flex recipes, register the bundle yourself:
@@ -49,11 +54,29 @@ Devgeek\BeaconAdmin\BeaconAdminBundle::class => ['all' => true],
 </body>
 ```
 
-Nothing else is needed for the built-in themes. To add your own:
+The include loads **one CSS file** with both the shared component styles and the selected theme colours. Choose `light` (default), `dark` or `monokai` in configuration.
 
-1. Copy `vendor/devgeek/beacon-admin/assets/styles/themes/light.css` to `assets/styles/themes/ocean.css`.
-2. Rename `light` to `ocean` in its selectors and remove the `:where(:root),` line. Change the colors.
-3. Register it:
+```yaml
+# config/packages/beacon_admin.yaml
+beacon_admin:
+    theme:
+        default: dark
+```
+
+A registered panel theme overrides the default for that panel. Extra panel stylesheets still load after the theme. For a custom layout, pass `bk_theme_name` to the include and use the same name for `data-bk-theme`.
+
+To add your own theme:
+
+1. Copy `vendor/devgeek/beacon-admin/assets/styles/themes/light.css` to `ocean-colors.css` in your project root.
+2. Rename `light` to `ocean` in its selectors and remove the `:where(:root),` line. Change the colours.
+3. Bundle the base with your colours during your asset build. Repeat after upgrading Beacon or editing the colours.
+
+```sh
+mkdir -p assets/styles/themes
+cat vendor/devgeek/beacon-admin/assets/styles/base.css ocean-colors.css > assets/styles/themes/ocean.css
+```
+
+4. Register the complete stylesheet. Existing custom themes and remote URLs must also include the base styles.
 
 ```yaml
 # config/packages/beacon_admin.yaml
@@ -150,24 +173,27 @@ beacon_admin:
 
 Paths are not checked: a path the AssetMapper does not know (it must be under a mapped folder such as `assets/`) is sent to the browser unchanged and ends in a 404.
 
-## Where this is going
+## Architecture
 
 | Topic | Direction |
 |---|---|
 | API | Fluent PHP components: `TextInput::make('email')->required()` |
 | Reactivity | Symfony UX LiveComponent, with Turbo |
-| Forms | Components built on Symfony Form and Validator (proposed) |
+| Forms | Components built on Symfony Form and Validator |
 | Frontend | Twig, Stimulus controllers in TypeScript, plain CSS with optional Tailwind |
-| Data | Doctrine ORM |
-| Real time | Mercure when available, polling otherwise |
-
-The API row shows the intended style. It does not exist yet.
+| Data | Host repositories, DBAL or array sources |
+| Real time | Inbox polling and an optional host publisher |
 
 ## Roadmap
 
-1. **v0.1 and v0.2**: theming, then the UI component kit.
-2. **v0.3**: foundation and spike (repeater, dependent select, modal action in a row, file upload, TypeScript build).
-3. **Later**: resources and panel, authorization, relation managers, then import and export, multi-factor authentication and tenancy.
+1. **0.4.0** verifies the foundation, including the compiled Stimulus assets and the architecture gate.
+2. **0.5.0** completes Shared, Schema and the basic testing helpers.
+3. **0.6.0** adds record actions, form modals, notifications, repeaters and private upload staging.
+4. **0.7.0** adds bounded tables and read-only infolists.
+5. **0.8.0** adds panels, resources and dashboard widgets.
+6. **0.9.0** adds account screens, transfer runs, an inbox, plugins and host test helpers.
+
+See the [integration guide](docs/integration.md) for host application setup.
 
 Details: [roadmap](docs/roadmap.md), [design documentation](docs/README.md), [feasibility report](docs/feasibility-report.md) and [dependency list](docs/dependencies.md).
 
@@ -184,7 +210,7 @@ make check
 | Command | Does |
 |---|---|
 | `make test` | ParaTest on PHP 8.4, 8.5 and 8.6 |
-| `make check` | Tests, PHPStan, Mago and code style |
+| `make check` | Tests, PHPStan, Mago, code style and Deptrac |
 | `make push` | Pushes only a clean tree that passes `check` |
 | `make mercure` | Starts a Mercure hub on `127.0.0.1:3000` |
 | `make help` | Lists every command |

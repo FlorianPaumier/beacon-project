@@ -1,0 +1,6 @@
+/vendor/
+/var/
+/assets/vendor/
+/node_modules/
+/test-results/
+/public/assets/

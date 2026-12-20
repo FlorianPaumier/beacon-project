@@ -11,7 +11,7 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 class Progress
 {
     public int $value = 0;
-    public string $label = 'Progress';
+    public ?string $label = null;
 
     public function getPercent(): int
     {

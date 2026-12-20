@@ -51,7 +51,7 @@ Names will follow `beacon_{panel}_{owner}_{page}`, for example `beacon_admin_cus
 
 - The host application owns the firewall. The bundle will ship a documented recipe and will never inject or rewrite firewall configuration.
 - Every Beacon route, including login, upload, export download and live component endpoints, will sit under the panel path. No route may hardcode `/admin` or ignore the configured path.
-- Live component requests use their own endpoint, which by default lies outside the panel path. Beacon will import it under the panel path so the same firewall applies. The way to configure this in UX LiveComponent is unverified and belongs in the Phase 0 spike.
+- Live component requests use their own endpoint, which by default lies outside the panel path. Beacon will import it under the panel path so the same firewall applies. Each component declares that route with `#[AsLiveComponent(route: ...)]` ([details](../../architecture/open-questions.md#livecomponent)).
 - A firewall alone is not enough. Each controller and `LiveAction` will call `Authorizer` too.
 - `beacon:panel:check` will fail when a panel route matches no firewall or is public without being declared public. How to read the firewall map reliably is unverified.
 

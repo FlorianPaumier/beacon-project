@@ -1,0 +1,9 @@
+<div {{ attributes }}>
+    {% if ran %}<p>Entry archived</p>{% endif %}
+    {% if archived %}<p>Archived row {{ archived }}</p>{% endif %}
+    {% for row in rows %}
+        {% include '@BeaconAdmin/action/trigger.html.twig' with {name: 'archiveRow', recordKey: row} %}
+    {% endfor %}
+    {% include '@BeaconAdmin/action/trigger.html.twig' with {name: 'archive'} %}
+    {% include '@BeaconAdmin/action/modal.html.twig' %}
+</div>

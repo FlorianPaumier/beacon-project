@@ -1,0 +1,178 @@
+{% set table = table ?? this.tableView %}
+{% set selectable = table.bulkActions is not empty %}
+{% set rowActions = rowActions|default([]) %}
+<section class="bk-stack bk-table-card">
+    <div class="bk-skeleton" data-loading="delay(300)|show" style="display:none" aria-hidden="true"></div>
+    {% if table.tabs %}
+        {% set active = table.query.filters[table.tabs.key] ?? '' %}
+        <div class="bk-row">
+            <button type="button" class="bk-tab" aria-pressed="{{ active is same as('') ? 'true' : 'false' }}" {{ live_action('chooseTableTab', {value:''}) }}>{{ 'table.all'|trans({}, 'beacon_admin') }}</button>
+            {% for value,label in table.tabs.options %}
+                <button type="button" class="bk-tab" aria-pressed="{{ (value ~ '') == active ? 'true' : 'false' }}" {{ live_action('chooseTableTab', {value:value ~ ''}) }}>
+                    {{ label }} {% if table.counts[value] is defined %}<span class="bk-tab-badge">{{ table.counts[value] }}</span>{% endif %}
+                </button>
+            {% endfor %}
+        </div>
+    {% endif %}
+    <form class="bk-row bk-table-controls" {{ live_action('applyTableFilters:prevent', {}, {}, 'submit') }}>
+        {% if table.settings|default([]) %}
+            <details class="bk-filter-panel">
+                <summary class="bk-btn bk-neutral">{{ 'table.columns'|trans({}, 'beacon_admin') }}</summary>
+                {% for key,visible in table.settings %}
+                    {% set label = table.available[key].label %}
+                    <div class="bk-row">
+                        <button type="button" class="bk-btn bk-neutral" aria-pressed="{{ visible ? 'true' : 'false' }}" {{ live_action('changeColumn',{column:key ~ '',operation:'toggle'}) }}>{{ label }}</button>
+                        {% if not loop.first %}
+                            <button type="button" class="bk-btn bk-neutral" {{ live_action('changeColumn',{column:key ~ '',operation:'first'}) }}>{{ 'table.first_column'|trans({label:label}, 'beacon_admin') }}</button>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                <button type="button" class="bk-btn bk-neutral" {{ live_action('changeColumn',{column:'',operation:'reset'}) }}>{{ 'preferences.reset_columns'|trans({}, 'beacon_admin') }}</button>
+            </details>
+        {% endif %}
+        {% if table.query.searchColumns %}
+            <label class="bk-fo-field">
+                {{ 'table.search'|trans({}, 'beacon_admin') }}
+                <input type="search" class="bk-input" {% if resource is defined %}placeholder="{{ 'table.search_resource'|trans({label:resource.label}, 'beacon_admin') }}"{% endif %} maxlength="100" data-model="debounce(300)|tableSearch" value="{{ table.search }}">
+            </label>
+        {% endif %}
+        {% if table.filters|length > (table.tabs ? 1 : 0) %}
+            <details class="bk-filter-panel">
+                <summary class="bk-btn bk-neutral">{{ 'table.filters'|trans({}, 'beacon_admin') }}</summary>
+                {% for key, filter in table.filters %}
+                    {% if key != table.tabs.key|default('') %}
+                        {% include '@BeaconAdmin/table/filter.html.twig' with {model: (table.immediate ? 'on(change)|' : 'norender|') ~ 'tableFilters.' ~ key, selected: table.query.filters[key] ?? null} %}
+                    {% endif %}
+                {% endfor %}
+            </details>
+        {% endif %}
+        <label class="bk-fo-field">
+            {{ 'table.page_size'|trans({}, 'beacon_admin') }}
+            <select class="bk-input" data-model="norender|tableSize">
+                {% for size in table.sizes|sort %}
+                    <option value="{{ size }}"{% if size == table.query.size %} selected{% endif %}>{{ size }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button class="bk-btn bk-neutral" type="submit">{{ 'table.apply'|trans({}, 'beacon_admin') }}</button>
+    </form>
+
+    {% if table.query.filters or table.query.words %}
+        <div class="bk-row">
+            {% for key,chosen in table.query.filters %}
+                {% set filter = table.filters[key] %}
+                <span class="bk-badge">{{ filter.label }} · {% if filter.type is defined %}{{ chosen.min ?? '…' }} – {{ chosen.max ?? '…' }}{% elseif chosen is iterable %}{{ chosen|map(v => filter.options[v])|join(', ') }}{% else %}{{ filter.options[chosen] ?? chosen }}{% endif %}</span>
+            {% endfor %}
+            <button type="button" class="bk-btn bk-neutral" {{ live_action('clearTableFilters') }}>{{ 'table.clear'|trans({}, 'beacon_admin') }}</button>
+        </div>
+    {% endif %}
+    {% if selectable and table.rows %}
+        <div class="bk-row">
+            <button class="bk-btn bk-neutral" type="button" {{ live_action('selectTablePage') }}>{{ 'table.select_page'|trans({}, 'beacon_admin') }}</button>
+            {% if tableSelected %}
+                {% for key, label in table.bulkActions %}
+                    <button class="bk-btn bk-neutral" type="button" aria-haspopup="dialog" {{ live_action('confirmTableBulkAction', {key: key}) }}>{{ label }} ({{ tableSelected|length }})</button>
+                    {% if tableBulkConfirmation == key %}
+                        <dialog open class="bk-modal" aria-modal="true" aria-label="{{ label }} ({{ tableSelected|length }})"
+                            {{ stimulus_controller('@devgeek/beacon-admin/modal') }}
+                            {{ stimulus_action('@devgeek/beacon-admin/modal', 'cancel', 'cancel') }}
+                            {{ stimulus_action('@devgeek/beacon-admin/modal', 'backdrop', 'click') }}>
+                            <h2>{{ label }} ({{ tableSelected|length }})</h2>
+                            <div class="bk-row">
+                                <button class="bk-btn bk-neutral" type="button" autofocus data-bk-close {{ live_action('confirmTableBulkAction') }}>{{ 'action.cancel'|trans({}, 'beacon_admin') }}</button>
+                                <button class="bk-btn" type="button" {{ live_action('runTableBulkAction', {key: key}) }}>{{ 'action.confirm'|trans({}, 'beacon_admin') }}</button>
+                            </div>
+                        </dialog>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        </div>
+    {% endif %}
+    {% if bulkSucceeded or bulkFailed %}
+        <p role="status">{{ 'table.bulk_summary'|trans({success:bulkSucceeded, failed:bulkFailed}, 'beacon_admin') }}</p>
+    {% endif %}
+
+    {% set span = table.columns|length + (selectable ? 1 : 0) + ((rowActions or detailRoute|default(null)) ? 1 : 0) %}
+    {% set presentation = table.presentation ? table.presentation.present(table.rows) : {rows:table.rows} %}
+    <div class="bk-ta-wrap{{ table.sticky ? ' bk-sticky' : '' }}" tabindex="0" role="region" aria-label="{{ 'table.results'|trans({}, 'beacon_admin') }}">
+        <table class="bk-ta bk-records{{ table.columns|length == 1 and (table.columns|first).sortable ? ' bk-single-sort' : '' }}">
+            <thead><tr>
+                {% if selectable %}<th scope="col">{{ 'table.select'|trans({}, 'beacon_admin') }}</th>{% endif %}
+                {% for key, column in table.columns %}
+                    <th scope="col" data-align="{{ column.alignment }}"{% if column.width %} style="--bk-column-width:{{ column.width }}px"{% endif %}{% if table.query.sort == key %} aria-sort="{{ table.query.descending ? 'descending' : 'ascending' }}"{% endif %}>
+                        {% if column.sortable %}
+                            <button class="bk-btn bk-neutral bk-sort" type="button" {{ live_action('sortTable', {key: key}) }}>{{ column.label }}</button>
+                        {% else %}
+                            {{ column.label }}
+                        {% endif %}
+                    </th>
+                {% endfor %}
+                {% if rowActions or detailRoute|default(null) %}<th scope="col">{{ 'table.actions'|trans({}, 'beacon_admin') }}</th>{% endif %}
+            </tr></thead>
+            <tbody>
+                {% for key, row in presentation.rows %}
+                    {% if presentation.headers[key] is defined %}
+                        <tr class="bk-group-heading"><th colspan="{{ span }}">{{ presentation.headers[key] }}</th></tr>
+                    {% endif %}
+                    <tr{% if presentation.classes[key] is defined %} class="{{ presentation.classes[key] }}"{% endif %}{% if detailRoute|default(null) %} {{ stimulus_action('@devgeek/beacon-admin/panel','openRecord','click') }}{% endif %}>
+                        {% if selectable %}
+                            <td class="bk-select-row"><label class="bk-check">
+                                <input type="checkbox" data-model="on(change)|tableSelected[]" {% if (key ~ '') in tableSelected %}checked{% endif %} value="{{ key }}" aria-label="{{ 'table.select_record'|trans({'key': key}, 'beacon_admin') }}">
+                                <span>{{ 'table.select'|trans({}, 'beacon_admin') }}</span>
+                            </label></td>
+                        {% endif %}
+                        {% set rowIndex = loop.index %}
+                        {% for column in table.columns %}
+                            <td data-label="{{ column.label }}" data-align="{{ column.alignment }}">{% include '@BeaconAdmin/table/cell.html.twig' with {id: 'bk-' ~ table.key ~ '-' ~ rowIndex ~ '-' ~ column.key} %}</td>
+                        {% endfor %}
+                        {% if rowActions or detailRoute|default(null) %}
+                            <td class="bk-row-actions">{% if detailRoute|default(null) %}<a class="bk-link" data-bk-record-link href="{{ path(detailRoute,this.listState|merge({page: pageKey, operation:'view',record:key})) }}">{{ 'ui.view'|trans({}, 'beacon_admin') }}</a>{% endif %}
+                                {% set triggers %}{% for name in rowActions %}{% include '@BeaconAdmin/action/trigger.html.twig' with {name: name, recordKey: key ~ ''} %}{% endfor %}{% endset %}
+                                {% if table.dropdown and triggers|trim %}
+                                    <details>
+                                        <summary class="bk-btn bk-neutral">{{ 'table.actions'|trans({}, 'beacon_admin') }}</summary>
+                                        <div class="bk-stack">{{ triggers }}</div>
+                                    </details>
+                                {% else %}
+                                    {{ triggers }}
+                                {% endif %}
+                            </td>
+                        {% endif %}
+                    </tr>
+                    {% if inline|default(false) and (key ~ '') is same as(mountedAction.recordKey) %}
+                        <tr class="bk-inline-edit">
+                            <td colspan="{{ table.columns|length + (selectable ? 1 : 0) + 1 }}">
+                                {% include '@BeaconAdmin/action/form.html.twig' with {modal:this.actionModal} %}
+                            </td>
+                        </tr>
+                    {% endif %}
+                {% else %}
+                    <tr><td colspan="{{ span }}">{% if table.query.words or table.query.filters %}
+                            {{ 'table.empty'|trans({}, 'beacon_admin') }}
+                        {% else %}
+                            {{ 'table.empty_resource'|trans({}, 'beacon_admin') }}
+                            {% if resource is defined %}{% include '@BeaconAdmin/action/trigger.html.twig' with {name: 'create', recordKey: null} %}{% endif %}
+                        {% endif %}</td></tr>
+                {% endfor %}
+            </tbody>
+            {% if presentation.summary is defined and presentation.summary is not null %}
+                <tfoot><tr><td colspan="{{ span }}">{{ presentation.summary }}</td></tr></tfoot>
+            {% endif %}
+        </table>
+    </div>
+    <nav class="bk-row bk-table-pages" aria-label="{{ 'pagination.label'|trans({}, 'beacon_admin') }}">
+        <button class="bk-btn bk-neutral" type="button" {% if table.query.page == 1 %}disabled{% endif %} {{ live_action('pageTable', {page: table.query.page - 1}) }}>{{ 'table.previous'|trans({}, 'beacon_admin') }}</button>
+        {% if table.rows %}
+            <span>{{ table.query.offset + 1 }}–{{ table.query.offset + table.rows|length }}{% if table.total is not null %} / {{ table.total }}{% endif %}</span>
+        {% endif %}
+        {% if table.total %}
+            {% set last = min(10000, (table.total / table.query.size)|round(0, 'ceil')) %}
+            {% for n in max(1,table.query.page - 2)..min(last,table.query.page + 2) %}
+                <button class="bk-page-btn" type="button" {% if n == table.query.page %}aria-current="page"{% endif %} {{ live_action('pageTable', {page:n}) }}>{{ n }}</button>
+            {% endfor %}
+        {% else %}
+            <span aria-current="page">{{ 'pagination.page'|trans({number: table.query.page}, 'beacon_admin') }}</span>
+        {% endif %}
+        <button class="bk-btn bk-neutral" type="button" {% if not table.hasMore %}disabled{% endif %} {{ live_action('pageTable', {page: table.query.page + 1}) }}>{{ 'table.next'|trans({}, 'beacon_admin') }}</button>
+    </nav>
+</section>

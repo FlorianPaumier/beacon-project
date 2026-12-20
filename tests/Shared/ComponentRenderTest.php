@@ -23,32 +23,77 @@ final class ComponentRenderTest extends KernelTestCase
     /** @return iterable<string, array{string, string}> Twig source and expected fragment */
     public static function components(): iterable
     {
-        yield 'button' => ['<twig:BeaconAdmin:Button color="danger" size="sm">Go</twig:BeaconAdmin:Button>', 'bk-btn bk-color-danger bk-size-sm'];
-        yield 'badge' => ['<twig:BeaconAdmin:Badge color="success">Ok</twig:BeaconAdmin:Badge>', 'bk-badge bk-color-success'];
+        yield 'button' => [
+            '<twig:BeaconAdmin:Button color="danger" size="sm">Go</twig:BeaconAdmin:Button>',
+            'bk-btn bk-color-danger bk-size-sm',
+        ];
+        yield 'badge' => [
+            '<twig:BeaconAdmin:Badge color="success">Ok</twig:BeaconAdmin:Badge>',
+            'bk-badge bk-color-success',
+        ];
         yield 'link' => ['<twig:BeaconAdmin:Link href="/a">A</twig:BeaconAdmin:Link>', 'href="/a"'];
-        yield 'field' => ['<twig:BeaconAdmin:Field label="Mail" error="Required">x</twig:BeaconAdmin:Field>', 'bk-error'];
+        yield 'tabs item link' => [
+            '<twig:BeaconAdmin:TabsItem href="/a" :active="true" badge="3" label="Posts" />',
+            'aria-current="page"',
+        ];
+        yield 'tabs item button' => ['<twig:BeaconAdmin:TabsItem>Drafts</twig:BeaconAdmin:TabsItem>', 'type="button"'];
+        yield 'tabs item unsafe href' => [
+            '<twig:BeaconAdmin:TabsItem href="javascript:alert(1)" label="x" />',
+            'href="#"',
+        ];
+        yield 'field' => [
+            '<twig:BeaconAdmin:Field label="Mail" error="Required">x</twig:BeaconAdmin:Field>',
+            'bk-error',
+        ];
         yield 'input' => ['<twig:BeaconAdmin:Input prefix="@" name="u" :invalid="true" />', 'bk-input bk-invalid'];
         yield 'textarea' => ['<twig:BeaconAdmin:Textarea name="n">hi</twig:BeaconAdmin:Textarea>', '<textarea'];
         yield 'checkbox' => ['<twig:BeaconAdmin:Checkbox label="Yes" :checked="true" />', 'checked'];
         yield 'toggle' => ['<twig:BeaconAdmin:Toggle label="On" />', 'aria-checked="false"'];
         yield 'section' => ['<twig:BeaconAdmin:Section title="T">x</twig:BeaconAdmin:Section>', '<h2>T</h2>'];
         yield 'grid' => ['<twig:BeaconAdmin:Grid>x</twig:BeaconAdmin:Grid>', 'bk-grid'];
-        yield 'callout' => ['<twig:BeaconAdmin:Callout color="info" title="T">x</twig:BeaconAdmin:Callout>', 'bk-callout bk-color-info'];
-        yield 'menu' => ['<twig:BeaconAdmin:Menu><twig:BeaconAdmin:MenuItem color="danger">Del</twig:BeaconAdmin:MenuItem></twig:BeaconAdmin:Menu>', 'bk-color-danger'];
-        yield 'table' => ['<twig:BeaconAdmin:Table><twig:block name="head"><th>N</th></twig:block><tr><td>1</td></tr></twig:BeaconAdmin:Table>', '<th>N</th>'];
-        yield 'empty state' => ['<twig:BeaconAdmin:EmptyState title="None">x</twig:BeaconAdmin:EmptyState>', 'bk-empty'];
+        yield 'callout' => [
+            '<twig:BeaconAdmin:Callout color="info" title="T">x</twig:BeaconAdmin:Callout>',
+            'bk-callout bk-color-info',
+        ];
+        yield 'menu' => [
+            '<twig:BeaconAdmin:Menu><twig:BeaconAdmin:MenuItem color="danger">Del</twig:BeaconAdmin:MenuItem></twig:BeaconAdmin:Menu>',
+            'bk-color-danger',
+        ];
+        yield 'table' => [
+            '<twig:BeaconAdmin:Table><twig:block name="head"><th>N</th></twig:block><tr><td>1</td></tr></twig:BeaconAdmin:Table>',
+            '<th>N</th>',
+        ];
+        yield 'empty state' => [
+            '<twig:BeaconAdmin:EmptyState title="None">x</twig:BeaconAdmin:EmptyState>',
+            'bk-empty',
+        ];
         yield 'avatar' => ['<twig:BeaconAdmin:Avatar name="ada king lovelace" />', '>AK</span>'];
         yield 'spinner' => ['<twig:BeaconAdmin:Spinner />', 'role="status"'];
         yield 'skeleton' => ['<twig:BeaconAdmin:Skeleton :width="40" />', 'width:40%'];
         yield 'progress over' => ['<twig:BeaconAdmin:Progress :value="250" />', 'aria-valuenow="100"'];
         yield 'progress under' => ['<twig:BeaconAdmin:Progress :value="-5" />', 'aria-valuenow="0"'];
-        yield 'stats' => ['<twig:BeaconAdmin:Stats><twig:BeaconAdmin:Stat label="Users" value="12" /></twig:BeaconAdmin:Stats>', 'bk-stat'];
+        yield 'stats' => [
+            '<twig:BeaconAdmin:Stats><twig:BeaconAdmin:Stat label="Users" value="12" /></twig:BeaconAdmin:Stats>',
+            'bk-stat',
+        ];
         yield 'lamp' => ['<twig:BeaconAdmin:Lamp color="warning" label="Late" />', 'bk-lamp bk-color-warning'];
-        yield 'collapse' => ['<twig:BeaconAdmin:Collapse title="More">x</twig:BeaconAdmin:Collapse>', '<summary>More</summary>'];
+        yield 'collapse' => [
+            '<twig:BeaconAdmin:Collapse title="More">x</twig:BeaconAdmin:Collapse>',
+            '<summary>More</summary>',
+        ];
         yield 'tooltip' => ['<twig:BeaconAdmin:Tooltip>x</twig:BeaconAdmin:Tooltip>', 'role="tooltip"'];
-        yield 'popover' => ['<twig:BeaconAdmin:Popover id="p1" label="Open">x</twig:BeaconAdmin:Popover>', 'popovertarget="p1"'];
-        yield 'shell' => ['<twig:BeaconAdmin:Shell><twig:block name="sidebar"><twig:BeaconAdmin:Sidebar><twig:BeaconAdmin:NavItem href="/h" :current="true">H</twig:BeaconAdmin:NavItem></twig:BeaconAdmin:Sidebar></twig:block>x</twig:BeaconAdmin:Shell>', 'aria-current="page"'];
-        yield 'pagination beyond end' => ['<twig:BeaconAdmin:Pagination :page="99" :pages="3" />', 'href="?page=3" aria-current="page"'];
+        yield 'popover' => [
+            '<twig:BeaconAdmin:Popover id="p1" label="Open">x</twig:BeaconAdmin:Popover>',
+            'popovertarget="p1"',
+        ];
+        yield 'shell' => [
+            '<twig:BeaconAdmin:Shell><twig:block name="sidebar"><twig:BeaconAdmin:Sidebar><twig:BeaconAdmin:NavItem href="/h" :current="true">H</twig:BeaconAdmin:NavItem></twig:BeaconAdmin:Sidebar></twig:block>x</twig:BeaconAdmin:Shell>',
+            'aria-current="page"',
+        ];
+        yield 'pagination beyond end' => [
+            '<twig:BeaconAdmin:Pagination :page="99" :pages="3" />',
+            'href="?page=3" aria-current="page"',
+        ];
     }
 
     /** @throws \Throwable */
