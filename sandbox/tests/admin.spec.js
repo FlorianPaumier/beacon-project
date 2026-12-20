@@ -323,14 +323,21 @@ test('a nested user form reveals the invalid tab and saves both fields', async (
     await page.getByRole('button', { name: 'Create' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByText('Enter the full display name.')).toBeVisible();
+    const refreshes = [];
+    page.on('request', request => {
+        if (request.url().endsWith('/BeaconAdmin:Resource')) refreshes.push(request.url());
+    });
+    await page.clock.install();
     await dialog.getByLabel('Name', { exact: true }).fill('Devon');
     await dialog.getByRole('button', { name: 'Next' }).click();
     const team = dialog.getByLabel('Team', { exact: true });
     await team.fill('   ');
+    await page.clock.fastForward(1000);
     await dialog.getByRole('button', { name: 'Previous' }).click();
     await dialog.locator('button[type=submit]').click();
     await expect(dialog.getByRole('tab', { name: 'Assignment' })).toHaveAttribute('aria-selected', 'true');
     await expect(team).toBeFocused();
+    expect(refreshes).toHaveLength(0);
     await expect(team).toHaveAttribute('aria-invalid', 'true');
     await expect(dialog.getByRole('alert')).toContainText('Team');
     expect(await dialog.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);

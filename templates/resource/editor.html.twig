@@ -2,7 +2,7 @@
     <h1>{{ modal.heading|bk_label }} · {{ resource.singularLabel }}</h1>
 </header>
 {% if modal.description %}<p class="bk-muted">{{ modal.description|bk_label }}</p>{% endif %}
-<form class="bk-stack bk-table-card" data-model="*" data-bk-editor {{ live_action('submitAction:prevent', {}, {}, 'submit') }}>
+<form class="bk-stack bk-table-card" data-model="norender|*" data-bk-editor {{ live_action('submitAction:prevent', {}, {}, 'submit') }}>
     {% if modal.template %}{% include modal.template with modal.form only %}{% endif %}
     <div class="bk-row">
         {% if not modal.action.modal.readOnly %}
